@@ -4,7 +4,8 @@ import {
   Github, 
   Menu, 
   X, 
-  Play
+  Play,
+  Film
 } from 'lucide-react';
 import { PageId } from '../types';
 
@@ -104,7 +105,18 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Right Action Buttons */}
         <div className="hidden sm:flex items-center gap-3">
           <a
-            href="https://github.com/arjitujjawal-art/Strata_Grid.git"
+            href="/video_showcase.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-3 py-1.5 bg-[#0a1628] border border-[#00e5ff]/50 text-[11px] font-body tracking-[0.15em] text-[#00e5ff] hover:text-[#00e676] hover:border-[#00e676] transition-all flex items-center gap-1.5 uppercase"
+            title="Open 3-Minute Explanatory Video Showcase"
+          >
+            <Film className="w-3.5 h-3.5 text-[#00e5ff]" />
+            <span>3-MIN VIDEO</span>
+          </a>
+
+          <a
+            href="https://github.com/12karthikpra-dev/Strata_Grid"
             target="_blank"
             rel="noopener noreferrer"
             className="px-3 py-1.5 bg-[#0a1628] border border-[#00e676]/50 text-[11px] font-body tracking-[0.15em] text-[#e0f4ff] hover:text-[#00e676] hover:border-[#00e676] transition-all flex items-center gap-1.5 uppercase"
@@ -160,7 +172,17 @@ export const Navbar: React.FC<NavbarProps> = ({
             );
           })}
 
-          <div className="pt-4 border-t border-[#00e676]/30">
+          <div className="pt-4 border-t border-[#00e676]/30 space-y-2">
+            <a
+              href="/video_showcase.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full py-2.5 bg-[#0a1628] border border-[#00e5ff]/50 text-[#00e5ff] font-bold text-center flex items-center justify-center gap-2 tracking-[0.2em] uppercase"
+            >
+              <Film className="w-4 h-4 text-[#00e5ff]" />
+              <span>3-MIN VIDEO SHOWCASE</span>
+            </a>
+
             <button
               onClick={() => handleNavClick('dashboard')}
               className="w-full py-3 bg-[#00e676] text-[#050d1a] font-bold text-center flex items-center justify-center gap-2 tracking-[0.2em] uppercase"

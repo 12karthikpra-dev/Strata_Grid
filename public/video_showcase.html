@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StrataGrid AI — 3-Minute Master Video Showcase</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background-color: #030712;
+      color: #f3f4f6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: rgba(5, 13, 26, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(0, 230, 118, 0.2);
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .logo-badge {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-dot {
+      width: 14px;
+      height: 14px;
+      background: #00e676;
+      border-radius: 50%;
+      box-shadow: 0 0 16px #00e676;
+    }
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: -0.5px;
+      color: #ffffff;
+    }
+    .brand-title span {
+      color: #00e676;
+    }
+    .tagline {
+      font-size: 0.82rem;
+      color: #94a3b8;
+    }
+    .header-links a {
+      color: #00e5ff;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-left: 18px;
+      padding: 6px 14px;
+      border: 1px solid rgba(0, 229, 255, 0.3);
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+    .header-links a:hover {
+      background: rgba(0, 229, 255, 0.15);
+      border-color: #00e5ff;
+    }
+    
+    /* Video Player Container */
+    .player-section {
+      flex: 1;
+      max-width: 1200px;
+      width: 100%;
+      margin: 24px auto;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .video-viewport {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%; /* 16:9 Aspect Ratio */
+      background: #000;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 230, 118, 0.25);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(0, 230, 118, 0.1);
+    }
+    .slide-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform-origin: center center;
+      transition: opacity 1.2s ease-in-out;
+      opacity: 0;
+    }
+    .slide-canvas.active {
+      opacity: 1;
+      animation: kenBurns 45s ease-in-out infinite alternate;
+    }
+    @keyframes kenBurns {
+      0% { transform: scale(1.0) translate(0%, 0%); }
+      50% { transform: scale(1.08) translate(-2%, -1%); }
+      100% { transform: scale(1.15) translate(1%, -2%); }
+    }
+
+    /* Overlays inside video */
+    .video-overlay-header {
+      position: absolute;
+      top: 20px;
+      left: 24px;
+      right: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .scene-badge {
+      background: rgba(5, 13, 26, 0.8);
+      border: 1px solid #00e676;
+      color: #00e676;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      box-shadow: 0 4px 15px rgba(0, 230, 118, 0.2);
+    }
+    .hud-indicator {
+      background: rgba(3, 7, 18, 0.8);
+      border: 1px solid rgba(0, 229, 255, 0.4);
+      color: #00e5ff;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-family: monospace;
+      font-weight: 600;
+    }
+
+    .teleprompter-box {
+      position: absolute;
+      bottom: 70px;
+      left: 5%;
+      right: 5%;
+      background: rgba(3, 7, 18, 0.85);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 16px 24px;
+      z-index: 10;
+      pointer-events: none;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
+    .teleprompter-text {
+      font-size: 1.15rem;
+      line-height: 1.5;
+      font-weight: 500;
+      color: #f1f5f9;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+    }
+    .highlight-span {
+      color: #00e676;
+      font-weight: 700;
+    }
+
+    /* Sound visualizer */
+    .sound-bars {
+      position: absolute;
+      bottom: 20px;
+      right: 24px;
+      display: flex;
+      gap: 4px;
+      align-items: flex-end;
+      height: 24px;
+      z-index: 10;
+    }
+    .sound-bar {
+      width: 4px;
+      background: #00e676;
+      border-radius: 2px;
+      height: 6px;
+      transition: height 0.15s ease;
+    }
+
+    /* Play Button Big Overlay */
+    .big-play-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 80px;
+      height: 80px;
+      background: rgba(0, 230, 118, 0.9);
+      border: none;
+      border-radius: 50%;
+      color: #030712;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 20;
+      box-shadow: 0 0 35px rgba(0, 230, 118, 0.6);
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .big-play-btn:hover {
+      transform: translate(-50%, -50%) scale(1.12);
+      background: #00ff88;
+    }
+    .big-play-btn svg {
+      width: 36px;
+      height: 36px;
+      margin-left: 4px;
+      fill: currentColor;
+    }
+
+    /* Controls Bar */
+    .controls-bar {
+      background: #0a1120;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .timeline-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .time-label {
+      font-family: monospace;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #94a3b8;
+      min-width: 90px;
+    }
+    .timeline-slider {
+      flex: 1;
+      -webkit-appearance: none;
+      height: 8px;
+      border-radius: 4px;
+      background: #1e293b;
+      outline: none;
+      cursor: pointer;
+    }
+    .timeline-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #00e676;
+      box-shadow: 0 0 10px #00e676;
+      cursor: pointer;
+    }
+
+    .button-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .primary-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .btn {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .btn:hover {
+      background: #334155;
+      border-color: #00e676;
+    }
+    .btn-primary {
+      background: #00e676;
+      color: #030712;
+      border: none;
+      box-shadow: 0 0 12px rgba(0, 230, 118, 0.3);
+    }
+    .btn-primary:hover {
+      background: #00ff88;
+    }
+
+    /* Scene Jump Buttons */
+    .scene-navigator {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .scene-chip {
+      background: #111827;
+      border: 1px solid #1f2937;
+      color: #9ca3af;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .scene-chip:hover, .scene-chip.active {
+      background: rgba(0, 230, 118, 0.15);
+      border-color: #00e676;
+      color: #00e676;
+    }
+
+    /* Info Grid */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 10px;
+    }
+    .info-card {
+      background: #090e17;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 16px 20px;
+    }
+    .info-card h4 {
+      color: #00e676;
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+    }
+    .info-card p {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo-badge">
+      <div class="logo-dot"></div>
+      <div>
+        <div class="brand-title">STRATAGRID <span>AI</span></div>
+        <div class="tagline">3-Minute Explanatory Video Master Showcase</div>
+      </div>
+    </div>
+    <div class="header-links">
+      <a href="/" target="_self">← Back to App</a>
+      <a href="/google_flow_manifest.json" download="google_flow_manifest.json">Download Flow Manifest (.json)</a>
+    </div>
+  </header>
+
+  <main class="player-section">
+    <div class="video-viewport" id="viewport">
+      <!-- 5 Keyframe Images for 5 Scenes -->
+      <img id="slide-0" class="slide-canvas active" src="/video_assets/shot1_infrastructure_crisis.jpg" alt="Shot 1" />
+      <img id="slide-1" class="slide-canvas" src="/video_assets/shot2_h3_digital_twin.jpg" alt="Shot 2" />
+      <img id="slide-2" class="slide-canvas" src="/video_assets/shot3_route_balancing.jpg" alt="Shot 3" />
+      <img id="slide-3" class="slide-canvas" src="/video_assets/shot4_driver_experience.jpg" alt="Shot 4" />
+      <img id="slide-4" class="slide-canvas" src="/video_assets/shot5_operations_center.jpg" alt="Shot 5" />
+
+      <!-- Overlays -->
+      <div class="video-overlay-header">
+        <div class="scene-badge" id="sceneBadge">Act 1: The Infrastructure Crisis</div>
+        <div class="hud-indicator" id="hudTelemetry">H3 SEC: 882f0402 | PRECIP: 28mm/h</div>
+      </div>
+
+      <div class="big-play-btn" id="bigPlayBtn">
+        <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+      </div>
+
+      <div class="teleprompter-box">
+        <div class="teleprompter-text" id="teleprompterText">
+          Every day, millions of commuters rely on conventional GPS navigation. These apps promise to save you two minutes, but they do it by blindly dumping thousands of cars down the exact same narrow streets...
+        </div>
+      </div>
+
+      <div class="sound-bars" id="soundBars">
+        <div class="sound-bar"></div>
+        <div class="sound-bar"></div>
+        <div class="sound-bar"></div>
+        <div class="sound-bar"></div>
+        <div class="sound-bar"></div>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls-bar">
+      <div class="timeline-container">
+        <div class="time-label" id="timeLabel">00:00 / 03:00</div>
+        <input type="range" id="timelineSlider" class="timeline-slider" min="0" max="180" value="0" />
+      </div>
+
+      <div class="button-row">
+        <div class="primary-controls">
+          <button class="btn btn-primary" id="playBtn">Play Presentation</button>
+          <button class="btn" id="restartBtn">Restart</button>
+          <button class="btn" id="voiceToggleBtn">Voice Narration: ON</button>
+          <button class="btn" id="fullscreenBtn">Fullscreen</button>
+        </div>
+
+        <div class="scene-navigator">
+          <div class="scene-chip active" onclick="seekTo(0)">Act 1 (0:00)</div>
+          <div class="scene-chip" onclick="seekTo(35)">Act 2 (0:35)</div>
+          <div class="scene-chip" onclick="seekTo(80)">Act 3 (1:20)</div>
+          <div class="scene-chip" onclick="seekTo(125)">Act 4 (2:05)</div>
+          <div class="scene-chip" onclick="seekTo(160)">Act 5 (2:40)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Info Sections -->
+    <div class="info-grid">
+      <div class="info-card">
+        <h4>⚡ Google Flow Ready</h4>
+        <p>This 3-minute sequence matches the exact 5-scene cinematic structure exported in <code>google_flow_manifest.json</code>. Each scene maps 1-to-1 to high-definition AI keyframes.</p>
+      </div>
+      <div class="info-card">
+        <h4>🧠 Autonomous Narration</h4>
+        <p>Uses synchronized browser SpeechSynthesis with natural phrasing and pacing, accompanied by live simulated sound telemetry and audio visualizer bars.</p>
+      </div>
+      <div class="info-card">
+        <h4>👥 Team StrataOPS</h4>
+        <p>Karthik Prakash (Lead Architect), Nirvan Joneja (Edge IoT), Arijit Ujjwal (Geotechnical ML), Iha Pradhan (Spatial Intelligence), Kalindi Joshi (Civil Pavement Dynamics).</p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const SCENES = [
+      {
+        index: 0,
+        start: 0,
+        end: 35,
+        badge: "Act 1: The Infrastructure Crisis (0:00 - 0:35)",
+        hud: "PRECIPITATION: 28mm/h | WATERLOGGING: HIGH | SUBGRADE: SATURATED",
+        text: "Every day, millions of commuters rely on conventional GPS navigation. These apps promise to save you two minutes, but they do it by blindly dumping thousands of cars down the exact same narrow streets. When heavy monsoon rain hits, water soaks into the subgrade beneath the asphalt. Add thousands of heavy vehicles, and the road literally fractures from the inside out—creating potholes, broken suspensions, and endless gridlock. Standard GPS only looks at time today, accelerating road collapse tomorrow. But what if city maps could think, feel road fatigue, and protect the pavement before it breaks?"
+      },
+      {
+        index: 1,
+        start: 35,
+        end: 80,
+        badge: "Act 2: The Honeycomb Digital Twin (0:35 - 1:20)",
+        hud: "UBER H3 RES-8 | 320 HEX CELLS | LIVE OPEN-METEO & OPENFREEMAP",
+        text: "Introducing StrataGrid AI. We partitioned the entire metropolitan network into discrete Uber H3 Resolution-8 hexagonal sectors—a living digital twin of the city. Every hexagon continuously ingests open geospatial tiles from OpenFreeMap and live atmospheric telemetry from Open-Meteo. By evaluating rain intensity, soil moisture, and axle weights, StrataGrid computes a real-time Road Stress Score for every 400-meter sector."
+      },
+      {
+        index: 2,
+        start: 80,
+        end: 125,
+        badge: "Act 3: Cooperative Route Balancing (1:20 - 2:05)",
+        hud: "COOPERATIVE ROUTING | 15 HUBS | -62% FATIGUE REDUCTION",
+        text: "Across 15 key metropolitan transit hubs—from Hinjewadi IT Park to Shivajinagar and Swargate—our cooperative routing engine balances individual travel speed with infrastructure longevity. Instead of choking a waterlogged bridge corridor, StrataGrid guides traffic along reinforced bypasses. The result? Drivers arrive just 3 minutes later, but cumulative pavement fatigue drops by over 60%, preventing catastrophic potholes before they start."
+      },
+      {
+        index: 3,
+        start: 125,
+        end: 160,
+        badge: "Act 4: Driver Live Pulse & Feedback (2:05 - 2:40)",
+        hud: "DRIVER PULSE | COMFORT • SPEED • CARGO | LIVE ROAD PHOTOS",
+        text: "Navigation is personal. StrataGrid empowers commuters with custom travel modes: Comfort for smooth, bump-free suspension; Speed for rapid priority transit; and Cargo for high-axle freight preservation. Drivers can preview real road condition photos before departure, rate surface quality in real-time, and see their feedback ripple instantly into the city's 3D digital twin as verified driver endorsements."
+      },
+      {
+        index: 4,
+        start: 160,
+        end: 180,
+        badge: "Act 5: Team StrataOPS & Resilient Cities (2:40 - 3:00)",
+        hud: "TEAM STRATAOPS | BOMBAY • PUNE • MUNICIPAL CIVIL AI PILOT",
+        text: "Built by Team StrataOPS: Karthik Prakash, Nirvan Joneja, Arijit Ujjwal, Iha Pradhan, and Kalindi Joshi—bridging geotechnical engineering, edge intelligence, and cooperative urban mobility. StrataGrid AI: Don’t wait for roads to fail. Predict the stress, redistribute the load, and protect our cities."
+      }
+    ];
+
+    let currentTime = 0;
+    let isPlaying = false;
+    let timerInterval = null;
+    let voiceEnabled = true;
+    let currentSceneIdx = -1;
+    let synth = window.speechSynthesis;
+    let currentUtterance = null;
+
+    const playBtn = document.getElementById("playBtn");
+    const bigPlayBtn = document.getElementById("bigPlayBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const voiceToggleBtn = document.getElementById("voiceToggleBtn");
+    const fullscreenBtn = document.getElementById("fullscreenBtn");
+    const timelineSlider = document.getElementById("timelineSlider");
+    const timeLabel = document.getElementById("timeLabel");
+    const sceneBadge = document.getElementById("sceneBadge");
+    const hudTelemetry = document.getElementById("hudTelemetry");
+    const teleprompterText = document.getElementById("teleprompterText");
+    const soundBars = document.querySelectorAll(".sound-bar");
+    const viewport = document.getElementById("viewport");
+    const chips = document.querySelectorAll(".scene-chip");
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateScene(time) {
+      let scene = SCENES.find(s => time >= s.start && time < s.end);
+      if (!scene) scene = SCENES[SCENES.length - 1];
+
+      if (scene.index !== currentSceneIdx) {
+        currentSceneIdx = scene.index;
+
+        // Update active image
+        for (let i = 0; i < 5; i++) {
+          const img = document.getElementById(`slide-${i}`);
+          if (i === currentSceneIdx) {
+            img.classList.add("active");
+          } else {
+            img.classList.remove("active");
+          }
+        }
+
+        // Update badges & text
+        sceneBadge.textContent = scene.badge;
+        hudTelemetry.textContent = scene.hud;
+        teleprompterText.textContent = scene.text;
+
+        // Update chips
+        chips.forEach((c, idx) => {
+          if (idx === currentSceneIdx) c.classList.add("active");
+          else c.classList.remove("active");
+        });
+
+        // Trigger voice narration
+        if (voiceEnabled && isPlaying) {
+          narrate(scene.text);
+        }
+      }
+    }
+
+    function narrate(text) {
+      if (!synth) return;
+      synth.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = 1.05;
+      utterance.pitch = 1.0;
+      
+      const voices = synth.getVoices();
+      const preferred = voices.find(v => v.lang.startsWith("en") && (v.name.includes("Natural") || v.name.includes("Google") || v.name.includes("David") || v.name.includes("Samantha")));
+      if (preferred) utterance.voice = preferred;
+
+      synth.speak(utterance);
+    }
+
+    function tick() {
+      if (!isPlaying) return;
+      currentTime += 0.25;
+      if (currentTime >= 180) {
+        currentTime = 180;
+        pause();
+      }
+      timelineSlider.value = currentTime;
+      timeLabel.textContent = `${formatTime(currentTime)} / 03:00`;
+      updateScene(currentTime);
+
+      // Animate sound bars
+      soundBars.forEach(bar => {
+        const h = isPlaying ? Math.floor(Math.random() * 22) + 4 : 4;
+        bar.style.height = `${h}px`;
+      });
+    }
+
+    function play() {
+      if (currentTime >= 180) currentTime = 0;
+      isPlaying = true;
+      playBtn.textContent = "Pause";
+      bigPlayBtn.style.display = "none";
+      clearInterval(timerInterval);
+      timerInterval = setInterval(tick, 250);
+      updateScene(currentTime);
+      if (voiceEnabled) {
+        const scene = SCENES[currentSceneIdx >= 0 ? currentSceneIdx : 0];
+        narrate(scene.text);
+      }
+    }
+
+    function pause() {
+      isPlaying = false;
+      playBtn.textContent = "Play";
+      bigPlayBtn.style.display = "flex";
+      clearInterval(timerInterval);
+      if (synth) synth.cancel();
+      soundBars.forEach(bar => bar.style.height = "4px");
+    }
+
+    function seekTo(sec) {
+      currentTime = sec;
+      timelineSlider.value = currentTime;
+      timeLabel.textContent = `${formatTime(currentTime)} / 03:00`;
+      currentSceneIdx = -1; // force retrigger
+      updateScene(currentTime);
+      if (isPlaying && voiceEnabled) {
+        const scene = SCENES[currentSceneIdx];
+        narrate(scene.text);
+      }
+    }
+
+    timelineSlider.addEventListener("input", (e) => {
+      seekTo(parseFloat(e.target.value));
+    });
+
+    playBtn.addEventListener("click", () => {
+      if (isPlaying) pause();
+      else play();
+    });
+
+    bigPlayBtn.addEventListener("click", () => {
+      play();
+    });
+
+    restartBtn.addEventListener("click", () => {
+      seekTo(0);
+      play();
+    });
+
+    voiceToggleBtn.addEventListener("click", () => {
+      voiceEnabled = !voiceEnabled;
+      voiceToggleBtn.textContent = `Voice Narration: ${voiceEnabled ? "ON" : "OFF"}`;
+      if (!voiceEnabled && synth) synth.cancel();
+      else if (voiceEnabled && isPlaying) {
+        const scene = SCENES[currentSceneIdx];
+        narrate(scene.text);
+      }
+    });
+
+    fullscreenBtn.addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        viewport.requestFullscreen().catch(err => console.log(err));
+      } else {
+        document.exitFullscreen();
+      }
+    });
+
+    // Initialize initial scene
+    updateScene(0);
+  </script>
+</body>
+</html>

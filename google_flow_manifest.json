@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "project": "StrataGrid AI",
+  "version": "1.0.0",
+  "title": "Predicting Road Stress. Protecting Cities. Powering Smarter Traffic.",
+  "targetDurationSeconds": 180,
+  "aspectRatio": "16:9",
+  "fps": 24,
+  "stylePreset": "Cinematic Hyper-Realistic / Cyber-Geotechnical 8K",
+  "colorPalette": {
+    "background": "#030712",
+    "primaryGreen": "#00e676",
+    "cyanHighlight": "#00e5ff",
+    "warningAmber": "#ffb300",
+    "dangerRed": "#ff1744"
+  },
+  "team": [
+    { "name": "Karthik Prakash", "role": "Lead Architect & Systems Engineer" },
+    { "name": "Nirvan Joneja", "role": "Edge Computing & IoT Systems Lead" },
+    { "name": "Arijit Ujjwal", "role": "Geotechnical ML & Optimization Lead" },
+    { "name": "Iha Pradhan", "role": "Spatial Intelligence & Algorithms Lead" },
+    { "name": "Kalindi Joshi", "role": "Civil Infrastructure & Pavement Dynamics Lead" }
+  ],
+  "scenes": [
+    {
+      "sceneIndex": 1,
+      "name": "The Infrastructure Crisis",
+      "timecode": "0:00 - 0:35",
+      "durationSeconds": 35,
+      "sourceKeyframe": "public/video_assets/shot1_infrastructure_crisis.jpg",
+      "cameraMotion": "Slow descending drone aerial down to macro road surface tracking",
+      "videoPrompt": "Cinematic drone shot slowly descending over a wet metropolitan highway in Pune at dusk during heavy monsoon rain. Glowing red taillights and headlights reflect off saturated asphalt. Camera smoothly pans down into a macro close-up of pooling water penetrating deep surface cracks under heavy commercial truck tires. Dark moody atmosphere, photorealistic 8k, cinematic lighting, 24fps.",
+      "voiceover": "Every day, millions of commuters rely on conventional GPS navigation. These apps promise to shave off two minutes, but they do it by blindly funneling thousands of heavy vehicles down the exact same vulnerable streets. When heavy monsoon rain hits, water infiltrates beneath the asphalt, weakening the subgrade soil. Add repeated heavy freight loads, and the pavement fractures from within—creating sudden potholes, broken suspensions, and massive road repairs. Standard GPS navigation is road-blind. But what if our maps could actually feel pavement fatigue, predict road failure, and protect our city before the road breaks?",
+      "soundDesign": "Dusk rain ambience, wet tires splashing, distant city traffic, subtle mechanical crack sound, low sub-bass rumble."
+    },
+    {
+      "sceneIndex": 2,
+      "name": "The Honeycomb Digital Twin Awakening",
+      "timecode": "0:35 - 1:20",
+      "durationSeconds": 45,
+      "sourceKeyframe": "public/video_assets/shot2_h3_digital_twin.jpg",
+      "cameraMotion": "High-angle 3D orbital pan across glowing urban hexagonal mesh",
+      "videoPrompt": "High-angle 3D camera pan over a dark digital twin city map. An Uber H3 hexagonal honeycomb grid illuminates in radiant emerald-green and electric cyan across urban avenues. Stressed road sectors pulse in amber and red warnings with animated data badges. Luminous particle streams of traffic glide smoothly along the grid corridors. Clean cyber cartography, high-tech civil dashboard, 8k.",
+      "voiceover": "Introducing StrataGrid AI. We partitioned the entire metropolitan road network into discrete Uber H3 Resolution-8 hexagonal sectors—a living digital twin of the city. Every hexagon continuously ingests open geospatial tiles from OpenFreeMap and live atmospheric telemetry from Open-Meteo. By evaluating rain intensity, soil moisture, and axle weights, StrataGrid computes a real-time Road Stress Score for every 400-meter sector.",
+      "soundDesign": "Futuristic electronic chime, resonant synth swell, digital telemetry ticks, smooth particle whoosh."
+    },
+    {
+      "sceneIndex": 3,
+      "name": "Cooperative Route Balancing",
+      "timecode": "1:20 - 2:05",
+      "durationSeconds": 45,
+      "sourceKeyframe": "public/video_assets/shot3_route_balancing.jpg",
+      "cameraMotion": "Slow forward dolly along contrasting dual routing paths",
+      "videoPrompt": "Isometric 3D perspective of urban road network displaying two competing navigation routes. One narrow bridge route is choked with static glowing red vehicle nodes and caution markers. An alternate wide green arterial bypass glows with fluent, high-speed particle streams gliding effortlessly around the bottleneck. Holographic telemetry overlay shows -62% road stress reduction. Premium vector graphics, 8k.",
+      "voiceover": "Across 15 key metropolitan transit hubs—from Hinjewadi IT Park to Shivajinagar and Swargate—our cooperative routing engine balances individual travel speed with infrastructure longevity. Instead of choking a waterlogged bridge corridor, StrataGrid guides traffic along reinforced bypasses. The result? Drivers arrive just 3 minutes later, but cumulative pavement fatigue drops by over 60%, preventing catastrophic potholes before they start.",
+      "soundDesign": "High-tech route calculation sound, particle acceleration glide, harmonic confirmation chime."
+    },
+    {
+      "sceneIndex": 4,
+      "name": "Driver Experience & Commuter Live Pulse",
+      "timecode": "2:05 - 2:40",
+      "durationSeconds": 35,
+      "sourceKeyframe": "public/video_assets/shot4_driver_experience.jpg",
+      "cameraMotion": "Interior vehicle cabin smooth tracking from steering wheel to touchscreen",
+      "videoPrompt": "Smooth interior tracking shot of a luxury electric vehicle cabin at night. The high-resolution center display showcases the StrataGrid AI interface with a 'Smooth Ride Recommended' route card, road photo previews, and commuter mode toggles. An animated emerald-green thumbs-up feedback pulse radiates from the screen outward into the 3D map. Premium UI design, glassmorphism, cinematic, 8k.",
+      "voiceover": "Navigation is personal. StrataGrid empowers commuters with custom travel modes: Comfort for smooth, bump-free suspension; Speed for rapid priority transit; and Cargo for high-axle freight preservation. Drivers can preview real road condition photos before departure, rate surface quality in real-time, and see their feedback ripple instantly into the city's 3D digital twin as verified driver endorsements.",
+      "soundDesign": "Subtle UI haptic clicks, glass touchscreen tap, sonar endorsement ripple chime."
+    },
+    {
+      "sceneIndex": 5,
+      "name": "Team StrataOPS & The Future of Resilient Cities",
+      "timecode": "2:40 - 3:00",
+      "durationSeconds": 20,
+      "sourceKeyframe": "public/video_assets/shot5_operations_center.jpg",
+      "cameraMotion": "Cinematic crane dolly back revealing engineers in the command room",
+      "videoPrompt": "Cinematic dolly shot in a high-tech smart city operations command room. A team of five young civil and AI engineers stands before a massive panoramic holographic video wall displaying the glowing Pune H3 digital twin and the title 'STRATAGRID AI — Team StrataOPS'. Atmospheric lighting with cyan and emerald reflections, inspiring cinematic movie ending, 8k.",
+      "voiceover": "Built by Team StrataOPS: Karthik Prakash, Nirvan Joneja, Arijit Ujjwal, Iha Pradhan, and Kalindi Joshi—bridging geotechnical engineering, edge intelligence, and cooperative urban mobility. StrataGrid AI: Don’t wait for roads to fail. Predict the stress, redistribute the load, and protect our cities.",
+      "soundDesign": "Warm inspiring orchestral crescendo, deep atmospheric synth pad, crisp digital logo outro."
+    }
+  ]
+}
