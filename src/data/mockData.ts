@@ -165,8 +165,8 @@ export const MOCK_TEAM: TeamMember[] = [
     id: 'tm-1',
     name: 'Karthik Prakash',
     role: 'Lead Architect & Systems Engineer',
-    specialty: 'Distributed Traffic Orchestration & React Systems',
-    bio: 'Lead architect of StrataGrid AI. Specializes in real-time distributed systems, high-throughput IoT sensor stream ingestion, and Pareto-optimal cooperative routing engine development.',
+    specialty: 'Smart Traffic Balancing & System Architecture',
+    bio: 'Lead architect of StrataGrid AI. Specializes in building real-time road sensors and AI routing that saves travel time and protects roads.',
     avatarUrl: karthikAvatar,
     github: 'https://github.com/12karthikpra',
     linkedin: 'https://linkedin.com'
@@ -174,9 +174,9 @@ export const MOCK_TEAM: TeamMember[] = [
   {
     id: 'tm-2',
     name: 'Nirvan Joneja',
-    role: 'Edge Computing & IoT Systems Lead',
-    specialty: 'Piezoelectric WIM Telemetry & Distributed Sensors',
-    bio: 'Pioneers edge micro-controllers and NTCIP 1202 traffic signal actuation. Specializes in sub-millisecond edge telemetry pipelines connecting Weigh-In-Motion sensors to spatial neural networks.',
+    role: 'Road Sensors & Smart Hardware Lead',
+    specialty: 'Road Weight Sensors & Smart Signals',
+    bio: 'Pioneers smart road scale sensors and traffic controllers. Specializes in connecting smart scales directly to our live AI map.',
     avatarUrl: nirvanAvatar,
     github: 'https://github.com',
     linkedin: 'https://linkedin.com'
@@ -184,9 +184,9 @@ export const MOCK_TEAM: TeamMember[] = [
   {
     id: 'tm-3',
     name: 'Arijit Ujjwal',
-    role: 'Geotechnical ML & Optimization Lead',
-    specialty: 'AASHTO Fatigue Dynamics & Pareto Routing',
-    bio: 'Machine learning specialist focused on real-time finite element asphalt stress tensors, fourth-power load dissipation models, and multi-objective routing algorithms for heavy freight corridors.',
+    role: 'Road Wear AI & Smart Routing Lead',
+    specialty: 'Road Wear Prediction & Safe Bypass Routing',
+    bio: 'Machine learning specialist focused on calculating pavement wear in real time to guide heavy trucks onto stronger highways.',
     avatarUrl: arijitAvatar,
     github: 'https://github.com',
     linkedin: 'https://linkedin.com'
@@ -194,9 +194,9 @@ export const MOCK_TEAM: TeamMember[] = [
   {
     id: 'tm-4',
     name: 'Iha Pradhan',
-    role: 'Spatial Intelligence & Algorithms Lead',
-    specialty: 'Uber H3 Hexagonal Discretization & Graph Neural Networks',
-    bio: 'Expert in discrete global grid systems (DGGS) and spatial optimization. Designs hierarchical Uber H3 Resolution 8/9 spatial graphs and cooperative traffic rerouting pipelines.',
+    role: 'City Map AI & Smart Navigation Lead',
+    specialty: 'City Hexagonal Mapping & Navigation AI',
+    bio: 'Expert in smart city spatial mapping. Designs hexagonal grid overlays and AI traffic routing systems that prevent bottlenecks.',
     avatarUrl: ihaAvatar,
     github: 'https://github.com',
     linkedin: 'https://linkedin.com'
@@ -204,9 +204,9 @@ export const MOCK_TEAM: TeamMember[] = [
   {
     id: 'tm-5',
     name: 'Kalindi Joshi',
-    role: 'Civil Infrastructure & Pavement Dynamics Lead',
-    specialty: 'Subgrade Hydrology & Hydraulic Pumping Modeling',
-    bio: 'Geotechnical and civil engineering specialist researching Darcy subgrade pore-water pressure dynamics, pavement condition indices (PCI), and automated structural lifecycle optimization.',
+    role: 'Road Strength & Water Drainage Lead',
+    specialty: 'Rainwater & Road Drainage Specialist',
+    bio: 'Civil engineering specialist studying water damage under roads to keep pavements strong, durable, and free of potholes.',
     avatarUrl: kalindiAvatar,
     github: 'https://github.com',
     linkedin: 'https://linkedin.com'
@@ -218,48 +218,48 @@ export const INITIAL_TEAM_MEMBERS = MOCK_TEAM;
 export const MOCK_GALLERY: GalleryItem[] = [
   {
     id: 'gal-1',
-    title: 'H3 Hexagonal Sensor Overlay',
-    caption: 'Real-time telemetry feeds mapping stress across Metropolis arterial grid.',
+    title: 'Smart City Hexagonal Map Overlay',
+    caption: 'Live road sensor data mapping traffic and road health across the city grid.',
     category: 'sensor',
     location: 'Metropolis North Corridor',
     imageUrl: 'https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=800&q=80'
   },
   {
     id: 'gal-2',
-    title: 'Sub-surface Moisture Thermal Scan',
-    caption: 'Acoustic & ground-penetrating radar detecting water pockets beneath asphalt.',
+    title: 'Underground Water Detection',
+    caption: 'Ground-penetrating radar detecting hidden water pockets under the asphalt before potholes form.',
     category: 'traffic',
     location: 'Harbor Gate 4',
     imageUrl: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80'
   },
   {
     id: 'gal-3',
-    title: 'Pre-emptive Pothole Detection',
-    caption: 'Automated high-frequency vibration sensors logging shear stress before asphalt fracture.',
+    title: 'Early Pothole Detection',
+    caption: 'Smart vibration sensors catching road damage early before cracks turn into potholes.',
     category: 'pothole',
     location: 'Sector 7G Flyover Deck',
     imageUrl: 'https://images.unsplash.com/photo-1517649763962-0c623266ddc0?auto=format&fit=crop&w=800&q=80'
   },
   {
     id: 'gal-4',
-    title: 'Autonomous Drone Surface Scan',
-    caption: 'LiDAR-equipped drones performing overnight laser profilometry on bridge deck seams.',
+    title: 'Drone Bridge Inspections',
+    caption: 'High-precision drone scans inspecting bridge joints and highway overpasses at night.',
     category: 'bridge',
     location: 'Grand Ave Viaduct',
     imageUrl: 'https://images.unsplash.com/photo-1508614589041-895b88991e3e?auto=format&fit=crop&w=800&q=80'
   },
   {
     id: 'gal-5',
-    title: 'Heavy Freight Axle Load Balancing',
-    caption: 'Weigh-in-motion sensors dynamically calculating bridge resonance and weight classes.',
+    title: 'Heavy Truck Weight Balancing',
+    caption: 'Smart weigh scales balancing truck weights dynamically to protect bridges and roads.',
     category: 'sensor',
     location: 'Logistics Bypass East',
     imageUrl: 'https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?auto=format&fit=crop&w=800&q=80'
   },
   {
     id: 'gal-6',
-    title: 'Monsoon Dynamic Flood Defense',
-    caption: 'Micro-drainage routing preventing structural washouts during high precipitation.',
+    title: 'Heavy Rain & Flood Protection',
+    caption: 'Smart drainage routing guiding vehicles around flooded underpasses during monsoon downpours.',
     category: 'traffic',
     location: 'Riverfront Parkway',
     imageUrl: 'https://images.unsplash.com/photo-1534274988757-a28bf1a57c17?auto=format&fit=crop&w=800&q=80'

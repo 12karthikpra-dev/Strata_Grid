@@ -276,7 +276,7 @@ export const DemoDashboard: React.FC = () => {
                 onClick={() => { setMode('fleet'); addLog('MODE SWITCH: Fleet Logistics Mode activated — heavy axle monitoring.', 'info'); }}
                 className={`flex items-center gap-2 px-3.5 py-2 rounded-lg font-mono text-xs font-semibold transition-all ${
                   mode === 'fleet'
-                    ? 'bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/20 font-bold'
+                    ? 'bg-[#00e676] text-slate-950 shadow-lg shadow-green-500/20 font-bold'
                     : 'text-slate-400 hover:text-white hover:bg-slate-800'
                 }`}
               >
@@ -674,7 +674,7 @@ export const DemoDashboard: React.FC = () => {
 
               <button
                 onClick={() => addLog('FLEET DISPATCH: Optimized alternate freight corridor transmitted to 42 active trucks.', 'success')}
-                className="w-full py-2.5 px-4 bg-amber-500 hover:bg-amber-400 text-slate-950 font-mono text-xs font-bold rounded-xl transition-all shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2"
+                className="w-full py-2.5 px-4 bg-[#00e676] hover:bg-[#69ffa7] text-slate-950 font-mono text-xs font-bold rounded-xl transition-all shadow-lg shadow-green-500/20 flex items-center justify-center gap-2"
               >
                 <RefreshCw className="w-4 h-4" /> Enforce Freight Bypass
               </button>

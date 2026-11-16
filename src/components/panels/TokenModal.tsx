@@ -1,171 +1,177 @@
-import React, { useState } from 'react';
-import { Radio, X, Check, ShieldCheck, Globe, ExternalLink, Key } from 'lucide-react';
+﻿import React, { useState } from 'react';
+import { Radio, X, Check, Globe, ExternalLink, ShieldCheck, Sparkles } from 'lucide-react';
 import { DecoCorners } from '../common/DecoCorners';
+
+export type BasemapStyleKey = 'openfreemap-dark' | 'openfreemap-positron' | 'openfreemap-liberty' | 'esri-dark';
+
+export const BASEMAP_STYLES: Record<BasemapStyleKey, { name: string; url: string; badge: string; desc: string }> = {
+  'openfreemap-dark': {
+    name: 'OpenFreeMap Dark',
+    url: 'https://tiles.openfreemap.org/styles/dark',
+    badge: 'Recommended / 100% Free',
+    desc: 'High-contrast dark vector tiles from OpenFreeMap. No API key needed. Fits the StrataGrid neon green & blue-black theme.'
+  },
+  'openfreemap-positron': {
+    name: 'OpenFreeMap Positron',
+    url: 'https://tiles.openfreemap.org/styles/positron',
+    badge: 'Zero Key / Bright Vector',
+    desc: 'Clean light-gray vector tiles for daytime or high-sun presentation clarity.'
+  },
+  'openfreemap-liberty': {
+    name: 'OpenFreeMap Liberty',
+    url: 'https://tiles.openfreemap.org/styles/liberty',
+    badge: 'Full Topography',
+    desc: 'Classic vector cartography with highway networks, parks, and land-use contours.'
+  },
+  'esri-dark': {
+    name: 'ESRI Dark Gray Canvas',
+    url: 'esri',
+    badge: 'Raster Fallback',
+    desc: 'Worldwide dark canvas tiles from Esri ArcGIS server. No key required.'
+  }
+};
 
 interface TokenModalProps {
   isOpen: boolean;
   onClose: () => void;
-  activeProvider?: 'esri' | 'carto';
+  activeStyle?: BasemapStyleKey;
+  onSelectStyle?: (styleKey: BasemapStyleKey) => void;
+  // Backward compatibility
+  activeProvider?: string;
   cartoApiKey?: string;
-  onSaveBasemapConfig?: (provider: 'esri' | 'carto', key: string) => void;
-  // Legacy props
-  currentToken?: string;
-  onSaveToken?: (token: string) => void;
+  onSaveBasemapConfig?: (provider: any, key: string) => void;
 }
 
 export const TokenModal: React.FC<TokenModalProps> = ({
   isOpen,
   onClose,
-  activeProvider = 'esri',
-  cartoApiKey = '',
-  onSaveBasemapConfig,
-  onSaveToken
+  activeStyle = 'openfreemap-dark',
+  onSelectStyle,
+  onSaveBasemapConfig
 }) => {
-  const [provider, setProvider] = useState<'esri' | 'carto'>(activeProvider);
-  const [inputKey, setInputKey] = useState(cartoApiKey);
+  const [selectedKey, setSelectedKey] = useState<BasemapStyleKey>(() => {
+    return (localStorage.getItem('stratagrid_basemap_style') as BasemapStyleKey) || activeStyle;
+  });
 
   if (!isOpen) return null;
 
-  const handleSave = () => {
+  const handleApply = () => {
+    localStorage.setItem('stratagrid_basemap_style', selectedKey);
+    if (onSelectStyle) {
+      onSelectStyle(selectedKey);
+    }
     if (onSaveBasemapConfig) {
-      onSaveBasemapConfig(provider, inputKey.trim());
-    } else if (onSaveToken) {
-      onSaveToken(inputKey.trim());
+      onSaveBasemapConfig(selectedKey === 'esri-dark' ? 'esri' : 'carto', '');
     }
     onClose();
   };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-in fade-in duration-200 select-none font-body">
-      <div className="bg-[#141414] border-2 border-[#D4AF37] w-full max-w-lg p-6 sm:p-7 text-[#F2F0E4] shadow-[0_0_50px_rgba(212,175,55,0.3)] space-y-5 relative">
+      <div className="bg-[#0a1628] border-2 border-[#00e676] w-full max-w-xl p-6 sm:p-7 text-[#e0f4ff] shadow-[0_0_50px_rgba(0,230,118,0.3)] space-y-5 relative">
         <DecoCorners />
 
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#D4AF37]/40 pb-3.5">
+        <div className="flex items-center justify-between border-b border-[#00e676]/40 pb-3.5">
           <div className="flex items-center gap-2.5">
-            <Radio className="w-5 h-5 text-[#D4AF37]" />
-            <h3 className="font-display font-bold text-sm sm:text-base tracking-[0.2em] uppercase text-[#F2F0E4]">
-              GEOSPATIAL BASEMAP CONFIGURATION
-            </h3>
+            <Globe className="w-5 h-5 text-[#00e676]" />
+            <div>
+              <h3 className="font-display font-bold text-sm sm:text-base tracking-[0.2em] uppercase text-[#e0f4ff]">
+                OPENFREEMAP GEOSPATIAL TILES
+              </h3>
+              <p className="text-[10px] text-[#4a7a9b] font-mono mt-0.5">
+                Powered by <a href="https://openfreemap.org" target="_blank" rel="noreferrer" className="text-[#00e676] hover:underline">openfreemap.org</a> • Zero API Keys
+              </p>
+            </div>
           </div>
           <button
             onClick={onClose}
-            className="text-[#888888] hover:text-[#D4AF37] p-1.5 transition-colors cursor-pointer"
+            className="text-[#4a7a9b] hover:text-[#00e676] p-1.5 transition-colors cursor-pointer"
             aria-label="Close Modal"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Basemap Selection */}
-        <div className="space-y-3">
-          <label className="text-xs font-display uppercase tracking-[0.15em] text-[#D4AF37] block">
-            Select Basemap Provider:
-          </label>
-
-          {/* Option 1: ESRI Dark Gray Canvas (Default - 100% Free, No Key, No Watermark) */}
-          <div
-            onClick={() => setProvider('esri')}
-            className={`p-3.5 border cursor-pointer transition-all ${
-              provider === 'esri'
-                ? 'bg-[#0E2015] border-[#10B981] shadow-[0_0_15px_rgba(16,185,129,0.25)]'
-                : 'bg-[#0A0A0A] border-[#D4AF37]/30 hover:border-[#D4AF37]/60'
-            }`}
-          >
-            <div className="flex items-start justify-between">
-              <div className="flex items-center gap-2">
-                <span className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${provider === 'esri' ? 'border-[#10B981] bg-[#10B981]' : 'border-[#888888]'}`}>
-                  {provider === 'esri' && <Check className="w-2.5 h-2.5 text-black" />}
-                </span>
-                <span className="font-display font-bold text-xs uppercase tracking-wider text-[#F2F0E4]">
-                  ESRI World Dark Gray Canvas
-                </span>
-              </div>
-              <span className="bg-[#10B981]/20 text-[#10B981] border border-[#10B981]/50 text-[9px] font-display font-bold px-2 py-0.5 uppercase tracking-wider">
-                Recommended / Zero Watermark
-              </span>
-            </div>
-            <p className="text-[11px] text-[#F2F0E4]/70 mt-1.5 pl-5.5 leading-relaxed">
-              100% Free & Open. <strong>No API key required</strong>. High-contrast dark charcoal tiles designed specifically for spatial data overlay.
-            </p>
-          </div>
-
-          {/* Option 2: CARTO Dark Matter (Requires Free Key to eliminate watermark) */}
-          <div
-            onClick={() => setProvider('carto')}
-            className={`p-3.5 border cursor-pointer transition-all ${
-              provider === 'carto'
-                ? 'bg-[#1C1608] border-[#D4AF37] shadow-[0_0_15px_rgba(212,175,55,0.25)]'
-                : 'bg-[#0A0A0A] border-[#D4AF37]/30 hover:border-[#D4AF37]/60'
-            }`}
-          >
-            <div className="flex items-start justify-between">
-              <div className="flex items-center gap-2">
-                <span className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${provider === 'carto' ? 'border-[#D4AF37] bg-[#D4AF37]' : 'border-[#888888]'}`}>
-                  {provider === 'carto' && <Check className="w-2.5 h-2.5 text-black" />}
-                </span>
-                <span className="font-display font-bold text-xs uppercase tracking-wider text-[#F2F0E4]">
-                  CARTO Dark Matter (High-Res)
-                </span>
-              </div>
-              <span className="bg-[#D4AF37]/20 text-[#D4AF37] border border-[#D4AF37]/50 text-[9px] font-display font-bold px-2 py-0.5 uppercase tracking-wider">
-                Free Key Required
-              </span>
-            </div>
-            <p className="text-[11px] text-[#F2F0E4]/70 mt-1.5 pl-5.5 leading-relaxed">
-              CARTO now requires a free API key to remove the &ldquo;API KEY REQUIRED&rdquo; watermark.
+        {/* OpenFreeMap Info Banner */}
+        <div className="bg-[#050d1a] border border-[#00e676]/40 p-3 flex items-start gap-2.5">
+          <ShieldCheck className="w-4 h-4 text-[#00e676] shrink-0 mt-0.5" />
+          <div className="text-xs">
+            <span className="font-bold text-[#00e676] uppercase tracking-wider block">
+              100% Free & Open-Source Vector Tile Infrastructure
+            </span>
+            <p className="text-[11px] text-[#e0f4ff]/80 mt-0.5 leading-relaxed">
+              OpenFreeMap provides free, open-source vector map tiles hosted for everyone with no registration, no tokens, and no usage fees.
             </p>
           </div>
         </div>
 
-        {/* CARTO Key Input (Shown if Carto selected or key exists) */}
-        {provider === 'carto' && (
-          <div className="bg-[#0A0A0A] border border-[#D4AF37]/40 p-3.5 space-y-2 animate-in fade-in duration-150">
-            <div className="flex items-center justify-between">
-              <label className="text-[11px] font-display font-bold uppercase tracking-wider text-[#D4AF37] flex items-center gap-1.5">
-                <Key className="w-3.5 h-3.5" />
-                CARTO Free API Key:
-              </label>
-              <a
-                href="https://carto.com/basemaps/apikey"
-                target="_blank"
-                rel="noreferrer"
-                className="text-[10px] text-[#D4AF37] hover:underline flex items-center gap-1 font-body tracking-wider"
-              >
-                Get Free Key (carto.com)
-                <ExternalLink className="w-3 h-3" />
-              </a>
-            </div>
-            <input
-              type="text"
-              value={inputKey}
-              onChange={(e) => setInputKey(e.target.value)}
-              placeholder="Paste your free Carto API key here..."
-              className="w-full bg-[#141414] border border-[#D4AF37]/50 px-3 py-2 text-xs font-mono text-[#F2F0E4] focus:border-[#D4AF37] focus:outline-none"
-            />
-            <p className="text-[10px] text-[#888888]">
-              Free tier includes 5,000,000 requests/month without credit card.
-            </p>
-          </div>
-        )}
+        {/* Basemap Selection */}
+        <div className="space-y-2.5 max-h-[300px] overflow-y-auto pr-1">
+          <label className="text-xs font-display uppercase tracking-[0.15em] text-[#00e676] block">
+            Choose Basemap Vector Style:
+          </label>
 
-        {/* Actions */}
-        <div className="pt-2 flex items-center justify-between border-t border-[#D4AF37]/30">
-          <span className="text-[10px] text-[#888888] font-mono">
-            ENGINE: MapLibre GL JS v6
-          </span>
+          {(Object.keys(BASEMAP_STYLES) as BasemapStyleKey[]).map((key) => {
+            const item = BASEMAP_STYLES[key];
+            const isSelected = selectedKey === key;
+
+            return (
+              <div
+                key={key}
+                onClick={() => setSelectedKey(key)}
+                className={`p-3 border cursor-pointer transition-all ${
+                  isSelected
+                    ? 'bg-[#052e1c]/60 border-[#00e676] shadow-[0_0_15px_rgba(0,230,118,0.25)]'
+                    : 'bg-[#050d1a] border-[#00e676]/25 hover:border-[#00e676]/60'
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2.5">
+                    <span className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${isSelected ? 'border-[#00e676] bg-[#00e676]' : 'border-[#4a7a9b]'}`}>
+                      {isSelected && <Check className="w-2.5 h-2.5 text-black" />}
+                    </span>
+                    <span className="font-display font-bold text-xs uppercase tracking-wider text-[#e0f4ff]">
+                      {item.name}
+                    </span>
+                  </div>
+                  <span className={`text-[9px] font-display font-bold px-2 py-0.5 uppercase tracking-wider border ${
+                    isSelected ? 'bg-[#00e676]/20 text-[#00e676] border-[#00e676]/50' : 'bg-[#050d1a] text-[#4a7a9b] border-[#4a7a9b]/30'
+                  }`}>
+                    {item.badge}
+                  </span>
+                </div>
+                <p className="text-[11px] text-[#e0f4ff]/70 mt-1 pl-6 leading-relaxed">
+                  {item.desc}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Footer Actions */}
+        <div className="pt-2 flex items-center justify-between border-t border-[#00e676]/30">
+          <a
+            href="https://openfreemap.org"
+            target="_blank"
+            rel="noreferrer"
+            className="text-[11px] text-[#00e676] hover:underline flex items-center gap-1 font-mono"
+          >
+            openfreemap.org
+            <ExternalLink className="w-3 h-3" />
+          </a>
           <div className="flex gap-2">
             <button
               onClick={onClose}
-              className="px-4 py-2 text-xs font-display uppercase tracking-wider text-[#888888] hover:text-[#F2F0E4] border border-transparent hover:border-[#D4AF37]/30 cursor-pointer"
+              className="px-4 py-2 text-xs font-display uppercase tracking-wider text-[#4a7a9b] hover:text-[#e0f4ff] border border-transparent hover:border-[#00e676]/30 cursor-pointer"
             >
               Cancel
             </button>
             <button
-              onClick={handleSave}
+              onClick={handleApply}
               className="deco-btn-solid px-5 py-2 text-xs font-display font-bold uppercase tracking-[0.18em] cursor-pointer"
             >
-              Apply & Save Basemap
+              Apply Basemap
             </button>
           </div>
         </div>

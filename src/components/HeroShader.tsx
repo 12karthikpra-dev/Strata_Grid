@@ -43,11 +43,11 @@ export const HeroShader: React.FC = () => {
             ctx.closePath();
 
             if (isSpecial) {
-              ctx.strokeStyle = dist > 0.6 ? `rgba(254, 183, 0, ${0.15 + dist * 0.3})` : `rgba(0, 245, 255, ${0.15 + dist * 0.3})`;
-              ctx.fillStyle = dist > 0.6 ? `rgba(254, 183, 0, ${dist * 0.08})` : `rgba(0, 245, 255, ${dist * 0.08})`;
+              ctx.strokeStyle = dist > 0.6 ? `rgba(0, 230, 118, ${0.15 + dist * 0.3})` : `rgba(0, 184, 212, ${0.15 + dist * 0.3})`;
+              ctx.fillStyle = dist > 0.6 ? `rgba(0, 230, 118, ${dist * 0.08})` : `rgba(0, 184, 212, ${dist * 0.08})`;
               ctx.fill();
             } else {
-              ctx.strokeStyle = 'rgba(0, 245, 255, 0.04)';
+              ctx.strokeStyle = 'rgba(0, 184, 212, 0.05)';
             }
             ctx.lineWidth = 1;
             ctx.stroke();
@@ -110,20 +110,20 @@ export const HeroShader: React.FC = () => {
             vec3 alertCol = mix(vec3(0.9, 0.2, 0.2), vec3(0.99, 0.71, 0.0), pulse);
             color = mix(color, alertCol, 0.4 + pulse * 0.4);
           } else if (rand > 0.78) {
-            // Electric teal active sensor cells
-            vec3 activeCol = vec3(0.0, 0.96, 1.0);
+            // Neon green active sensor cells
+            vec3 activeCol = vec3(0.0, 0.902, 0.463);
             color = mix(color, activeCol, 0.15 + pulse * 0.25);
           } else {
             color = vec3(0.05, 0.09, 0.18);
           }
         }
 
-        // Add mouse reaction
-        color += vec3(0.0, 0.8, 0.9) * mouseGlow;
+        // Add mouse reaction — green glow
+        color += vec3(0.0, 0.902, 0.463) * mouseGlow;
 
-        // Glowing hex boundaries
+        // Glowing hex boundaries — cyan-green
         float grid = smoothstep(0.44, 0.41, dist) - smoothstep(0.41, 0.38, dist);
-        color += grid * vec3(0.0, 0.9, 1.0) * 0.18;
+        color += grid * vec3(0.0, 0.85, 0.5) * 0.2;
 
         gl_FragColor = vec4(color, 1.0);
       }

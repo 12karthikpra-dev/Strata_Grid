@@ -1,4 +1,4 @@
-// Traffic Particle Animation Engine for Pune Corridors
+﻿// Traffic Particle Animation Engine for Pune Corridors
 import { GeoRouteOption } from '../types';
 
 export interface TrafficParticle {
@@ -77,7 +77,7 @@ export function createTrafficFleet(stepId: number, routes: GeoRouteOption[]): Tr
         routeId: selfishRoute.id,
         progress: (i / 14 + Math.random() * 0.05) % 1,
         speed: 0.0018 + (i % 3) * 0.0003,
-        color: i % 4 === 0 ? '#F2E8C4' : '#D4AF37',
+        color: i % 4 === 0 ? '#bbf7d0' : '#00e676',
         size: 5,
         type: 'car'
       });
@@ -135,7 +135,7 @@ export function createTrafficFleet(stepId: number, routes: GeoRouteOption[]): Tr
           routeId: coopRoute.id,
           progress: (i / 12) % 1,
           speed: 0.0028, // Fast flow
-          color: '#D4AF37', // Art Deco Metallic Gold
+          color: '#00e676', // Art Deco Metallic Gold
           size: 6,
           type: 'car',
           isDiverted: true
@@ -152,7 +152,7 @@ export function createTrafficFleet(stepId: number, routes: GeoRouteOption[]): Tr
         routeId: selfishRoute.id,
         progress: (i / 8) % 1,
         speed: 0.0020,
-        color: '#888888',
+        color: '#4a7a9b',
         size: 4,
         type: 'car'
       });
@@ -165,7 +165,7 @@ export function createTrafficFleet(stepId: number, routes: GeoRouteOption[]): Tr
           routeId: coopRoute.id,
           progress: (i / 10) % 1,
           speed: 0.0018,
-          color: '#D4AF37',
+          color: '#00e676',
           size: 7.5,
           type: 'truck',
           label: '50T',
@@ -194,7 +194,7 @@ export function createTrafficFleet(stepId: number, routes: GeoRouteOption[]): Tr
           routeId: coopRoute.id,
           progress: (i / 10) % 1,
           speed: 0.0026,
-          color: '#D4AF37',
+          color: '#00e676',
           size: 5.5,
           type: 'car'
         });

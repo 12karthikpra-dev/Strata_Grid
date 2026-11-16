@@ -54,12 +54,12 @@ export interface GeoRouteOption {
   id: string;
   name: string;
   type: 'selfish' | 'cooperative';
-  corridor: 'hinjewadi_shivajinagar' | 'pcmc_freight';
+  corridor: string;
   color: string;
   durationMin: number;
   distanceKm: number;
   avgStress: number;
-  structuralImpact: 'Critical Degradation' | 'Moderate Wear' | 'Minimal Impact (Eco-Protect)';
+  structuralImpact: string;
   isRecommended: boolean;
   tag: string;
   pathCoords: [number, number][]; // [lng, lat]

@@ -409,6 +409,49 @@ export function generatePuneH3Grid(
 }
 
 /**
+ * Filter H3 cells so the grid displays ONLY in the regions along the active route
+ * between where it started and ended (the active travel corridor).
+ */
+export function filterCellsByRouteCorridor(
+  cells: PuneHexCell[],
+  pathCoords?: [number, number][],
+  bufferKm: number = 3.2
+): PuneHexCell[] {
+  if (!pathCoords || pathCoords.length < 2) return cells;
+
+  let minLng = Infinity, maxLng = -Infinity, minLat = Infinity, maxLat = -Infinity;
+  pathCoords.forEach(([lng, lat]) => {
+    if (lng < minLng) minLng = lng;
+    if (lng > maxLng) maxLng = lng;
+    if (lat < minLat) minLat = lat;
+    if (lat > maxLat) maxLat = lat;
+  });
+
+  const latBuffer = bufferKm / 111.0;
+  const avgLat = (minLat + maxLat) / 2;
+  const lngBuffer = bufferKm / (111.0 * Math.cos((avgLat * Math.PI) / 180));
+
+  const boxMinLng = minLng - lngBuffer;
+  const boxMaxLng = maxLng + lngBuffer;
+  const boxMinLat = minLat - latBuffer;
+  const boxMaxLat = maxLat + latBuffer;
+
+  return cells.filter((cell) => {
+    const [cLng, cLat] = cell.centroid;
+    if (cLng < boxMinLng || cLng > boxMaxLng || cLat < boxMinLat || cLat > boxMaxLat) {
+      return false;
+    }
+
+    // Proximity to any route waypoint
+    return pathCoords.some(([rLng, rLat]) => {
+      const dLat = (cLat - rLat) * 111.0;
+      const dLng = (cLng - rLng) * 111.0 * Math.cos((cLat * Math.PI) / 180);
+      return Math.sqrt(dLat * dLat + dLng * dLng) <= bufferKm;
+    });
+  });
+}
+
+/**
  * Convert H3 cells to GeoJSON FeatureCollection for direct Mapbox layer injection
  */
 export function cellsToGeoJson(cells: PuneHexCell[]): GeoJSON.FeatureCollection {

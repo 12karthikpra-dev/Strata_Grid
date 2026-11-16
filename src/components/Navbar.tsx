@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { 
   Hexagon, 
   Github, 
@@ -35,24 +35,24 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   const navItems: { id: PageId; label: string; isLive?: boolean }[] = [
-    { id: 'home', label: 'OVERVIEW' },
-    { id: 'dashboard', label: '3D MESH', isLive: true },
-    { id: 'pipeline', label: 'ARCHITECTURE' },
-    { id: 'case-studies', label: 'PILOTS' },
-    { id: 'gallery', label: 'PROFILOMETRY' },
-    { id: 'team', label: 'FELLOWSHIP' }
+    { id: 'home', label: 'HOME' },
+    { id: 'dashboard', label: 'LIVE 3D MAP', isLive: true },
+    { id: 'pipeline', label: 'HOW IT WORKS' },
+    { id: 'case-studies', label: 'CASE STUDIES' },
+    { id: 'gallery', label: 'RESEARCH' },
+    { id: 'team', label: 'TEAM' }
   ];
 
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
         scrolled || activePage !== 'home'
-          ? 'bg-[#0A0A0A]/95 backdrop-blur-md border-b-2 border-[#D4AF37] shadow-[0_4px_25px_rgba(0,0,0,0.8)] py-3'
-          : 'bg-[#0A0A0A]/80 backdrop-blur-sm border-b border-[#D4AF37]/40 py-4'
+          ? 'bg-[#050d1a]/95 backdrop-blur-md border-b-2 border-[#00e676] shadow-[0_4px_25px_rgba(0,0,0,0.8)] py-3'
+          : 'bg-[#050d1a]/80 backdrop-blur-sm border-b border-[#00e676]/40 py-4'
       }`}
     >
       {/* Decorative top gold micro-accent line */}
-      <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-[#D4AF37]/60 to-transparent" />
+      <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-[#00e676]/60 to-transparent" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
         {/* Brand Logo in Rotated Diamond Frame */}
@@ -60,16 +60,16 @@ export const Navbar: React.FC<NavbarProps> = ({
           onClick={() => handleNavClick('home')}
           className="flex items-center gap-4 cursor-pointer group shrink-0 select-none"
         >
-          <div className="w-8 h-8 deco-diamond bg-[#141414] border border-[#D4AF37] shadow-[0_0_15px_rgba(212,175,55,0.3)]">
+          <div className="w-8 h-8 deco-diamond bg-[#0a1628] border border-[#00e676] shadow-[0_0_15px_rgba(0,230,118,0.3)]">
             <div className="deco-diamond-inner">
-              <Hexagon className="w-4 h-4 text-[#D4AF37]" />
+              <Hexagon className="w-4 h-4 text-[#00e676]" />
             </div>
           </div>
           <div>
-            <span className="font-display font-bold text-lg sm:text-xl tracking-[0.2em] text-[#F2F0E4] flex items-center gap-1.5">
-              STRATAGRID <span className="text-[#D4AF37]">AI</span>
+            <span className="font-display font-bold text-lg sm:text-xl tracking-[0.2em] text-[#e0f4ff] flex items-center gap-1.5">
+              STRATAGRID <span className="text-[#00e676]">AI</span>
             </span>
-            <span className="hidden sm:block text-[9px] font-body uppercase tracking-[0.25em] text-[#888888] -mt-1">
+            <span className="hidden sm:block text-[9px] font-body uppercase tracking-[0.25em] text-[#4a7a9b] -mt-1">
               PUNE METROPOLITAN DIGITAL TWIN
             </span>
           </div>
@@ -85,16 +85,16 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onClick={() => handleNavClick(item.id)}
                 className={`relative px-3.5 py-1.5 transition-all duration-300 flex items-center gap-2 cursor-pointer uppercase font-semibold ${
                   isActive
-                    ? 'text-[#D4AF37] bg-[#141414] border border-[#D4AF37] shadow-[0_0_12px_rgba(212,175,55,0.2)]'
-                    : 'text-[#F2F0E4]/80 hover:text-[#D4AF37] hover:bg-[#141414]/60 border border-transparent'
+                    ? 'text-[#00e676] bg-[#0a1628] border border-[#00e676] shadow-[0_0_12px_rgba(0,230,118,0.2)]'
+                    : 'text-[#e0f4ff]/80 hover:text-[#00e676] hover:bg-[#0a1628]/60 border border-transparent'
                 }`}
               >
                 {item.isLive && (
-                  <span className="w-1.5 h-1.5 bg-[#D4AF37] rotate-45 animate-pulse" />
+                  <span className="w-1.5 h-1.5 bg-[#00e676] rotate-45 animate-pulse" />
                 )}
                 <span>{item.label}</span>
                 {isActive && (
-                  <span className="absolute bottom-[-1px] left-2 right-2 h-[2px] bg-[#D4AF37]" />
+                  <span className="absolute bottom-[-1px] left-2 right-2 h-[2px] bg-[#00e676]" />
                 )}
               </button>
             );
@@ -107,18 +107,18 @@ export const Navbar: React.FC<NavbarProps> = ({
             href="https://github.com/arjitujjawal-art/Strata_Grid.git"
             target="_blank"
             rel="noopener noreferrer"
-            className="px-3 py-1.5 bg-[#141414] border border-[#D4AF37]/50 text-[11px] font-body tracking-[0.15em] text-[#F2F0E4] hover:text-[#D4AF37] hover:border-[#D4AF37] transition-all flex items-center gap-1.5 uppercase"
+            className="px-3 py-1.5 bg-[#0a1628] border border-[#00e676]/50 text-[11px] font-body tracking-[0.15em] text-[#e0f4ff] hover:text-[#00e676] hover:border-[#00e676] transition-all flex items-center gap-1.5 uppercase"
           >
-            <Github className="w-3.5 h-3.5 text-[#D4AF37]" />
+            <Github className="w-3.5 h-3.5 text-[#00e676]" />
             <span>ARCHIVE</span>
           </a>
 
           <button
             onClick={() => handleNavClick('dashboard')}
-            className="px-4 py-2 bg-[#D4AF37] hover:bg-[#F2E8C4] text-[#0A0A0A] font-body font-bold text-[11px] tracking-[0.2em] transition-all shadow-[0_0_15px_rgba(212,175,55,0.35)] flex items-center gap-2 uppercase cursor-pointer"
+            className="px-4 py-2 bg-[#00e676] hover:bg-[#bbf7d0] text-[#050d1a] font-body font-bold text-[11px] tracking-[0.2em] transition-all shadow-[0_0_15px_rgba(0,230,118,0.35)] flex items-center gap-2 uppercase cursor-pointer"
           >
-            <Play className="w-3.5 h-3.5 fill-[#0A0A0A]" />
-            <span>COMMAND MESH</span>
+            <Play className="w-3.5 h-3.5 fill-[#050d1a]" />
+            <span>LAUNCH MAP</span>
           </button>
         </div>
 
@@ -126,7 +126,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="flex md:hidden items-center gap-2">
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 text-[#D4AF37] bg-[#141414] border border-[#D4AF37]/60"
+            className="p-2 text-[#00e676] bg-[#0a1628] border border-[#00e676]/60"
             aria-label="Toggle navigation menu"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -136,7 +136,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-[#0A0A0A] border-b-2 border-[#D4AF37] px-4 py-6 space-y-2 font-body text-xs tracking-[0.2em] animate-in fade-in duration-200">
+        <div className="md:hidden bg-[#050d1a] border-b-2 border-[#00e676] px-4 py-6 space-y-2 font-body text-xs tracking-[0.2em] animate-in fade-in duration-200">
           {navItems.map((item) => {
             const isActive = activePage === item.id;
             return (
@@ -145,28 +145,28 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onClick={() => handleNavClick(item.id)}
                 className={`w-full text-left py-2.5 px-3 flex items-center justify-between transition-colors ${
                   isActive
-                    ? 'bg-[#141414] text-[#D4AF37] font-bold border-l-2 border-[#D4AF37]'
-                    : 'text-[#F2F0E4]/80 hover:bg-[#141414] hover:text-[#D4AF37]'
+                    ? 'bg-[#0a1628] text-[#00e676] font-bold border-l-2 border-[#00e676]'
+                    : 'text-[#e0f4ff]/80 hover:bg-[#0a1628] hover:text-[#00e676]'
                 }`}
               >
                 <div className="flex items-center gap-2.5">
                   {item.isLive && (
-                    <span className="w-1.5 h-1.5 bg-[#D4AF37] rotate-45 animate-pulse" />
+                    <span className="w-1.5 h-1.5 bg-[#00e676] rotate-45 animate-pulse" />
                   )}
                   <span>{item.label}</span>
                 </div>
-                {isActive && <span className="text-[10px] text-[#D4AF37]">ACTIVE</span>}
+                {isActive && <span className="text-[10px] text-[#00e676]">ACTIVE</span>}
               </button>
             );
           })}
 
-          <div className="pt-4 border-t border-[#D4AF37]/30">
+          <div className="pt-4 border-t border-[#00e676]/30">
             <button
               onClick={() => handleNavClick('dashboard')}
-              className="w-full py-3 bg-[#D4AF37] text-[#0A0A0A] font-bold text-center flex items-center justify-center gap-2 tracking-[0.2em] uppercase"
+              className="w-full py-3 bg-[#00e676] text-[#050d1a] font-bold text-center flex items-center justify-center gap-2 tracking-[0.2em] uppercase"
             >
-              <Play className="w-4 h-4 fill-[#0A0A0A]" />
-              <span>LAUNCH COMMAND MESH</span>
+              <Play className="w-4 h-4 fill-[#050d1a]" />
+              <span>OPEN 3D MAP</span>
             </button>
           </div>
         </div>

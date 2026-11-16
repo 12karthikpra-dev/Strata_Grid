@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+﻿import React, { useState, useRef, useEffect } from 'react';
 import { 
   Bot, 
   Sparkles, 
@@ -325,7 +325,7 @@ StrataGrid AI is an AI-powered traffic orchestration system that routes vehicles
           // Header 3
           if (trimmed.startsWith('### ')) {
             return (
-              <h4 key={idx} className="font-display font-bold text-[#D4AF37] text-sm sm:text-base mt-3 mb-1.5 flex items-center gap-1.5 uppercase tracking-[0.15em]">
+              <h4 key={idx} className="font-display font-bold text-[#00e676] text-sm sm:text-base mt-3 mb-1.5 flex items-center gap-1.5 uppercase tracking-[0.15em]">
                 {trimmed.replace('### ', '')}
               </h4>
             );
@@ -336,8 +336,8 @@ StrataGrid AI is an AI-powered traffic orchestration system that routes vehicles
             const content = trimmed.substring(2);
             return (
               <div key={idx} className="flex items-start gap-2 pl-1">
-                <span className="text-[#D4AF37] font-bold">♦</span>
-                <span className="text-[#F2F0E4]" dangerouslySetInnerHTML={{ __html: formatInlineMarkdown(content) }} />
+                <span className="text-[#00e676] font-bold">♦</span>
+                <span className="text-[#e0f4ff]" dangerouslySetInnerHTML={{ __html: formatInlineMarkdown(content) }} />
               </div>
             );
           }
@@ -345,7 +345,7 @@ StrataGrid AI is an AI-powered traffic orchestration system that routes vehicles
           // Tables or horizontal rules
           if (trimmed.startsWith('|') && trimmed.endsWith('|')) {
             return (
-              <div key={idx} className="font-mono text-[11px] bg-[#0A0A0A] p-2 border border-[#D4AF37]/30 text-[#F2F0E4] overflow-x-auto">
+              <div key={idx} className="font-mono text-[11px] bg-[#050d1a] p-2 border border-[#00e676]/30 text-[#e0f4ff] overflow-x-auto">
                 {trimmed}
               </div>
             );
@@ -356,7 +356,7 @@ StrataGrid AI is an AI-powered traffic orchestration system that routes vehicles
           }
 
           return (
-            <p key={idx} className="text-[#F2F0E4]" dangerouslySetInnerHTML={{ __html: formatInlineMarkdown(trimmed) }} />
+            <p key={idx} className="text-[#e0f4ff]" dangerouslySetInnerHTML={{ __html: formatInlineMarkdown(trimmed) }} />
           );
         })}
       </div>
@@ -365,9 +365,9 @@ StrataGrid AI is an AI-powered traffic orchestration system that routes vehicles
 
   const formatInlineMarkdown = (str: string) => {
     return str
-      .replace(/\*\*(.*?)\*\*/g, '<strong class="text-[#F2E8C4] font-bold font-display uppercase tracking-wider">$1</strong>')
-      .replace(/\*(.*?)\*/g, '<em class="text-[#D4AF37]">$1</em>')
-      .replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 bg-[#0A0A0A] border border-[#D4AF37]/40 text-[#D4AF37] font-mono text-[11px]">$1</code>');
+      .replace(/\*\*(.*?)\*\*/g, '<strong class="text-[#bbf7d0] font-bold font-display uppercase tracking-wider">$1</strong>')
+      .replace(/\*(.*?)\*/g, '<em class="text-[#00e676]">$1</em>')
+      .replace(/`([^`]+)`/g, '<code class="px-1.5 py-0.5 bg-[#050d1a] border border-[#00e676]/40 text-[#00e676] font-mono text-[11px]">$1</code>');
   };
 
   return (
@@ -378,23 +378,23 @@ StrataGrid AI is an AI-powered traffic orchestration system that routes vehicles
           {/* Attention Badge */}
           <div 
             onClick={() => setIsOpen(true)}
-            className="hidden sm:flex items-center gap-2 px-3.5 py-1.5 bg-[#141414] border border-[#D4AF37] text-[10px] font-display uppercase tracking-[0.2em] text-[#D4AF37] shadow-[0_0_15px_rgba(212,175,55,0.25)] cursor-pointer hover:bg-[#D4AF37] hover:text-[#0A0A0A] transition-all"
+            className="hidden sm:flex items-center gap-2 px-3.5 py-1.5 bg-[#0a1628] border border-[#00e676] text-[10px] font-display uppercase tracking-[0.2em] text-[#00e676] shadow-[0_0_15px_rgba(0,230,118,0.25)] cursor-pointer hover:bg-[#00e676] hover:text-[#050d1a] transition-all"
           >
-            <Sparkles className="w-3 h-3 text-[#D4AF37]" />
-            <span>CONSULT AI FORENSICS</span>
+            <Sparkles className="w-3 h-3 text-[#00e676]" />
+            <span>ASK AI ASSISTANT</span>
           </div>
 
           <button
             id="ai-chatbot-toggle-btn"
             onClick={() => setIsOpen(true)}
             aria-label="Open StrataGrid AI Copilot"
-            className="relative w-12 h-12 deco-diamond bg-[#141414] border border-[#D4AF37] shadow-[0_0_20px_rgba(212,175,55,0.4)] flex items-center justify-center hover:scale-110 active:scale-95 transition-all cursor-pointer group"
+            className="relative w-12 h-12 deco-diamond bg-[#0a1628] border border-[#00e676] shadow-[0_0_20px_rgba(0,230,118,0.4)] flex items-center justify-center hover:scale-110 active:scale-95 transition-all cursor-pointer group"
           >
             <div className="deco-diamond-inner">
-              <Bot className="w-6 h-6 text-[#D4AF37] group-hover:rotate-12 transition-transform" />
+              <Bot className="w-6 h-6 text-[#00e676] group-hover:rotate-12 transition-transform" />
             </div>
-            <span className="absolute -top-1 -right-1 w-3 h-3 bg-[#D4AF37] rotate-45 animate-ping" />
-            <span className="absolute -top-1 -right-1 w-3 h-3 bg-[#D4AF37] rotate-45" />
+            <span className="absolute -top-1 -right-1 w-3 h-3 bg-[#00e676] rotate-45 animate-ping" />
+            <span className="absolute -top-1 -right-1 w-3 h-3 bg-[#00e676] rotate-45" />
           </button>
         </div>
       )}
@@ -402,7 +402,7 @@ StrataGrid AI is an AI-powered traffic orchestration system that routes vehicles
       {/* Floating Chatbot Modal Window */}
       {isOpen && (
         <div
-          className={`fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col bg-[#141414]/98 backdrop-blur-2xl border-2 border-[#D4AF37] shadow-[0_0_45px_rgba(0,0,0,0.95)] overflow-hidden transition-all duration-300 font-body select-none ${
+          className={`fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col bg-[#0a1628]/98 backdrop-blur-2xl border-2 border-[#00e676] shadow-[0_0_45px_rgba(0,0,0,0.95)] overflow-hidden transition-all duration-300 font-body select-none ${
             isExpanded
               ? 'w-[94vw] sm:w-[680px] h-[86vh] sm:h-[720px]'
               : 'w-[94vw] sm:w-[440px] h-[560px] sm:h-[620px]'
@@ -414,34 +414,34 @@ StrataGrid AI is an AI-powered traffic orchestration system that routes vehicles
           <div className="corner-br" />
 
           {/* Header */}
-          <div className="p-4 bg-[#0A0A0A] border-b border-[#D4AF37]/40 flex items-center justify-between">
+          <div className="p-4 bg-[#050d1a] border-b border-[#00e676]/40 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 deco-diamond bg-[#141414] border border-[#D4AF37] flex items-center justify-center text-[#D4AF37]">
+              <div className="w-9 h-9 deco-diamond bg-[#0a1628] border border-[#00e676] flex items-center justify-center text-[#00e676]">
                 <div className="deco-diamond-inner">
-                  <Bot className="w-4 h-4 text-[#D4AF37]" />
+                  <Bot className="w-4 h-4 text-[#00e676]" />
                 </div>
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="font-display font-bold text-[#F2F0E4] text-sm sm:text-base tracking-[0.15em] uppercase">
+                  <h3 className="font-display font-bold text-[#e0f4ff] text-sm sm:text-base tracking-[0.15em] uppercase">
                     STRATAGRID AI ASSISTANT
                   </h3>
-                  <span className="text-[9px] font-display font-bold px-2 py-0.5 bg-[#0A0A0A] text-[#D4AF37] border border-[#D4AF37]/60 uppercase tracking-wider">
+                  <span className="text-[9px] font-display font-bold px-2 py-0.5 bg-[#050d1a] text-[#00e676] border border-[#00e676]/60 uppercase tracking-wider">
                     GEMINI 3.7
                   </span>
                 </div>
-                <p className="text-[10px] font-body uppercase tracking-[0.2em] text-[#888888] mt-0.5">
-                  CIVIL & GEOTECHNICAL INTELLIGENCE
+                <p className="text-[10px] font-body uppercase tracking-[0.2em] text-[#4a7a9b] mt-0.5">
+                  ROAD & TRAFFIC AI EXPERT
                 </p>
               </div>
             </div>
 
             {/* Window Controls */}
-            <div className="flex items-center gap-1.5 text-[#888888]">
+            <div className="flex items-center gap-1.5 text-[#4a7a9b]">
               <button
                 onClick={handleClearChat}
                 title="Clear Chat History"
-                className="p-1.5 hover:text-[#D4AF37] transition-colors cursor-pointer"
+                className="p-1.5 hover:text-[#00e676] transition-colors cursor-pointer"
                 aria-label="Clear Chat"
               >
                 <Trash2 className="w-4 h-4" />
@@ -450,7 +450,7 @@ StrataGrid AI is an AI-powered traffic orchestration system that routes vehicles
               <button
                 onClick={() => setIsExpanded(!isExpanded)}
                 title={isExpanded ? 'Normal View' : 'Expand View'}
-                className="p-1.5 hover:text-[#D4AF37] transition-colors cursor-pointer hidden sm:block"
+                className="p-1.5 hover:text-[#00e676] transition-colors cursor-pointer hidden sm:block"
                 aria-label="Toggle Expand"
               >
                 {isExpanded ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
@@ -459,7 +459,7 @@ StrataGrid AI is an AI-powered traffic orchestration system that routes vehicles
               <button
                 onClick={() => setIsOpen(false)}
                 title="Close Window"
-                className="p-1.5 hover:text-[#991B1B] transition-colors cursor-pointer"
+                className="p-1.5 hover:text-[#991b1b] transition-colors cursor-pointer"
                 aria-label="Close Chat"
               >
                 <X className="w-4 h-4" />
@@ -468,7 +468,7 @@ StrataGrid AI is an AI-powered traffic orchestration system that routes vehicles
           </div>
 
           {/* Mode Selector Chips */}
-          <div className="px-3 py-2.5 bg-[#0A0A0A] border-b border-[#D4AF37]/30 flex items-center gap-2 overflow-x-auto text-[10px] font-display tracking-[0.15em] uppercase scrollbar-none">
+          <div className="px-3 py-2.5 bg-[#050d1a] border-b border-[#00e676]/30 flex items-center gap-2 overflow-x-auto text-[10px] font-display tracking-[0.15em] uppercase scrollbar-none">
             {[
               { id: 'general', label: 'CORE AI' },
               { id: 'simulation', label: 'H3 MESH' },
@@ -480,8 +480,8 @@ StrataGrid AI is an AI-powered traffic orchestration system that routes vehicles
                 onClick={() => setActiveMode(tab.id as ChatMode)}
                 className={`px-3 py-1 shrink-0 transition-all cursor-pointer border ${
                   activeMode === tab.id
-                    ? 'bg-[#141414] text-[#D4AF37] font-bold border-[#D4AF37] shadow-[0_0_10px_rgba(212,175,55,0.25)]'
-                    : 'text-[#888888] border-[#D4AF37]/20 hover:border-[#D4AF37]/60 hover:text-[#F2F0E4]'
+                    ? 'bg-[#0a1628] text-[#00e676] font-bold border-[#00e676] shadow-[0_0_10px_rgba(0,230,118,0.25)]'
+                    : 'text-[#4a7a9b] border-[#00e676]/20 hover:border-[#00e676]/60 hover:text-[#e0f4ff]'
                 }`}
               >
                 <span>{tab.label}</span>
@@ -499,8 +499,8 @@ StrataGrid AI is an AI-powered traffic orchestration system that routes vehicles
                 <div
                   className={`max-w-[88%] sm:max-w-[84%] p-4 shadow-lg transition-all ${
                     msg.sender === 'user'
-                      ? 'bg-[#1E3D59] text-[#F2F0E4] border border-[#D4AF37]/60'
-                      : 'bg-[#0A0A0A] text-[#F2F0E4] border-l-2 border-[#D4AF37] border-y border-r border-[#D4AF37]/30 space-y-2'
+                      ? 'bg-[#0c2a4a] text-[#e0f4ff] border border-[#00e676]/60'
+                      : 'bg-[#050d1a] text-[#e0f4ff] border-l-2 border-[#00e676] border-y border-r border-[#00e676]/30 space-y-2'
                   }`}
                 >
                   {msg.sender === 'assistant' ? (
@@ -509,33 +509,33 @@ StrataGrid AI is an AI-powered traffic orchestration system that routes vehicles
                         <>
                           {renderFormattedText(msg.text)}
                           {isLoading && msg.id === messages[messages.length - 1]?.id && (
-                            <span className="inline-block w-2 h-3.5 bg-[#D4AF37] animate-pulse ml-1 align-middle" />
+                            <span className="inline-block w-2 h-3.5 bg-[#00e676] animate-pulse ml-1 align-middle" />
                           )}
                         </>
                       ) : (
-                        <div className="flex items-center gap-2 py-1 text-[#888888] text-xs font-mono uppercase tracking-wider">
-                          <RefreshCw className="w-3.5 h-3.5 text-[#D4AF37] animate-spin" />
+                        <div className="flex items-center gap-2 py-1 text-[#4a7a9b] text-xs font-mono uppercase tracking-wider">
+                          <RefreshCw className="w-3.5 h-3.5 text-[#00e676] animate-spin" />
                           <span>Consulting geotechnical knowledge...</span>
                         </div>
                       )}
 
                       {/* Footer Actions for Assistant Message */}
                       {msg.text && (
-                        <div className="pt-2 border-t border-[#D4AF37]/20 flex items-center justify-between text-[10px] font-body tracking-[0.15em] text-[#888888] uppercase">
+                        <div className="pt-2 border-t border-[#00e676]/20 flex items-center justify-between text-[10px] font-body tracking-[0.15em] text-[#4a7a9b] uppercase">
                           <span className="flex items-center gap-1">
-                            <Cpu className="w-3 h-3 text-[#D4AF37]" />
+                            <Cpu className="w-3 h-3 text-[#00e676]" />
                             <span>{msg.source || 'gemini-3.7-flash'}</span>
                           </span>
                           
                           <div className="flex items-center gap-3">
                             <button
                               onClick={() => handleCopyText(msg.id, msg.text)}
-                              className="hover:text-[#D4AF37] transition-colors flex items-center gap-1 cursor-pointer"
+                              className="hover:text-[#00e676] transition-colors flex items-center gap-1 cursor-pointer"
                             >
                               {copiedId === msg.id ? (
                                 <>
-                                  <Check className="w-3 h-3 text-[#D4AF37]" />
-                                  <span className="text-[#D4AF37]">COPIED</span>
+                                  <Check className="w-3 h-3 text-[#00e676]" />
+                                  <span className="text-[#00e676]">COPIED</span>
                                 </>
                               ) : (
                                 <>
@@ -551,7 +551,7 @@ StrataGrid AI is an AI-powered traffic orchestration system that routes vehicles
                                   setIsOpen(false);
                                   onNavigatePage('dashboard');
                                 }}
-                                className="text-[#D4AF37] hover:underline flex items-center gap-0.5 cursor-pointer font-bold"
+                                className="text-[#00e676] hover:underline flex items-center gap-0.5 cursor-pointer font-bold"
                               >
                                 <span>3D MESH</span>
                                 <ArrowUpRight className="w-3 h-3" />
@@ -566,7 +566,7 @@ StrataGrid AI is an AI-powered traffic orchestration system that routes vehicles
                   )}
                 </div>
 
-                <span className="text-[9px] font-mono text-[#888888] mt-1 px-1">
+                <span className="text-[9px] font-mono text-[#4a7a9b] mt-1 px-1">
                   {msg.timestamp}
                 </span>
               </div>
@@ -576,14 +576,14 @@ StrataGrid AI is an AI-powered traffic orchestration system that routes vehicles
           </div>
 
           {/* Quick Suggested Prompt Pills */}
-          <div className="px-3 py-2 bg-[#0A0A0A] border-t border-[#D4AF37]/30">
+          <div className="px-3 py-2 bg-[#050d1a] border-t border-[#00e676]/30">
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none text-[10px] font-body uppercase tracking-[0.15em]">
-              <span className="text-[#888888] shrink-0">SUGGEST:</span>
+              <span className="text-[#4a7a9b] shrink-0">SUGGEST:</span>
               {SUGGESTED_PROMPTS.map((item, i) => (
                 <button
                   key={i}
                   onClick={() => handleSendMessage(item.prompt)}
-                  className="px-2.5 py-1 bg-[#141414] hover:bg-[#D4AF37] text-[#888888] hover:text-[#0A0A0A] border border-[#D4AF37]/40 hover:border-[#D4AF37] shrink-0 transition-all cursor-pointer font-medium"
+                  className="px-2.5 py-1 bg-[#0a1628] hover:bg-[#00e676] text-[#4a7a9b] hover:text-[#050d1a] border border-[#00e676]/40 hover:border-[#00e676] shrink-0 transition-all cursor-pointer font-medium"
                 >
                   {item.label}
                 </button>
@@ -597,7 +597,7 @@ StrataGrid AI is an AI-powered traffic orchestration system that routes vehicles
               e.preventDefault();
               handleSendMessage();
             }}
-            className="p-3 bg-[#0A0A0A] border-t-2 border-[#D4AF37] flex items-center gap-2"
+            className="p-3 bg-[#050d1a] border-t-2 border-[#00e676] flex items-center gap-2"
           >
             <button
               type="button"
@@ -605,8 +605,8 @@ StrataGrid AI is an AI-powered traffic orchestration system that routes vehicles
               title={isListening ? 'Stop Listening' : 'Voice Input'}
               className={`p-2.5 border transition-all cursor-pointer ${
                 isListening
-                  ? 'bg-[#991B1B] border-[#991B1B] text-[#F2E8C4] animate-pulse'
-                  : 'bg-[#141414] border-[#D4AF37]/40 text-[#888888] hover:text-[#D4AF37]'
+                  ? 'bg-[#991b1b] border-[#991b1b] text-[#bbf7d0] animate-pulse'
+                  : 'bg-[#0a1628] border-[#00e676]/40 text-[#4a7a9b] hover:text-[#00e676]'
               }`}
               aria-label="Toggle voice recognition"
             >
@@ -619,7 +619,7 @@ StrataGrid AI is an AI-powered traffic orchestration system that routes vehicles
               value={inputPrompt}
               onChange={(e) => setInputPrompt(e.target.value)}
               placeholder="Ask about Pune corridors, AASHTO fatigue, or flood risk..."
-              className="deco-input flex-1 text-xs sm:text-sm placeholder-[#888888]/60"
+              className="deco-input flex-1 text-xs sm:text-sm placeholder-[#4a7a9b]/60"
             />
 
             <button

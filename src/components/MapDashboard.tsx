@@ -1,9 +1,34 @@
-import React, { useEffect, useRef, useState, useMemo, useCallback } from 'react';
+﻿import React, { useEffect, useRef, useState, useMemo, useCallback } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import type { Map as MapLibreMap, GeoJSONSource, Marker as MapLibreMarker } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { generatePuneH3Grid, cellsToGeoJson } from '../data/puneHexGrid';
-import { PUNE_ROUTES, getRoutesForCorridor, routesToGeoJson } from '../data/puneRoutes';
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
+
+// Configure MapLibre Web Worker for Vite
+if (typeof (maplibregl as any).setWorkerUrl === 'function') {
+  (maplibregl as any).setWorkerUrl(workerUrl);
+}
+import {
+  Sliders,
+  Navigation,
+  Terminal,
+  Layers,
+  Play,
+  Pause,
+  Square,
+  RotateCcw,
+  Globe,
+  Eye,
+  EyeOff,
+  ChevronRight,
+  ChevronLeft,
+  X,
+  Sparkles
+} from 'lucide-react';
+import { generatePuneH3Grid, cellsToGeoJson, filterCellsByRouteCorridor } from '../data/puneHexGrid';
+import { PUNE_ROUTES, getRoutesForCorridor, routesToGeoJson, generateDynamicCorridor } from '../data/puneRoutes';
+import { PUNE_HUBS, getHubById, PuneHub } from '../data/puneHubs';
+import { fetchLivePuneWeather, getPresetWeather, LiveWeatherData } from '../services/liveWeatherService';
 import { PuneHexCell, GridMode, TerminalLog as TerminalLogType, DemoScenarioStep } from '../types';
 import { StatusBar } from './panels/StatusBar';
 import { ControlPanel } from './panels/ControlPanel';
@@ -11,7 +36,9 @@ import { HexInspector } from './panels/HexInspector';
 import { RouteCompare } from './panels/RouteCompare';
 import { TerminalLog } from './panels/TerminalLog';
 import { ScenarioOverlay } from './panels/ScenarioOverlay';
-import { TokenModal } from './panels/TokenModal';
+import { RoutePlannerModal } from './panels/RoutePlannerModal';
+import { RouteRecommendationCard } from './panels/RouteRecommendationCard';
+import { TokenModal, BasemapStyleKey, BASEMAP_STYLES } from './panels/TokenModal';
 import { DigitalTwinFallback } from './DigitalTwinFallback';
 import { useDemoScenario } from '../hooks/useDemoScenario';
 import { applyMapboxAtmosphere, TimeOfDay } from '../hooks/useTimeOfDay';
@@ -26,11 +53,14 @@ interface MapDashboardProps {
   onAskAiAboutCell?: (cell: PuneHexCell) => void;
 }
 
-// 100% Free, High-Performance CartoDB Dark Matter Basemap (Zero API Key / Zero Remote GL Font Dependencies)
-// 100% Free & Open ESRI World Dark Gray Canvas (Zero Watermarks / Zero API Key Required)
+// ─── Free & Open Map Tile Providers (OpenFreeMap & ESRI — Zero Keys Required) ───
+const OFM_DARK_URL = 'https://tiles.openfreemap.org/styles/dark';
+const OFM_POSITRON_URL = 'https://tiles.openfreemap.org/styles/positron';
+const OFM_LIBERTY_URL = 'https://tiles.openfreemap.org/styles/liberty';
+
 const ESRI_DARK_STYLE: any = {
   version: 8,
-  name: 'ESRI Dark Gray Canvas',
+  name: 'ESRI Dark Gray Canvas (Free)',
   sources: {
     'esri-dark-tiles': {
       type: 'raster',
@@ -49,56 +79,12 @@ const ESRI_DARK_STYLE: any = {
     }
   },
   layers: [
-    {
-      id: 'esri-dark-base',
-      type: 'raster',
-      source: 'esri-dark-tiles',
-      minzoom: 0,
-      maxzoom: 18
-    },
-    {
-      id: 'esri-dark-ref',
-      type: 'raster',
-      source: 'esri-dark-reference',
-      minzoom: 0,
-      maxzoom: 18,
-      paint: {
-        'raster-opacity': 0.8
-      }
-    }
+    { id: 'esri-dark-base', type: 'raster', source: 'esri-dark-tiles', minzoom: 0, maxzoom: 18 },
+    { id: 'esri-dark-ref',  type: 'raster', source: 'esri-dark-reference', minzoom: 0, maxzoom: 18, paint: { 'raster-opacity': 0.75 } }
   ]
 };
 
-// Optional CARTO Dark Matter (requires free key from carto.com/basemaps/apikey to remove watermark)
-const getCartoStyle = (key?: string): any => {
-  const query = key ? `?key=${encodeURIComponent(key)}` : '';
-  return {
-    version: 8,
-    name: 'CartoDB Dark Matter',
-    sources: {
-      'carto-dark-tiles': {
-        type: 'raster',
-        tiles: [
-          `https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png${query}`,
-          `https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png${query}`,
-          `https://c.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png${query}`,
-          `https://d.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png${query}`
-        ],
-        tileSize: 256,
-        attribution: '© CARTO, © OpenStreetMap'
-      }
-    },
-    layers: [
-      {
-        id: 'carto-dark-layer',
-        type: 'raster',
-        source: 'carto-dark-tiles',
-        minzoom: 0,
-        maxzoom: 20
-      }
-    ]
-  };
-};
+type DockTab = 'none' | 'control' | 'routes' | 'logs' | 'scenario';
 
 export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) => {
   const mapContainerRef = useRef<HTMLDivElement>(null);
@@ -107,28 +93,41 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
   const [isMapReady, setIsMapReady] = useState(false);
   const [webGlSupported, setWebGlSupported] = useState(true);
 
-  // Basemap Provider State (ESRI by default for zero watermarks and zero keys)
-  const [basemapProvider, setBasemapProvider] = useState<'esri' | 'carto'>(() => {
-    return (localStorage.getItem('stratagrid_basemap_provider') as 'esri' | 'carto') || 'esri';
-  });
-  const [cartoApiKey, setCartoApiKey] = useState<string>(() => {
-    return localStorage.getItem('stratagrid_carto_key') || '';
+  // Basemap style state (OpenFreeMap Dark by default — 100% free vector tiles, no key required)
+  const [basemapStyleKey, setBasemapStyleKey] = useState<BasemapStyleKey>(() => {
+    // Clean up any stale legacy provider setting from localStorage
+    try {
+      localStorage.removeItem('stratagrid_carto_key');
+      localStorage.removeItem('stratagrid_basemap_provider');
+    } catch {}
+    return (localStorage.getItem('stratagrid_basemap_style') as BasemapStyleKey) || 'openfreemap-dark';
   });
 
   // Settings modal state
   const [isTokenModalOpen, setIsTokenModalOpen] = useState(false);
 
+  // Unified Presentation Side Dock state (Starts MINIMIZED by default)
+  const [activeDockTab, setActiveDockTab] = useState<DockTab>('none');
+  const [isZenMode, setIsZenMode] = useState<boolean>(false);
+
   // Simulation controls state
   const [rainfallMm, setRainfallMm] = useState(20);
   const [trafficMultiplier, setTrafficMultiplier] = useState(100);
   const [gridMode, setGridMode] = useState<GridMode>('driver');
-  const [selectedCorridor, setSelectedCorridor] = useState<'hinjewadi_shivajinagar' | 'pcmc_freight'>('hinjewadi_shivajinagar');
+  const [selectedCorridor, setSelectedCorridor] = useState<string>('hinjewadi_shivajinagar');
   const [show3DBuildings, setShow3DBuildings] = useState(true);
+
+  // Dynamic Route Corridor & Hubs across Pune Metro
+  const [originHubId, setOriginHubId] = useState<string>('hinjewadi');
+  const [destinationHubId, setDestinationHubId] = useState<string>('shivajinagar');
+  const [isGridCorridorScoped, setIsGridCorridorScoped] = useState<boolean>(true);
+  const [liveWeather, setLiveWeather] = useState<LiveWeatherData | null>(null);
+  const [isRoutePlannerOpen, setIsRoutePlannerOpen] = useState<boolean>(false);
 
   // Inspection and routing state
   const [selectedCellId, setSelectedCellId] = useState<string | null>(null);
   const [closedCellIds, setClosedCellIds] = useState<Set<string>>(new Set());
-  const [activeRouteId, setActiveRouteId] = useState<string>('route-hinjewadi-selfish');
+  const [activeRouteId, setActiveRouteId] = useState<string>('route-hinjewadi-cooperative');
 
   // Time of day state
   const [timeOfDay, setTimeOfDay] = useState<TimeOfDay>('morning');
@@ -152,7 +151,7 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
       id: 'init-2',
       timestamp: new Date().toLocaleTimeString(),
       level: 'success',
-      message: 'Open CartoDB Dark Matter basemap loaded with zero API keys required.'
+      message: 'OpenFreeMap Dark vector tiles active (openfreemap.org) — Zero API keys required.'
     },
     {
       id: 'init-3',
@@ -174,30 +173,56 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
     ]);
   }, []);
 
-  // Compute live Pune H3 cells based on current rainfall, traffic, and closures
+  // Dynamic route calculation for any pair of Pune hubs
+  const activeRoutes = useMemo(() => {
+    if (selectedCorridor === 'hinjewadi_shivajinagar' && originHubId === 'hinjewadi' && destinationHubId === 'shivajinagar') {
+      return getRoutesForCorridor('hinjewadi_shivajinagar');
+    }
+    if (selectedCorridor === 'pcmc_freight' && originHubId === 'pccoe' && destinationHubId === 'hadapsar') {
+      return getRoutesForCorridor('pcmc_freight');
+    }
+    return generateDynamicCorridor(originHubId, destinationHubId, rainfallMm, trafficMultiplier);
+  }, [originHubId, destinationHubId, selectedCorridor, rainfallMm, trafficMultiplier]);
+
+  const activeRoute = useMemo(() => {
+    return activeRoutes.find((r) => r.id === activeRouteId) || activeRoutes[0] || null;
+  }, [activeRoutes, activeRouteId]);
+
+  // Keep activeRouteId aligned when corridor changes
+  useEffect(() => {
+    if (activeRoutes.length > 0 && !activeRoutes.some((r) => r.id === activeRouteId)) {
+      setActiveRouteId(activeRoutes[0].id);
+    }
+  }, [activeRoutes, activeRouteId]);
+
+  // Compute live Pune H3 cells based on current rainfall, traffic, closures, and corridor scoping
   const cells: PuneHexCell[] = useMemo(() => {
     const rawCells = generatePuneH3Grid(rainfallMm, trafficMultiplier);
-    return rawCells.map((cell) => {
+    const updatedCells = rawCells.map((cell) => {
       if (closedCellIds.has(cell.h3Index)) {
         return {
           ...cell,
           isClosed: true,
           calculatedStress: 100,
-          potholeRisk: 'Critical'
+          potholeRisk: 'Critical' as const
         };
       }
       return cell;
     });
-  }, [rainfallMm, trafficMultiplier, closedCellIds]);
+
+    // If corridor-scoping is enabled: ONLY render the grid in regions from where the route started and ended!
+    if (isGridCorridorScoped && activeRoute?.pathCoords && activeRoute.pathCoords.length > 0) {
+      const filtered = filterCellsByRouteCorridor(updatedCells, activeRoute.pathCoords, 3.2);
+      return filtered.length > 0 ? filtered : updatedCells;
+    }
+
+    return updatedCells;
+  }, [rainfallMm, trafficMultiplier, closedCellIds, isGridCorridorScoped, activeRoute]);
 
   const selectedCell = useMemo(() => {
     if (!selectedCellId) return null;
     return cells.find((c) => c.h3Index === selectedCellId) || null;
   }, [selectedCellId, cells]);
-
-  const activeRoutes = useMemo(() => {
-    return getRoutesForCorridor(selectedCorridor);
-  }, [selectedCorridor]);
 
   const avgStress = useMemo(() => {
     if (cells.length === 0) return 0;
@@ -211,6 +236,13 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
       setRainfallMm(step.rainfallMm);
       setTrafficMultiplier(step.trafficMultiplier);
       setSelectedCorridor(step.corridor);
+      if (step.corridor === 'hinjewadi_shivajinagar') {
+        setOriginHubId('hinjewadi');
+        setDestinationHubId('shivajinagar');
+      } else if (step.corridor === 'pcmc_freight') {
+        setOriginHubId('pccoe');
+        setDestinationHubId('hadapsar');
+      }
       setActiveRouteId(step.activeRouteId);
       setTimeOfDay(step.timeOfDay);
       addLog(step.systemLog, step.id === 3 ? 'alert' : step.id === 4 ? 'success' : 'info');
@@ -236,23 +268,17 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
     nextStep,
     prevStep,
     goToStep
-  } = useDemoScenario({
-    map: mapInstance,
-    onStepChange: handleScenarioStepChange
-  });
+  } = useDemoScenario(handleScenarioStepChange);
 
-  // Check WebGL availability on mount
+  // Check WebGL Support
   useEffect(() => {
     try {
       const canvas = document.createElement('canvas');
-      const isSupported = !!(
+      const supported = !!(
         window.WebGLRenderingContext &&
         (canvas.getContext('webgl') || canvas.getContext('experimental-webgl'))
       );
-      if (!isSupported) {
-        console.warn('WebGL is not supported in this browser. Switching to 2.5D Digital Twin Canvas fallback.');
-        setWebGlSupported(false);
-      }
+      setWebGlSupported(supported);
     } catch {
       setWebGlSupported(false);
     }
@@ -298,13 +324,28 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
     }
   }, [show3DBuildings, isMapReady]);
 
-  // Initialize MapLibre GL 3D Map
+  // Resolve active map style
+  const getStyleForMap = useCallback((key: BasemapStyleKey) => {
+    switch (key) {
+      case 'openfreemap-positron':
+        return OFM_POSITRON_URL;
+      case 'openfreemap-liberty':
+        return OFM_LIBERTY_URL;
+      case 'esri-dark':
+        return ESRI_DARK_STYLE;
+      case 'openfreemap-dark':
+      default:
+        return OFM_DARK_URL;
+    }
+  }, []);
+
+  // Initialize MapLibre GL 3D Map with OpenFreeMap vector tiles
   useEffect(() => {
     if (!mapContainerRef.current || !webGlSupported) return;
 
     let map: MapLibreMap;
     try {
-      const activeStyle = basemapProvider === 'carto' ? getCartoStyle(cartoApiKey) : ESRI_DARK_STYLE;
+      const activeStyle = getStyleForMap(basemapStyleKey);
       map = new maplibregl.Map({
         container: mapContainerRef.current,
         style: activeStyle,
@@ -321,10 +362,18 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
 
     mapRef.current = map;
 
-    // Add navigation controls
+    // Add navigation controls at bottom-right
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
 
+    let isInitialized = false;
+    let fallbackTimer: any = null;
+
     const onMapReady = () => {
+      if (isInitialized || !mapRef.current) return;
+      isInitialized = true;
+      if (fallbackTimer) clearTimeout(fallbackTimer);
+
+      const m = mapRef.current;
       // 1. Add H3 Hexagonal Grid GeoJSON Source
       if (!map.getSource('h3-grid')) {
         map.addSource('h3-grid', {
@@ -346,12 +395,12 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
               ['==', ['get', 'isClosed'], 1],
               '#7F1D1D',
               ['>=', ['get', 'stress'], 86],
-              '#991B1B', // Ruby Red for high stress
+              '#991b1b', // Ruby Red for high stress
               ['>=', ['get', 'stress'], 70],
               '#C2410C', // Bronze Saffron
               ['>=', ['get', 'stress'], 45],
-              '#D4AF37', // Art Deco Metallic Gold
-              '#064E3B'  // Deep Emerald
+              '#00e676', // Neon Green — moderate stress
+              '#052e1c'  // Deep Emerald
             ],
             'fill-extrusion-height': [
               'interpolate',
@@ -379,12 +428,12 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
               ['==', ['get', 'isClosed'], 1],
               '#7F1D1D',
               ['>=', ['get', 'stress'], 86],
-              '#991B1B',
+              '#991b1b',
               ['>=', ['get', 'stress'], 70],
               '#C2410C',
               ['>=', ['get', 'stress'], 45],
-              '#9A7B1C',
-              '#064E3B'
+              '#15803d',
+              '#052e1c'
             ],
             'fill-opacity': [
               'case',
@@ -397,13 +446,13 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
           }
         });
 
-        // Hexagon Wireframe Line Layer in Art Deco Metallic Gold
+        // Hexagon Wireframe Line Layer — Neon Green
         map.addLayer({
           id: 'h3-hex-line',
           type: 'line',
           source: 'h3-grid',
           paint: {
-            'line-color': '#D4AF37',
+            'line-color': '#00e676',
             'line-width': 1.2,
             'line-opacity': 0.70
           }
@@ -488,7 +537,7 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
         });
       }
 
-      // Interactive Click on Hex Cell (works for both extrusion and fill)
+      // Interactive Click on Hex Cell
       const handleCellClick = (e: any) => {
         if (!e.features || e.features.length === 0) return;
         const clickedFeature = e.features[0];
@@ -514,12 +563,40 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
     };
 
     map.on('load', onMapReady);
-
-    map.on('error', (e: any) => {
-      console.warn('MapLibre event error:', e?.error || e);
+    map.on('styledata', () => {
+      if (map.isStyleLoaded() && !isInitialized) {
+        onMapReady();
+      }
     });
 
+    // Graceful Fallback: If vector style encounters any error or takes >3.5s, switch to ESRI Dark Canvas (100% free raster tiles)
+    map.on('error', (e: any) => {
+      console.warn('MapLibre event error:', e?.error || e);
+      if (!isInitialized && basemapStyleKey !== 'esri-dark') {
+        console.warn('Vector style error detected, applying ESRI Dark fallback...');
+        try {
+          map.setStyle(ESRI_DARK_STYLE);
+        } catch (err) {
+          console.debug('Fallback style error:', err);
+        }
+      }
+    });
+
+    fallbackTimer = setTimeout(() => {
+      if (!isInitialized && map) {
+        console.warn('Map style load timeout, applying instant ESRI Dark Canvas fallback...');
+        try {
+          map.setStyle(ESRI_DARK_STYLE);
+        } catch (err) {
+          console.debug('Timeout fallback error:', err);
+        }
+      }
+    }, 3500);
+
     return () => {
+      if (fallbackTimer) {
+        clearTimeout(fallbackTimer);
+      }
       if (animFrameIdRef.current) {
         cancelAnimationFrame(animFrameIdRef.current);
       }
@@ -529,67 +606,123 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
       setMapInstance(null);
       setIsMapReady(false);
     };
-  }, [webGlSupported, basemapProvider, cartoApiKey]);
+  }, [webGlSupported, basemapStyleKey, getStyleForMap]);
 
-  // Dynamic 3D HTML Markers for Demonstration Chokepoints
+  // Dynamic 3D HTML Markers for Demonstration Chokepoints & Real-Time Driver Pulse
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !isMapReady) return;
 
-    // Remove existing markers
     chokepointMarkersRef.current.forEach((m) => m.remove());
     chokepointMarkersRef.current = [];
 
-    if (!isPlayingScenario || !currentStep?.chokepoints) return;
+    // 1. If running demo scenario, show scenario-specific chokepoint markers
+    if (isPlayingScenario && currentStep?.chokepoints) {
+      currentStep.chokepoints.forEach((cp) => {
+        const el = document.createElement('div');
+        el.className = 'stratagrid-chokepoint-marker pointer-events-none select-none flex flex-col items-center';
 
-    currentStep.chokepoints.forEach((cp) => {
+        const isCritical = cp.status === 'critical';
+        const isMitigated = cp.status === 'mitigated';
+        const isRestricted = cp.status === 'restricted';
+
+        const ringColor = isCritical ? 'border-[#EF4444]' : isMitigated ? 'border-[#10B981]' : isRestricted ? 'border-[#F59E0B]' : 'border-[#00e676]';
+        const badgeBg = isCritical ? 'bg-[#1C0F0F]' : isMitigated ? 'bg-[#0E2015]' : isRestricted ? 'bg-[#261B0F]' : 'bg-[#0a1628]';
+        const textColor = isCritical ? 'text-[#FCA5A5]' : isMitigated ? 'text-[#6EE7B7]' : isRestricted ? 'text-[#FDE68A]' : 'text-[#00e676]';
+        const borderColor = isCritical ? 'border-[#EF4444]' : isMitigated ? 'border-[#10B981]' : isRestricted ? 'border-[#F59E0B]' : 'border-[#00e676]';
+
+        el.innerHTML = `
+          <div class="relative flex items-center justify-center mb-1">
+            <div class="absolute w-8 h-8 rounded-full border-2 ${ringColor} animate-ping opacity-75"></div>
+            <div class="w-3.5 h-3.5 ${isCritical ? 'bg-[#EF4444]' : isMitigated ? 'bg-[#10B981]' : 'bg-[#00e676]'} rotate-45 shadow-[0_0_10px_rgba(0,230,118,0.8)]"></div>
+          </div>
+          <div class="${badgeBg} border-2 ${borderColor} px-2.5 py-1 text-center shadow-[0_0_20px_rgba(0,0,0,0.9)] min-w-[130px] backdrop-blur-md">
+            <div class="text-[9px] font-bold font-display ${textColor} uppercase tracking-[0.15em] leading-tight">${cp.label}</div>
+            <div class="text-[8px] font-body text-[#e0f4ff]/80 tracking-wide mt-0.5">${cp.sublabel}</div>
+          </div>
+        `;
+
+        try {
+          const marker = new maplibregl.Marker({ element: el, anchor: 'bottom' })
+            .setLngLat(cp.coords)
+            .addTo(map);
+          chokepointMarkersRef.current.push(marker);
+        } catch (err) {
+          console.debug('Marker add error:', err);
+        }
+      });
+      return;
+    }
+
+    // 2. Real-Time Crowdsourced Driver Pulse Pins along the active journey
+    const coopRoute = activeRoutes.find((r) => r.type === 'cooperative');
+    const selfishRoute = activeRoutes.find((r) => r.type === 'selfish');
+
+    const livePins: { coords: [number, number]; status: 'mitigated' | 'critical'; label: string; sublabel: string }[] = [];
+
+    if (coopRoute && coopRoute.pathCoords.length > 2) {
+      const midIdx = Math.floor(coopRoute.pathCoords.length * 0.45);
+      livePins.push({
+        coords: coopRoute.pathCoords[midIdx],
+        status: 'mitigated',
+        label: '🟢 96% DRIVER ENDORSED',
+        sublabel: 'Smooth Highway Cruising'
+      });
+    }
+
+    if (selfishRoute && selfishRoute.pathCoords.length > 2) {
+      const midIdx = Math.floor(selfishRoute.pathCoords.length * 0.5);
+      livePins.push({
+        coords: selfishRoute.pathCoords[midIdx],
+        status: 'critical',
+        label: '⚠️ 1.8★ DRIVER ALERT',
+        sublabel: 'Pothole & Jam Chokepoint'
+      });
+    }
+
+    livePins.forEach((pin) => {
       const el = document.createElement('div');
       el.className = 'stratagrid-chokepoint-marker pointer-events-none select-none flex flex-col items-center';
 
-      const isCritical = cp.status === 'critical';
-      const isMitigated = cp.status === 'mitigated';
-      const isRestricted = cp.status === 'restricted';
-
-      const ringColor = isCritical ? 'border-[#EF4444]' : isMitigated ? 'border-[#10B981]' : isRestricted ? 'border-[#F59E0B]' : 'border-[#D4AF37]';
-      const badgeBg = isCritical ? 'bg-[#1C0F0F]' : isMitigated ? 'bg-[#0E2015]' : isRestricted ? 'bg-[#261B0F]' : 'bg-[#141414]';
-      const textColor = isCritical ? 'text-[#FCA5A5]' : isMitigated ? 'text-[#6EE7B7]' : isRestricted ? 'text-[#FDE68A]' : 'text-[#D4AF37]';
-      const borderColor = isCritical ? 'border-[#EF4444]' : isMitigated ? 'border-[#10B981]' : isRestricted ? 'border-[#F59E0B]' : 'border-[#D4AF37]';
+      const isCritical = pin.status === 'critical';
+      const ringColor = isCritical ? 'border-[#EF4444]' : 'border-[#00e676]';
+      const badgeBg = isCritical ? 'bg-[#1C0F0F]' : 'bg-[#0E2015]';
+      const textColor = isCritical ? 'text-[#FCA5A5]' : 'text-[#6EE7B7]';
+      const borderColor = isCritical ? 'border-[#EF4444]' : 'border-[#00e676]';
 
       el.innerHTML = `
         <div class="relative flex items-center justify-center mb-1">
           <div class="absolute w-8 h-8 rounded-full border-2 ${ringColor} animate-ping opacity-75"></div>
-          <div class="w-3.5 h-3.5 ${isCritical ? 'bg-[#EF4444]' : isMitigated ? 'bg-[#10B981]' : 'bg-[#D4AF37]'} rotate-45 shadow-[0_0_10px_rgba(212,175,55,0.8)]"></div>
+          <div class="w-3.5 h-3.5 ${isCritical ? 'bg-[#EF4444]' : 'bg-[#00e676]'} rotate-45 shadow-[0_0_10px_rgba(0,230,118,0.8)]"></div>
         </div>
         <div class="${badgeBg} border-2 ${borderColor} px-2.5 py-1 text-center shadow-[0_0_20px_rgba(0,0,0,0.9)] min-w-[130px] backdrop-blur-md">
-          <div class="text-[9px] font-bold font-display ${textColor} uppercase tracking-[0.15em] leading-tight">${cp.label}</div>
-          <div class="text-[8px] font-body text-[#F2F0E4]/80 tracking-wide mt-0.5">${cp.sublabel}</div>
+          <div class="text-[9px] font-bold font-display ${textColor} uppercase tracking-[0.15em] leading-tight">${pin.label}</div>
+          <div class="text-[8px] font-body text-[#e0f4ff]/80 tracking-wide mt-0.5">${pin.sublabel}</div>
         </div>
       `;
 
       try {
         const marker = new maplibregl.Marker({ element: el, anchor: 'bottom' })
-          .setLngLat(cp.coords)
+          .setLngLat(pin.coords)
           .addTo(map);
         chokepointMarkersRef.current.push(marker);
       } catch (err) {
         console.debug('Marker add error:', err);
       }
     });
-  }, [isPlayingScenario, currentStep, isMapReady]);
+  }, [isPlayingScenario, currentStep, isMapReady, activeRoutes]);
 
-  // Continuous Traffic Particle Animation Engine (requestAnimationFrame)
+  // Continuous Traffic Particle Animation Engine
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !isMapReady) return;
 
-    // Precalculate cumulative lengths for active corridor routes
     const routeLookup: Record<string, { path: [number, number][]; segments: number[]; total: number }> = {};
     for (const r of activeRoutes) {
       const { total, segments } = precalculateRouteLengths(r.pathCoords);
       routeLookup[r.id] = { path: r.pathCoords, segments, total };
     }
 
-    // Seed fleet based on active scenario step or default
     const stepId = isPlayingScenario ? currentStep?.id || 1 : 1;
     particlesRef.current = createTrafficFleet(stepId, activeRoutes);
 
@@ -668,20 +801,108 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
     }
   };
 
+  // Synchronize live Open-Meteo Pune telemetry on boot
+  useEffect(() => {
+    let isMounted = true;
+    fetchLivePuneWeather()
+      .then((data) => {
+        if (!isMounted) return;
+        setLiveWeather(data);
+        addLog(
+          `Live Pune weather synchronized: ${data.conditionDescription} (${data.temperatureC}°C, rain: ${data.rainRateMm}mm/h)`,
+          'success'
+        );
+      })
+      .catch((err) => {
+        console.warn('Weather fetch error:', err);
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, [addLog]);
+
+  const handleHubsChange = useCallback((originId: string, destId: string) => {
+    setOriginHubId(originId);
+    setDestinationHubId(destId);
+    setSelectedCorridor(`${originId}_${destId}`);
+
+    const originHub = getHubById(originId);
+    const destHub = getHubById(destId);
+    const originName = originHub?.name || originId;
+    const destName = destHub?.name || destId;
+
+    addLog(`Active journey corridor updated: ${originName} ➔ ${destName}`, 'info');
+
+    // Pan camera smoothly to frame both origin and destination
+    if (mapRef.current && originHub && destHub) {
+      const bounds = new maplibregl.LngLatBounds();
+      bounds.extend(originHub.coords);
+      bounds.extend(destHub.coords);
+      mapRef.current.fitBounds(bounds, { padding: 90, duration: 1400, maxZoom: 14 });
+    }
+  }, [addLog]);
+
+  const handleApplyWeatherPreset = useCallback(
+    (preset: 'monsoon' | 'summer' | 'rush_hour' | 'clear' | 'live') => {
+      if (preset === 'live') {
+        fetchLivePuneWeather().then((data) => {
+          setLiveWeather(data);
+          setRainfallMm(Math.max(5, data.rainRateMm));
+          setTrafficMultiplier(100);
+          addLog(`LIVE Open-Meteo telemetry synced: ${data.conditionDescription}`, 'success');
+        });
+        return;
+      }
+
+      const presetData = getPresetWeather(preset);
+      setLiveWeather(presetData);
+      setRainfallMm(presetData.rainRateMm);
+
+      if (preset === 'monsoon') {
+        setTrafficMultiplier(145);
+        setTimeOfDay('dusk');
+        addLog('Weather preset: Severe Monsoon Cloudburst with heavy traffic delays applied', 'alert');
+      } else if (preset === 'summer') {
+        setTrafficMultiplier(100);
+        setTimeOfDay('midday');
+        addLog('Weather preset: Summer Heatwave (High asphalt rutting risk)', 'info');
+      } else if (preset === 'rush_hour') {
+        setTrafficMultiplier(160);
+        setTimeOfDay('dusk');
+        addLog('Weather preset: Evening Peak Rush Hour active', 'info');
+      } else {
+        setTrafficMultiplier(100);
+        setTimeOfDay('morning');
+        addLog('Weather preset: Clear Sky baseline conditions', 'info');
+      }
+    },
+    [addLog]
+  );
+
+  const handleApplyPlannerRoute = useCallback(
+    (originId: string, destId: string, weatherPreset: 'live' | 'rush_hour' | 'monsoon' | 'clear') => {
+      handleHubsChange(originId, destId);
+      handleApplyWeatherPreset(weatherPreset);
+    },
+    [handleHubsChange, handleApplyWeatherPreset]
+  );
+
   const handleResetSimulation = () => {
     setRainfallMm(20);
     setTrafficMultiplier(100);
     setClosedCellIds(new Set());
     setSelectedCellId(null);
+    setOriginHubId('hinjewadi');
+    setDestinationHubId('shivajinagar');
     setSelectedCorridor('hinjewadi_shivajinagar');
-    setActiveRouteId('route-hinjewadi-selfish');
+    setActiveRouteId('route-hinjewadi-cooperative');
     setTimeOfDay('morning');
     addLog('Simulation reset to baseline telemetry.', 'info');
   };
 
   const handleSelectRoute = (routeId: string) => {
     setActiveRouteId(routeId);
-    const selected = PUNE_ROUTES.find((r) => r.id === routeId);
+    const selected = activeRoutes.find((r) => r.id === routeId) || PUNE_ROUTES.find((r) => r.id === routeId);
     if (selected) {
       addLog(`Corridor route switched: ${selected.name}`, selected.type === 'cooperative' ? 'success' : 'warn');
       if (mapRef.current && selected.pathCoords.length > 0) {
@@ -696,8 +917,13 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
     }
   };
 
+  // Toggle dock tabs
+  const handleToggleTab = (tab: DockTab) => {
+    setActiveDockTab((prev) => (prev === tab ? 'none' : tab));
+  };
+
   return (
-    <div className="relative w-full h-screen bg-[#0A0A0A] overflow-hidden select-none font-body">
+    <div className="relative w-full h-screen bg-[#050d1a] overflow-hidden select-none font-body">
       {/* Primary 3D MapLibre WebGL Canvas Container or 2.5D Digital Twin Fallback */}
       {webGlSupported ? (
         <div ref={mapContainerRef} className="absolute inset-0 w-full h-full" />
@@ -719,89 +945,372 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
         scenarioPhase={currentStep?.phase}
         onOpenTokenSettings={() => setIsTokenModalOpen(true)}
         hasToken={true}
+        isZenMode={isZenMode}
+        onToggleZenMode={() => setIsZenMode(!isZenMode)}
+        onOpenPlanner={() => setIsRoutePlannerOpen(true)}
       />
 
-      {/* Auto-Play Demo Scenario Presentation Overlay */}
-      {isPlayingScenario && currentStep && (
-        <ScenarioOverlay
-          currentStep={currentStep}
-          currentStepIndex={currentStepIndex}
-          totalSteps={totalSteps}
-          isPlaying={isPlayingScenario}
-          isPaused={isScenarioPaused}
-          progressPct={progressPct}
-          speedMultiplier={speedMultiplier}
-          onTogglePause={togglePause}
-          onToggleSpeed={() => setSpeedMultiplier(speedMultiplier === 1 ? 1.5 : 1)}
-          onNext={nextStep}
-          onPrev={prevStep}
-          onStop={stopScenario}
-          onGoToStep={goToStep}
-        />
+      {/* Compact Scenario Top Pill (Visible only when playing scenario & narrative drawer is closed) */}
+      {!isZenMode && isPlayingScenario && currentStep && activeDockTab !== 'scenario' && (
+        <div className="absolute top-[124px] left-1/2 -translate-x-1/2 z-20 pointer-events-auto select-none animate-in fade-in duration-300">
+          <div className="bg-[#0a1628]/95 backdrop-blur-md border border-[#00e676] px-4 py-2 shadow-[0_0_20px_rgba(0,230,118,0.25)] flex items-center gap-3 text-xs">
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-[#10B981] animate-ping" />
+              <span className="font-display font-bold uppercase tracking-wider text-[#00e676]">
+                PHASE {currentStep.phase || currentStepIndex + 1}: {currentStep.title}
+              </span>
+            </div>
+            <div className="h-3 w-[1px] bg-[#00e676]/40" />
+            <div className="flex items-center gap-1.5">
+              <button
+                onClick={togglePause}
+                className="px-2 py-0.5 text-[10px] font-bold text-[#00e676] hover:bg-[#00e676]/10 border border-[#00e676]/40 cursor-pointer uppercase tracking-wider"
+              >
+                {isScenarioPaused ? 'RESUME' : 'PAUSE'}
+              </button>
+              <button
+                onClick={() => setActiveDockTab('scenario')}
+                className="px-2.5 py-0.5 text-[10px] font-bold bg-[#00e676] text-[#050d1a] cursor-pointer uppercase tracking-wider hover:bg-[#bbf7d0]"
+              >
+                STORY CARD ▶
+              </button>
+              <button
+                onClick={stopScenario}
+                className="px-2 py-0.5 text-[10px] font-bold text-[#bbf7d0] bg-[#991b1b] hover:bg-[#B91C1C] cursor-pointer uppercase tracking-wider"
+              >
+                HALT
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
-      {/* Left Simulation Control Panel */}
-      <ControlPanel
-        rainfallMm={rainfallMm}
-        onRainfallChange={setRainfallMm}
-        trafficMultiplier={trafficMultiplier}
-        onTrafficChange={setTrafficMultiplier}
-        gridMode={gridMode}
-        onGridModeChange={setGridMode}
-        selectedCorridor={selectedCorridor}
-        onCorridorChange={(corridor) => {
-          setSelectedCorridor(corridor);
-          const firstRoute = getRoutesForCorridor(corridor)[0];
-          if (firstRoute) setActiveRouteId(firstRoute.id);
-          addLog(`Corridor switched: ${corridor === 'hinjewadi_shivajinagar' ? 'Hinjewadi IT Commute' : 'PCMC Heavy Freight'}`, 'info');
+      {/* ─── UNIFIED PRESENTATION SIDE DOCK (LEFT SIDE) ─── */}
+      {!isZenMode && (
+        <div className="absolute top-[124px] left-4 bottom-6 z-30 pointer-events-none flex items-start gap-2.5">
+          {/* Vertical Deco Dock Icon Rail */}
+          <div className="pointer-events-auto bg-[#0a1628]/95 backdrop-blur-md border border-[#00e676] p-1.5 flex flex-col items-center gap-2.5 shadow-[0_0_25px_rgba(0,0,0,0.95)]">
+            {/* 1. Simulation Kernel Controls */}
+            <button
+              onClick={() => handleToggleTab('control')}
+              className={`p-2.5 transition-all cursor-pointer relative group ${
+                activeDockTab === 'control'
+                  ? 'bg-[#00e676] text-[#050d1a] shadow-[0_0_15px_rgba(0,230,118,0.5)] font-bold'
+                  : 'text-[#4a7a9b] hover:text-[#00e676] hover:bg-[#00e676]/10'
+              }`}
+              title="Weather & Traffic Controls"
+            >
+              <Sliders className="w-4 h-4" />
+              {(rainfallMm > 20 || trafficMultiplier !== 100) && (
+                <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-[#00e676]" />
+              )}
+            </button>
+
+            {/* 2. Route Arbitration (Pareto Comparison) */}
+            <button
+              onClick={() => handleToggleTab('routes')}
+              className={`p-2.5 transition-all cursor-pointer relative group ${
+                activeDockTab === 'routes'
+                  ? 'bg-[#00e676] text-[#050d1a] shadow-[0_0_15px_rgba(0,230,118,0.5)] font-bold'
+                  : 'text-[#4a7a9b] hover:text-[#00e676] hover:bg-[#00e676]/10'
+              }`}
+              title="Route Comparison (Normal GPS vs Smart AI)"
+            >
+              <Navigation className="w-4 h-4" />
+              <span className={`absolute top-1 right-1 w-1.5 h-1.5 rounded-full ${
+                activeRouteId.includes('cooperative') ? 'bg-[#00e676]' : 'bg-[#EF4444]'
+              }`} />
+            </button>
+
+            {/* 3. Live Telemetry Console */}
+            <button
+              onClick={() => handleToggleTab('logs')}
+              className={`p-2.5 transition-all cursor-pointer relative group ${
+                activeDockTab === 'logs'
+                  ? 'bg-[#00e676] text-[#050d1a] shadow-[0_0_15px_rgba(0,230,118,0.5)] font-bold'
+                  : 'text-[#4a7a9b] hover:text-[#00e676] hover:bg-[#00e676]/10'
+              }`}
+              title="Live System Activity Logs"
+            >
+              <Terminal className="w-4 h-4" />
+              <span className="absolute -bottom-1 -right-1 text-[8px] font-mono bg-[#050d1a] text-[#00e676] px-1 border border-[#00e676]/40 leading-none py-0.5">
+                {logs.length > 99 ? '99+' : logs.length}
+              </span>
+            </button>
+
+            {/* 4. Presentation Demo Scenario */}
+            <button
+              onClick={() => {
+                if (!isPlayingScenario && activeDockTab !== 'scenario') {
+                  startScenario();
+                  setActiveDockTab('scenario');
+                } else {
+                  handleToggleTab('scenario');
+                }
+              }}
+              className={`p-2.5 transition-all cursor-pointer relative group ${
+                activeDockTab === 'scenario'
+                  ? 'bg-[#00e676] text-[#050d1a] shadow-[0_0_15px_rgba(0,230,118,0.5)] font-bold'
+                  : isPlayingScenario
+                  ? 'bg-[#052e1c] text-[#00e676] border border-[#00e676] animate-pulse'
+                  : 'text-[#4a7a9b] hover:text-[#00e676] hover:bg-[#00e676]/10'
+              }`}
+              title="Interactive Story Walkthrough"
+            >
+              {isPlayingScenario ? <Layers className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+              {isPlayingScenario && (
+                <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#00e676] animate-ping" />
+              )}
+            </button>
+
+            <div className="w-5 h-[1px] bg-[#00e676]/30 my-0.5" />
+
+            {/* 5. Basemap Selector Shortcut */}
+            <button
+              onClick={() => setIsTokenModalOpen(true)}
+              className="p-2.5 text-[#4a7a9b] hover:text-[#00e676] hover:bg-[#00e676]/10 transition-all cursor-pointer"
+              title="OpenFreeMap Tile Settings"
+            >
+              <Globe className="w-4 h-4" />
+            </button>
+
+            {/* 6. Quick Reset */}
+            <button
+              onClick={handleResetSimulation}
+              className="p-2.5 text-[#4a7a9b] hover:text-[#00e676] hover:bg-[#00e676]/10 transition-all cursor-pointer"
+              title="Reset All Parameters"
+            >
+              <RotateCcw className="w-4 h-4" />
+            </button>
+
+            {/* 7. Zen / Presentation Fullscreen Toggle */}
+            <button
+              onClick={() => setIsZenMode(true)}
+              className="p-2.5 text-[#4a7a9b] hover:text-[#00e676] hover:bg-[#00e676]/10 transition-all cursor-pointer"
+              title="Zen Mode: Hide UI Overlays"
+            >
+              <EyeOff className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* Expanded Drawer on the Left Side */}
+          {activeDockTab !== 'none' && (
+            <div className="pointer-events-auto w-84 sm:w-92 max-h-[calc(100vh-160px)] overflow-y-auto animate-in slide-in-from-left duration-200">
+              {/* Tab: Controls */}
+              {activeDockTab === 'control' && (
+                <ControlPanel
+                  isDocked
+                  onClose={() => setActiveDockTab('none')}
+                  rainfallMm={rainfallMm}
+                  onRainfallChange={setRainfallMm}
+                  trafficMultiplier={trafficMultiplier}
+                  onTrafficChange={setTrafficMultiplier}
+                  gridMode={gridMode}
+                  onGridModeChange={setGridMode}
+                  selectedCorridor={selectedCorridor}
+                  onCorridorChange={(corridor) => {
+                    setSelectedCorridor(corridor);
+                    if (corridor === 'hinjewadi_shivajinagar') {
+                      setOriginHubId('hinjewadi');
+                      setDestinationHubId('shivajinagar');
+                    } else if (corridor === 'pcmc_freight') {
+                      setOriginHubId('pccoe');
+                      setDestinationHubId('hadapsar');
+                    }
+                    const firstRoute = getRoutesForCorridor(corridor)[0];
+                    if (firstRoute) setActiveRouteId(firstRoute.id);
+                    addLog(
+                      `Corridor switched: ${
+                        corridor === 'hinjewadi_shivajinagar' ? 'Hinjewadi IT Commute' : 'PCMC Heavy Freight'
+                      }`,
+                      'info'
+                    );
+                  }}
+                  originHubId={originHubId}
+                  destinationHubId={destinationHubId}
+                  onHubsChange={handleHubsChange}
+                  isGridCorridorScoped={isGridCorridorScoped}
+                  onToggleGridCorridorScoped={() => {
+                    setIsGridCorridorScoped((prev) => {
+                      const next = !prev;
+                      addLog(
+                        next
+                          ? 'Grid display scoped exclusively to active origin-destination corridor'
+                          : 'Grid display expanded across entire Pune metropolitan area',
+                        'info'
+                      );
+                      return next;
+                    });
+                  }}
+                  liveWeather={liveWeather}
+                  onApplyWeatherPreset={handleApplyWeatherPreset}
+                  isPlayingScenario={isPlayingScenario}
+                  onToggleScenario={() => {
+                    if (isPlayingScenario) stopScenario();
+                    else {
+                      startScenario();
+                      setActiveDockTab('scenario');
+                    }
+                  }}
+                  show3DBuildings={show3DBuildings}
+                  onToggle3DBuildings={() => setShow3DBuildings(!show3DBuildings)}
+                  onResetSimulation={handleResetSimulation}
+                  onApplyPreset={handleApplyPreset}
+                />
+              )}
+
+              {/* Tab: Routes */}
+              {activeDockTab === 'routes' && (
+                <RouteCompare
+                  isDocked
+                  onClose={() => setActiveDockTab('none')}
+                  routes={activeRoutes}
+                  activeRouteId={activeRouteId}
+                  onSelectRoute={handleSelectRoute}
+                  corridorName={`${getHubById(originHubId)?.name || originHubId} ↔ ${getHubById(destinationHubId)?.name || destinationHubId}`}
+                />
+              )}
+
+              {/* Tab: Telemetry Logs */}
+              {activeDockTab === 'logs' && (
+                <TerminalLog
+                  isDocked
+                  onClose={() => setActiveDockTab('none')}
+                  logs={logs}
+                  onClearLogs={() => setLogs([])}
+                />
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ─── SCENARIO EXPLANATION STORY CARD (ANCHORED ON THE RIGHT SIDE SO IT NEVER INTERRUPTS THE ROUTE/GRID) ─── */}
+      {!isZenMode && activeDockTab === 'scenario' && (
+        <div className="absolute top-[124px] right-4 z-30 pointer-events-auto w-84 sm:w-96 max-h-[calc(100vh-160px)] overflow-y-auto animate-in slide-in-from-right duration-200">
+          {isPlayingScenario && currentStep ? (
+            <ScenarioOverlay
+              isDocked
+              onClose={() => setActiveDockTab('none')}
+              currentStep={currentStep}
+              currentStepIndex={currentStepIndex}
+              totalSteps={totalSteps}
+              isPlaying={isPlayingScenario}
+              isPaused={isScenarioPaused}
+              progressPct={progressPct}
+              speedMultiplier={speedMultiplier}
+              onTogglePause={togglePause}
+              onToggleSpeed={() => setSpeedMultiplier(speedMultiplier === 1 ? 1.5 : 1)}
+              onNext={nextStep}
+              onPrev={prevStep}
+              onStop={() => {
+                stopScenario();
+                setActiveDockTab('none');
+              }}
+              onGoToStep={goToStep}
+            />
+          ) : (
+            <div className="bg-[#0a1628]/95 backdrop-blur-md border border-[#00e676] p-5 shadow-[0_0_25px_rgba(0,0,0,0.9)] text-[#e0f4ff] space-y-4">
+              <div className="flex items-center justify-between border-b border-[#00e676]/30 pb-3">
+                <div className="flex items-center gap-2">
+                  <Layers className="w-4 h-4 text-[#00e676]" />
+                  <h3 className="font-display font-bold text-xs tracking-[0.2em] uppercase text-[#e0f4ff]">
+                    PRESENTATION STORY WALKTHROUGH
+                  </h3>
+                </div>
+                <button
+                  onClick={() => setActiveDockTab('none')}
+                  className="p-1 text-[#4a7a9b] hover:text-[#00e676] transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <p className="text-xs text-[#e0f4ff]/80 leading-relaxed font-body">
+                Watch a live step-by-step presentation showing how heavy rain causes traffic jams and potholes, and how smart AI balances traffic across the city grid.
+              </p>
+
+              <button
+                onClick={() => {
+                  startScenario();
+                }}
+                className="deco-btn-solid w-full py-2.5 text-xs font-display font-bold uppercase tracking-[0.18em] cursor-pointer"
+              >
+                ▶ START PRESENTATION
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Right H3 Cell Inspector (visible on hex click) OR Smart AI Route Recommendation Card */}
+      {!isZenMode && activeDockTab !== 'scenario' && (
+        selectedCell ? (
+          <HexInspector
+            cell={selectedCell}
+            onClose={() => setSelectedCellId(null)}
+            onToggleClosure={handleToggleClosure}
+            onAskAiAboutCell={onAskAiAboutCell}
+          />
+        ) : (
+          <RouteRecommendationCard
+            originHub={getHubById(originHubId)}
+            destinationHub={getHubById(destinationHubId)}
+            activeRoute={activeRoute || activeRoutes[0]}
+            routes={activeRoutes}
+            onSelectRoute={handleSelectRoute}
+            onOpenPlanner={() => setIsRoutePlannerOpen(true)}
+            liveWeather={liveWeather}
+            rainfallMm={rainfallMm}
+            trafficMultiplier={trafficMultiplier}
+            isGridCorridorScoped={isGridCorridorScoped}
+            onToggleGridCorridorScoped={() => {
+              setIsGridCorridorScoped((prev) => {
+                const next = !prev;
+                addLog(
+                  next
+                    ? 'Grid display scoped exclusively to active origin-destination corridor'
+                    : 'Grid display expanded across entire Pune metropolitan area',
+                  'info'
+                );
+                return next;
+              });
+            }}
+          />
+        )
+      )}
+
+      {/* Interactive Startup / On-Demand Route Planner Modal */}
+      <RoutePlannerModal
+        isOpen={isRoutePlannerOpen}
+        onClose={() => setIsRoutePlannerOpen(false)}
+        originHubId={originHubId}
+        destinationHubId={destinationHubId}
+        onApplyRoute={handleApplyPlannerRoute}
+        isGridCorridorScoped={isGridCorridorScoped}
+        onToggleGridCorridorScoped={() => {
+          setIsGridCorridorScoped((prev) => {
+            const next = !prev;
+            addLog(
+              next
+                ? 'Grid display scoped exclusively to active origin-destination corridor'
+                : 'Grid display expanded across entire Pune metropolitan area',
+              'info'
+            );
+            return next;
+          });
         }}
-        isPlayingScenario={isPlayingScenario}
-        onToggleScenario={() => {
-          if (isPlayingScenario) stopScenario();
-          else startScenario();
-        }}
-        show3DBuildings={show3DBuildings}
-        onToggle3DBuildings={() => setShow3DBuildings(!show3DBuildings)}
-        onResetSimulation={handleResetSimulation}
-        onApplyPreset={handleApplyPreset}
+        liveWeather={liveWeather}
       />
 
-      {/* Right H3 Cell Inspector (visible on hex click) */}
-      <HexInspector
-        cell={selectedCell}
-        onClose={() => setSelectedCellId(null)}
-        onToggleClosure={handleToggleClosure}
-        onAskAiAboutCell={onAskAiAboutCell}
-      />
-
-      {/* Bottom Route Comparison Panel with Collapse Toggle */}
-      <RouteCompare
-        routes={activeRoutes}
-        activeRouteId={activeRouteId}
-        onSelectRoute={handleSelectRoute}
-        corridorName={selectedCorridor === 'hinjewadi_shivajinagar' ? 'Hinjewadi ↔ Shivajinagar' : 'PCMC ↔ Hadapsar Freight'}
-      />
-
-      {/* Bottom-Left Simulated Kernel Telemetry Console */}
-      <TerminalLog logs={logs} onClearLogs={() => setLogs([])} />
-
-      {/* Basemap Configuration & Free Engine Information Modal */}
+      {/* OpenFreeMap Tile Configuration Modal */}
       <TokenModal
         isOpen={isTokenModalOpen}
         onClose={() => setIsTokenModalOpen(false)}
-        activeProvider={basemapProvider}
-        cartoApiKey={cartoApiKey}
-        onSaveBasemapConfig={(provider, key) => {
-          setBasemapProvider(provider);
-          setCartoApiKey(key);
-          localStorage.setItem('stratagrid_basemap_provider', provider);
-          localStorage.setItem('stratagrid_carto_key', key);
-          addLog(
-            `Basemap configured: ${
-              provider === 'esri' ? 'ESRI World Dark Gray (Zero Watermark / Clean)' : 'CARTO Dark Matter'
-            }`,
-            'success'
-          );
+        activeStyle={basemapStyleKey}
+        onSelectStyle={(newStyle) => {
+          setBasemapStyleKey(newStyle);
+          addLog(`OpenFreeMap style applied: ${BASEMAP_STYLES[newStyle]?.name || newStyle}`, 'success');
         }}
       />
     </div>

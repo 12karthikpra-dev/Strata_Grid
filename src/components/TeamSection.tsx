@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+﻿import React, { useState, useRef, useEffect } from 'react';
 import { INITIAL_TEAM_MEMBERS } from '../data/mockData';
 import { TeamMember } from '../types';
 import { Users, Github, Linkedin, Edit2, Check, ShieldCheck, Camera, UploadCloud, RotateCcw } from 'lucide-react';
@@ -94,33 +94,33 @@ export const TeamSection: React.FC = () => {
   };
 
   return (
-    <div className="py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10 animate-fadeIn text-[#F2F0E4]">
+    <div className="py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10 animate-fadeIn text-[#e0f4ff]">
       
       {/* Team Header Sub-Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#D4AF37]/30 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#00e676]/30 pb-5">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2.5">
-            <span className="w-2 h-2 bg-[#D4AF37] rotate-45" />
-            <span className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-[#D4AF37]">
-              Foundational Research & Systems Architecture
+            <span className="w-2 h-2 bg-[#00e676] rotate-45" />
+            <span className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-[#00e676]">
+              Innovators & Project Leads
             </span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-display font-bold text-[#F2E8C4] uppercase tracking-[0.16em]">
-            The Engineering Directorate
+          <h2 className="text-2xl sm:text-3xl font-display font-bold text-[#bbf7d0] uppercase tracking-[0.16em]">
+            Project Leads & Engineers
           </h2>
-          <p className="text-xs sm:text-sm text-[#888888] font-body max-w-3xl leading-relaxed">
-            Multidisciplinary architects bridging distributed systems, discrete spatial computing, finite-element asphalt physics, and geotechnical hydrology.
+          <p className="text-xs sm:text-sm text-[#4a7a9b] font-body max-w-3xl leading-relaxed">
+            Dedicated team combining road engineering, smart mapping, and artificial intelligence to make city roads smoother and longer-lasting.
           </p>
         </div>
         <div className="flex items-center gap-3 self-start sm:self-auto">
           {uploadFeedback && (
-            <div className="flex items-center gap-1.5 text-xs font-mono text-emerald-400 bg-[#064E3B]/60 px-3 py-1.5 border border-emerald-500/40 animate-fadeIn">
+            <div className="flex items-center gap-1.5 text-xs font-mono text-emerald-400 bg-[#052e1c]/60 px-3 py-1.5 border border-emerald-500/40 animate-fadeIn">
               <Check className="w-3.5 h-3.5" />
               <span>{uploadFeedback}</span>
             </div>
           )}
-          <div className="flex items-center gap-2 text-xs font-mono text-[#D4AF37] bg-[#0A0A0A] px-4 py-2 border border-[#D4AF37]/40 uppercase tracking-wider">
-            <ShieldCheck className="w-4 h-4 text-[#D4AF37]" />
+          <div className="flex items-center gap-2 text-xs font-mono text-[#00e676] bg-[#050d1a] px-4 py-2 border border-[#00e676]/40 uppercase tracking-wider">
+            <ShieldCheck className="w-4 h-4 text-[#00e676]" />
             <span>{members.length} Active Contributors</span>
           </div>
         </div>
@@ -137,7 +137,7 @@ export const TeamSection: React.FC = () => {
           return (
             <div
               key={member.id}
-              className="deco-panel p-6 flex flex-col justify-between shadow-[0_0_20px_rgba(212,175,55,0.08)] space-y-5 hover:border-[#D4AF37] hover:shadow-[0_0_25px_rgba(212,175,55,0.25)] transition-all duration-300 group relative"
+              className="deco-panel p-6 flex flex-col justify-between shadow-[0_0_20px_rgba(0,230,118,0.08)] space-y-5 hover:border-[#00e676] hover:shadow-[0_0_25px_rgba(0,230,118,0.25)] transition-all duration-300 group relative"
             >
               <DecoCorners />
 
@@ -181,8 +181,8 @@ export const TeamSection: React.FC = () => {
                     title="Click or drag & drop to upload a new portrait"
                     className={`w-20 h-20 sm:w-24 sm:h-24 overflow-hidden border-2 bg-black shrink-0 cursor-pointer relative transition-all duration-300 ${
                       isDragOver
-                        ? 'border-[#F2E8C4] shadow-[0_0_20px_rgba(242,232,196,0.6)] scale-105'
-                        : 'border-[#D4AF37] hover:border-[#F2E8C4] hover:shadow-[0_0_15px_rgba(212,175,55,0.4)]'
+                        ? 'border-[#bbf7d0] shadow-[0_0_20px_rgba(242,232,196,0.6)] scale-105'
+                        : 'border-[#00e676] hover:border-[#bbf7d0] hover:shadow-[0_0_15px_rgba(0,230,118,0.4)]'
                     }`}
                   >
                     {/* Centered, Auto-Cropped Photo */}
@@ -195,8 +195,8 @@ export const TeamSection: React.FC = () => {
 
                     {/* Camera Overlay on Hover */}
                     <div className="absolute inset-0 bg-black/75 opacity-0 hover:opacity-100 flex flex-col items-center justify-center text-white transition-opacity duration-200">
-                      <Camera className="w-5 h-5 text-[#D4AF37] mb-1" />
-                      <span className="text-[9px] font-mono tracking-widest uppercase font-bold text-[#F2E8C4]">
+                      <Camera className="w-5 h-5 text-[#00e676] mb-1" />
+                      <span className="text-[9px] font-mono tracking-widest uppercase font-bold text-[#bbf7d0]">
                         Replace
                       </span>
                     </div>
@@ -206,7 +206,7 @@ export const TeamSection: React.FC = () => {
                   <div className="flex flex-col items-end gap-1.5">
                     <button
                       onClick={() => isEditing ? handleSaveEdit(member.id) : handleStartEdit(member)}
-                      className="p-2 bg-[#0A0A0A] hover:bg-[#1C1C1C] text-[#888888] hover:text-[#D4AF37] border border-[#D4AF37]/30 hover:border-[#D4AF37] transition-colors cursor-pointer"
+                      className="p-2 bg-[#050d1a] hover:bg-[#0d1f35] text-[#4a7a9b] hover:text-[#00e676] border border-[#00e676]/30 hover:border-[#00e676] transition-colors cursor-pointer"
                       title={isEditing ? 'Save Details' : 'Edit Details'}
                     >
                       {isEditing ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Edit2 className="w-3.5 h-3.5" />}
@@ -214,7 +214,7 @@ export const TeamSection: React.FC = () => {
 
                     <button
                       onClick={() => triggerFileInput(member.id)}
-                      className="p-2 bg-[#0A0A0A] hover:bg-[#1C1C1C] text-[#888888] hover:text-[#D4AF37] border border-[#D4AF37]/30 hover:border-[#D4AF37] transition-colors cursor-pointer text-xs"
+                      className="p-2 bg-[#050d1a] hover:bg-[#0d1f35] text-[#4a7a9b] hover:text-[#00e676] border border-[#00e676]/30 hover:border-[#00e676] transition-colors cursor-pointer text-xs"
                       title="Upload custom portrait photo"
                     >
                       <UploadCloud className="w-3.5 h-3.5" />
@@ -234,7 +234,7 @@ export const TeamSection: React.FC = () => {
 
                 {/* Name & Role Text Fields */}
                 <div className="space-y-1">
-                  <h4 className="font-display font-bold text-[#F2E8C4] text-lg group-hover:text-[#D4AF37] transition-colors uppercase tracking-wider leading-snug">
+                  <h4 className="font-display font-bold text-[#bbf7d0] text-lg group-hover:text-[#00e676] transition-colors uppercase tracking-wider leading-snug">
                     {member.name}
                   </h4>
                   
@@ -243,17 +243,17 @@ export const TeamSection: React.FC = () => {
                       type="text"
                       value={editRole}
                       onChange={(e) => setEditRole(e.target.value)}
-                      className="w-full mt-1 p-2 bg-[#0A0A0A] border border-[#D4AF37] text-xs font-mono text-[#D4AF37] focus:outline-none"
+                      className="w-full mt-1 p-2 bg-[#050d1a] border border-[#00e676] text-xs font-mono text-[#00e676] focus:outline-none"
                     />
                   ) : (
-                    <span className="text-xs font-mono text-[#D4AF37] font-semibold block uppercase tracking-wider">
+                    <span className="text-xs font-mono text-[#00e676] font-semibold block uppercase tracking-wider">
                       {member.role}
                     </span>
                   )}
 
                   <div className="pt-2">
-                    <span className="text-[11px] font-mono text-[#888888] block bg-[#0A0A0A] px-2.5 py-1.5 border border-[#D4AF37]/20 leading-relaxed">
-                      <strong className="text-[#D4AF37] uppercase tracking-wider">Domain:</strong> {member.specialty}
+                    <span className="text-[11px] font-mono text-[#4a7a9b] block bg-[#050d1a] px-2.5 py-1.5 border border-[#00e676]/20 leading-relaxed">
+                      <strong className="text-[#00e676] uppercase tracking-wider">Domain:</strong> {member.specialty}
                     </span>
                   </div>
                 </div>
@@ -264,24 +264,24 @@ export const TeamSection: React.FC = () => {
                     rows={4}
                     value={editBio}
                     onChange={(e) => setEditBio(e.target.value)}
-                    className="w-full p-2.5 bg-[#0A0A0A] border border-[#D4AF37] text-xs text-[#F2F0E4] font-body focus:outline-none leading-relaxed"
+                    className="w-full p-2.5 bg-[#050d1a] border border-[#00e676] text-xs text-[#e0f4ff] font-body focus:outline-none leading-relaxed"
                   />
                 ) : (
-                  <p className="text-xs text-[#F2F0E4]/80 font-body leading-relaxed line-clamp-4 tracking-wide">
+                  <p className="text-xs text-[#e0f4ff]/80 font-body leading-relaxed line-clamp-4 tracking-wide">
                     {member.bio}
                   </p>
                 )}
               </div>
 
               {/* Card Footer with Social Links and Core Badge */}
-              <div className="pt-4 border-t border-[#D4AF37]/20 flex items-center justify-between text-xs font-mono text-[#888888]">
+              <div className="pt-4 border-t border-[#00e676]/20 flex items-center justify-between text-xs font-mono text-[#4a7a9b]">
                 <div className="flex items-center gap-3">
                   {member.github && (
                     <a
                       href={member.github}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="hover:text-[#D4AF37] transition-colors p-1 border border-transparent hover:border-[#D4AF37]/40"
+                      className="hover:text-[#00e676] transition-colors p-1 border border-transparent hover:border-[#00e676]/40"
                       title="GitHub Profile"
                     >
                       <Github className="w-4 h-4" />
@@ -292,14 +292,14 @@ export const TeamSection: React.FC = () => {
                       href={member.linkedin}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="hover:text-[#D4AF37] transition-colors p-1 border border-transparent hover:border-[#D4AF37]/40"
+                      className="hover:text-[#00e676] transition-colors p-1 border border-transparent hover:border-[#00e676]/40"
                       title="LinkedIn Profile"
                     >
                       <Linkedin className="w-4 h-4" />
                     </a>
                   )}
                 </div>
-                <span className="text-[10px] text-[#D4AF37] bg-[#D4AF37]/10 px-2 py-0.5 border border-[#D4AF37]/30 font-bold uppercase tracking-wider">
+                <span className="text-[10px] text-[#00e676] bg-[#00e676]/10 px-2 py-0.5 border border-[#00e676]/30 font-bold uppercase tracking-wider">
                   Core Architect
                 </span>
               </div>

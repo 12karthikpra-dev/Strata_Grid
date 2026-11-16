@@ -1,4 +1,4 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 
 @layer base {
   :root {
@@ -6,28 +6,31 @@
     --font-body: 'Josefin Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-mono: 'JetBrains Mono', monospace;
 
-    /* Art Deco Core Palette */
-    --color-obsidian: #0A0A0A;
-    --color-charcoal: #141414;
-    --color-charcoal-subtle: #1C1C1C;
-    --color-gold: #D4AF37;
-    --color-gold-light: #F2E8C4;
-    --color-gold-dark: #9A7B1C;
-    --color-champagne: #F2F0E4;
-    --color-midnight: #1E3D59;
-    --color-pewter: #888888;
-    --color-ruby: #991B1B;
-    --color-emerald-deep: #064E3B;
+    /* Blue-Black & Neon Green Palette */
+    --color-obsidian:        #050d1a;
+    --color-charcoal:        #0a1628;
+    --color-charcoal-subtle: #0d1f35;
+    --color-green:           #00e676;
+    --color-green-light:     #69ffa7;
+    --color-green-dim:       #bbf7d0;
+    --color-green-dark:      #00b248;
+    --color-champagne:       #e0f4ff;
+    --color-blue-mid:        #0d2a4a;
+    --color-blue-deep:       #061625;
+    --color-pewter:          #4a7a9b;
+    --color-ruby:            #991b1b;
+    --color-emerald-deep:    #052e1c;
+    --color-cyan:            #00b8d4;
 
-    /* Legacy mapping fallback */
-    --color-bg-canvas: #0A0A0A;
-    --color-bg-card: #141414;
-    --color-bg-card-subtle: #1C1C1C;
-    --color-primary: #D4AF37;
-    --color-primary-rgb: 212, 175, 55;
-    --color-secondary: #F2E8C4;
-    --color-accent: #1E3D59;
-    --color-border: rgba(212, 175, 55, 0.3);
+    /* Legacy mapping */
+    --color-bg-canvas:    #050d1a;
+    --color-bg-card:      #0a1628;
+    --color-bg-card-subtle: #0d1f35;
+    --color-primary:      #00e676;
+    --color-primary-rgb:  0, 230, 118;
+    --color-secondary:    #bbf7d0;
+    --color-accent:       #0d2a4a;
+    --color-border:       rgba(0, 230, 118, 0.3);
   }
 
   body {
@@ -45,112 +48,98 @@
   }
 }
 
-/* Typography Utility Classes */
-.font-display {
-  font-family: 'Marcellus', Georgia, serif;
-}
+/* Typography */
+.font-display { font-family: 'Marcellus', Georgia, serif; }
+.font-body    { font-family: 'Josefin Sans', sans-serif; }
+.font-mono    { font-family: 'JetBrains Mono', monospace; }
 
-.font-body {
-  font-family: 'Josefin Sans', sans-serif;
-}
-
-.font-mono {
-  font-family: 'JetBrains Mono', monospace;
-}
-
-/* Art Deco Repeating Diagonal Crosshatch Pattern (45° and -45°) */
+/* ─── Grid background ─── */
 .deco-crosshatch {
-  background-image: 
-    repeating-linear-gradient(45deg, rgba(212, 175, 55, 0.04) 0, rgba(212, 175, 55, 0.04) 1px, transparent 0, transparent 28px),
-    repeating-linear-gradient(-45deg, rgba(212, 175, 55, 0.04) 0, rgba(212, 175, 55, 0.04) 1px, transparent 0, transparent 28px);
+  background-image:
+    repeating-linear-gradient( 45deg, rgba(0,230,118,0.03) 0, rgba(0,230,118,0.03) 1px, transparent 0, transparent 28px),
+    repeating-linear-gradient(-45deg, rgba(0,230,118,0.03) 0, rgba(0,230,118,0.03) 1px, transparent 0, transparent 28px),
+    repeating-linear-gradient(  0deg, rgba(0,184,212,0.015) 0, rgba(0,184,212,0.015) 1px, transparent 0, transparent 56px),
+    repeating-linear-gradient( 90deg, rgba(0,184,212,0.015) 0, rgba(0,184,212,0.015) 1px, transparent 0, transparent 56px);
 }
 
-/* Art Deco Sunburst Radial Backdrop */
+/* ─── Radial glow backdrop ─── */
 .deco-sunburst {
-  background: radial-gradient(circle at 50% 10%, rgba(212, 175, 55, 0.16) 0%, rgba(30, 61, 89, 0.12) 35%, transparent 70%);
+  background:
+    radial-gradient(ellipse 60% 40% at 50% 0%, rgba(0,230,118,0.12) 0%, rgba(0,184,212,0.07) 40%, transparent 70%),
+    radial-gradient(ellipse 100% 60% at 50% 100%, rgba(13,42,74,0.4) 0%, transparent 60%);
 }
 
-/* Art Deco Cards & Containers */
+/* ─── Panels ─── */
 .deco-panel {
-  background-color: #141414;
-  border: 1px solid rgba(212, 175, 55, 0.3);
+  background-color: #0a1628;
+  border: 1px solid rgba(0,230,118,0.25);
   border-radius: 0px !important;
-  box-shadow: 0 0 20px rgba(212, 175, 55, 0.08);
-  transition: border-color 0.4s ease, box-shadow 0.4s ease, transform 0.4s ease;
+  box-shadow: 0 0 24px rgba(0,230,118,0.06), inset 0 0 40px rgba(0,0,30,0.4);
+  transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
 }
-
 .deco-panel:hover {
-  border-color: rgba(212, 175, 55, 0.85);
-  box-shadow: 0 0 25px rgba(212, 175, 55, 0.22);
+  border-color: rgba(0,230,118,0.75);
+  box-shadow: 0 0 28px rgba(0,230,118,0.2), 0 0 60px rgba(0,184,212,0.06);
 }
 
 .deco-panel-solid {
-  background-color: rgba(20, 20, 20, 0.95);
-  border: 1px solid #D4AF37;
+  background-color: rgba(10,22,40,0.97);
+  border: 1px solid #00e676;
   border-radius: 0px !important;
-  box-shadow: 0 0 20px rgba(212, 175, 55, 0.18);
+  box-shadow: 0 0 24px rgba(0,230,118,0.18), inset 0 0 30px rgba(0,0,20,0.5);
 }
 
-/* Double Frame Border Effect */
+/* ─── Double frame ─── */
 .deco-double-border {
-  border: 1px solid #D4AF37;
+  border: 1px solid #00e676;
   position: relative;
 }
-
 .deco-double-border::after {
   content: '';
   position: absolute;
   inset: 3px;
-  border: 1px solid rgba(212, 175, 55, 0.35);
+  border: 1px solid rgba(0,230,118,0.3);
   pointer-events: none;
 }
 
-/* Art Deco Gold Glows */
-.deco-gold-glow {
-  box-shadow: 0 0 20px rgba(212, 175, 55, 0.25);
-}
-
-.deco-gold-glow-lg {
-  box-shadow: 0 0 35px rgba(212, 175, 55, 0.4);
-}
-
-.deco-gold-text {
-  color: #D4AF37;
-}
+/* ─── Glows ─── */
+.deco-gold-glow    { box-shadow: 0 0 20px rgba(0,230,118,0.28); }
+.deco-gold-glow-lg { box-shadow: 0 0 40px rgba(0,230,118,0.45); }
+.deco-gold-text    { color: #00e676; }
 
 .deco-gold-gradient-text {
-  background: linear-gradient(135deg, #FFF6D6 0%, #D4AF37 50%, #9A7B1C 100%);
+  background: linear-gradient(135deg, #69ffa7 0%, #00e676 45%, #00b8d4 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
 
-/* Art Deco Precision Buttons */
+/* ─── Buttons ─── */
 .deco-btn-gold {
-  border: 2px solid #D4AF37;
+  border: 2px solid #00e676;
   background-color: transparent;
-  color: #D4AF37;
+  color: #00e676;
   text-transform: uppercase;
   letter-spacing: 0.2em;
   font-family: 'Josefin Sans', sans-serif;
   font-weight: 700;
   border-radius: 0px !important;
   min-height: 48px;
-  transition: all 0.4s ease;
+  transition: all 0.3s ease;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
-
 .deco-btn-gold:hover {
-  background-color: #D4AF37;
-  color: #0A0A0A;
-  box-shadow: 0 0 25px rgba(212, 175, 55, 0.5);
+  background-color: #00e676;
+  color: #050d1a;
+  box-shadow: 0 0 28px rgba(0,230,118,0.55);
 }
 
 .deco-btn-solid {
-  background-color: #D4AF37;
-  border: 2px solid #D4AF37;
-  color: #0A0A0A;
+  background: linear-gradient(135deg, #00e676, #00b248);
+  border: 2px solid #00e676;
+  color: #050d1a;
   text-transform: uppercase;
   letter-spacing: 0.2em;
   font-family: 'Josefin Sans', sans-serif;
@@ -158,22 +147,21 @@
   border-radius: 0px !important;
   min-height: 48px;
   transition: all 0.3s ease;
-  box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+  box-shadow: 0 0 22px rgba(0,230,118,0.35);
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
-
 .deco-btn-solid:hover {
-  background-color: #F2E8C4;
-  border-color: #F2E8C4;
-  box-shadow: 0 0 30px rgba(242, 232, 196, 0.5);
+  background: linear-gradient(135deg, #69ffa7, #00e676);
+  border-color: #69ffa7;
+  box-shadow: 0 0 36px rgba(0,230,118,0.6);
 }
 
 .deco-btn-outline {
-  border: 1px solid rgba(212, 175, 55, 0.5);
+  border: 1px solid rgba(0,230,118,0.45);
   background-color: transparent;
-  color: #F2F0E4;
+  color: #e0f4ff;
   text-transform: uppercase;
   letter-spacing: 0.15em;
   font-family: 'Josefin Sans', sans-serif;
@@ -185,48 +173,44 @@
   align-items: center;
   justify-content: center;
 }
-
 .deco-btn-outline:hover {
-  background-color: #1E3D59;
-  border-color: #D4AF37;
-  color: #F2F0E4;
-  box-shadow: 0 0 18px rgba(30, 61, 89, 0.6);
+  background-color: rgba(0,230,118,0.08);
+  border-color: #00e676;
+  color: #00e676;
+  box-shadow: 0 0 18px rgba(0,230,118,0.3);
 }
 
-/* Art Deco Minimalist Underline Inputs */
+/* ─── Inputs ─── */
 .deco-input {
   background-color: transparent !important;
   border: none !important;
-  border-bottom: 2px solid #D4AF37 !important;
-  color: #F2F0E4 !important;
+  border-bottom: 2px solid #00e676 !important;
+  color: #e0f4ff !important;
   border-radius: 0px !important;
   padding: 0.75rem 0.5rem;
   font-family: 'Josefin Sans', sans-serif;
   transition: all 0.3s ease;
 }
-
 .deco-input:focus {
-  border-bottom-color: #F2E8C4 !important;
-  box-shadow: 0 4px 12px rgba(212, 175, 55, 0.25) !important;
+  border-bottom-color: #69ffa7 !important;
+  box-shadow: 0 4px 14px rgba(0,230,118,0.3) !important;
   outline: none !important;
 }
 
-/* Rotated Diamond Embellishment Container */
+/* ─── Diamond embellishment ─── */
 .deco-diamond {
   transform: rotate(45deg);
-  border: 1px solid #D4AF37;
+  border: 1px solid #00e676;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   transition: transform 0.4s ease, border-color 0.4s ease;
 }
-
 .deco-diamond:hover {
   transform: rotate(45deg) scale(1.08);
-  border-color: #F2E8C4;
-  box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+  border-color: #69ffa7;
+  box-shadow: 0 0 16px rgba(0,230,118,0.45);
 }
-
 .deco-diamond-inner {
   transform: rotate(-45deg);
   display: inline-flex;
@@ -234,64 +218,48 @@
   justify-content: center;
 }
 
-/* Stepped Corner L-Brackets */
-.corner-tl {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 10px;
-  height: 10px;
-  border-top: 2px solid #D4AF37;
-  border-left: 2px solid #D4AF37;
+/* ─── L-corner brackets ─── */
+.corner-tl { position:absolute; top:0;    left:0;  width:10px; height:10px; border-top:2px solid #00e676;    border-left:2px solid #00e676;   pointer-events:none; }
+.corner-tr { position:absolute; top:0;    right:0; width:10px; height:10px; border-top:2px solid #00e676;    border-right:2px solid #00e676;  pointer-events:none; }
+.corner-bl { position:absolute; bottom:0; left:0;  width:10px; height:10px; border-bottom:2px solid #00e676; border-left:2px solid #00e676;   pointer-events:none; }
+.corner-br { position:absolute; bottom:0; right:0; width:10px; height:10px; border-bottom:2px solid #00e676; border-right:2px solid #00e676;  pointer-events:none; }
+
+/* ─── Scrollbar ─── */
+::-webkit-scrollbar       { width:5px; height:5px; }
+::-webkit-scrollbar-track { background:#050d1a; }
+::-webkit-scrollbar-thumb { background:linear-gradient(180deg,#00e676,#00b8d4); border-radius:0; }
+::-webkit-scrollbar-thumb:hover { background:#69ffa7; box-shadow:0 0 10px rgba(0,230,118,0.8); }
+
+/* ─── Animate utilities ─── */
+@keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+.animate-fadeIn { animation: fadeIn 0.4s ease forwards; }
+
+/* ─── Neon scan line pulse ─── */
+@keyframes scan {
+  0%   { background-position: 0 0; }
+  100% { background-position: 0 100vh; }
+}
+.deco-scanlines {
   pointer-events: none;
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 230, 118, 0.012) 2px,
+    rgba(0, 230, 118, 0.012) 4px
+  );
+  z-index: 9999;
 }
 
-.corner-tr {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 10px;
-  height: 10px;
-  border-top: 2px solid #D4AF37;
-  border-right: 2px solid #D4AF37;
-  pointer-events: none;
+/* ─── MapLibre popup override ─── */
+.maplibregl-popup-content {
+  background: #0a1628 !important;
+  border: 1px solid #00e676 !important;
+  color: #e0f4ff !important;
+  border-radius: 0 !important;
+  font-family: 'JetBrains Mono', monospace !important;
+  box-shadow: 0 0 20px rgba(0,230,118,0.3) !important;
 }
-
-.corner-bl {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 10px;
-  height: 10px;
-  border-bottom: 2px solid #D4AF37;
-  border-left: 2px solid #D4AF37;
-  pointer-events: none;
-}
-
-.corner-br {
-  position: absolute;
-  bottom: 0;
-  right: 0;
-  width: 10px;
-  height: 10px;
-  border-bottom: 2px solid #D4AF37;
-  border-right: 2px solid #D4AF37;
-  pointer-events: none;
-}
-
-/* Custom Art Deco Scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: #0A0A0A;
-}
-::-webkit-scrollbar-thumb {
-  background: #D4AF37;
-  border-radius: 0px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #F2E8C4;
-  box-shadow: 0 0 10px rgba(212, 175, 55, 0.8);
-}
+.maplibregl-popup-tip { border-top-color: #00e676 !important; }

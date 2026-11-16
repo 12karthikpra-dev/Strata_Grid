@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { Navbar } from './components/Navbar';
 import { LandingHero } from './components/LandingHero';
 import { MapDashboard } from './components/MapDashboard';
@@ -59,7 +59,7 @@ export default function App() {
   const isMapActive = activePage === 'dashboard';
 
   return (
-    <div className="min-h-screen bg-[#070d1a] text-slate-200 selection:bg-cyan-500/30 selection:text-cyan-300 font-sans antialiased flex flex-col justify-between overflow-x-hidden">
+    <div className="min-h-screen bg-[#050d1a] text-[#e0f4ff] selection:bg-[#00e676]/25 selection:text-[#69ffa7] font-sans antialiased flex flex-col justify-between overflow-x-hidden">
       {/* Top Header Navigation */}
       <Navbar activePage={activePage} onSelectPage={handleSelectPage} />
 
@@ -84,13 +84,13 @@ export default function App() {
           <div className="animate-in fade-in duration-300 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
             <div className="text-center max-w-3xl mx-auto space-y-2 mb-8">
               <span className="text-xs font-mono font-bold text-cyan-400 bg-cyan-950/60 border border-cyan-800/60 px-3 py-1 rounded-full uppercase tracking-wider">
-                System Blueprint
+                How It Works
               </span>
               <h1 className="text-3xl sm:text-4xl font-black text-white font-sans">
-                The 8-Stage Architecture Pipeline
+                How StrataGrid AI Works in 8 Simple Steps
               </h1>
               <p className="text-sm text-slate-400">
-                Closed-loop infrastructure orchestration connecting edge sensing, H3 DGGS spatial tiling, AASHTO fatigue physics, and Pareto pathfinding.
+                A smart system connecting road sensors, live maps, weather forecasts, and AI navigation to protect city roads and keep traffic moving.
               </p>
             </div>
             <HowItWorksSection />
@@ -102,13 +102,13 @@ export default function App() {
           <div className="animate-in fade-in duration-300 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
             <div className="text-center max-w-3xl mx-auto space-y-2 mb-8">
               <span className="text-xs font-mono font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-800/60 px-3 py-1 rounded-full uppercase tracking-wider">
-                Empirical Deployments
+                Real-World Pilots
               </span>
               <h1 className="text-3xl sm:text-4xl font-black text-white font-sans">
-                Municipal Field Case Studies & Forensic AI
+                City Road Studies & AI Analysis
               </h1>
               <p className="text-sm text-slate-400">
-                Field validation data from monitored corridors, complete with automated multimodal Gemini 3.7 Flash forensic pavement distress evaluation.
+                Real test results from city highways, using AI to spot pavement wear and prevent road damage.
               </p>
             </div>
             <CaseStudiesSection />
@@ -120,13 +120,13 @@ export default function App() {
           <div className="animate-in fade-in duration-300 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
             <div className="text-center max-w-3xl mx-auto space-y-2 mb-8">
               <span className="text-xs font-mono font-bold text-blue-400 bg-blue-950/60 border border-blue-800/60 px-3 py-1 rounded-full uppercase tracking-wider">
-                Edge Ingestion
+                Road Sensors & Data
               </span>
               <h1 className="text-3xl sm:text-4xl font-black text-white font-sans">
-                Sensor Profilometry & Defect Gallery
+                Road Health & Sensor Research Gallery
               </h1>
               <p className="text-sm text-slate-400">
-                High-resolution repository of weigh-in-motion (WIM), acoustic strain gauges, and drone LiDAR inspections powering the digital twin.
+                High-tech road sensors, drone scans, and underground radar helping detect cracks and potholes before they happen.
               </p>
             </div>
             <GallerySection />
@@ -138,13 +138,13 @@ export default function App() {
           <div className="animate-in fade-in duration-300 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
             <div className="text-center max-w-3xl mx-auto space-y-2 mb-8">
               <span className="text-xs font-mono font-bold text-purple-400 bg-purple-950/60 border border-purple-800/60 px-3 py-1 rounded-full uppercase tracking-wider">
-                Core Contributors
+                Our Team
               </span>
               <h1 className="text-3xl sm:text-4xl font-black text-white font-sans">
-                Engineering, Geotechnical & AI Team
+                Meet Our Engineering & Research Team
               </h1>
               <p className="text-sm text-slate-400">
-                The multidisciplinary team behind StrataGrid AI bridging civil pavement mechanics, spatial graph intelligence, and real-time systems.
+                The innovators behind StrataGrid AI bridging road engineering, smart mapping, and artificial intelligence.
               </p>
             </div>
             <TeamSection />

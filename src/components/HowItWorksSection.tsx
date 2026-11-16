@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+﻿import React, { useState, useEffect, useRef } from 'react';
 import { 
   Database, 
   Layers, 
@@ -343,7 +343,7 @@ export const HowItWorksSection: React.FC = () => {
   };
 
   return (
-    <div className="py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10 animate-fadeIn text-[#F2F0E4]">
+    <div className="py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10 animate-fadeIn text-[#e0f4ff]">
       
       {/* SECTION HEADER & CONTROL BAR */}
       <div className="deco-panel p-6 sm:p-8 relative deco-crosshatch overflow-hidden">
@@ -352,20 +352,20 @@ export const HowItWorksSection: React.FC = () => {
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="px-3 py-1 bg-[#D4AF37]/10 border border-[#D4AF37]/50 text-[#D4AF37] text-xs font-mono font-bold tracking-[0.2em] uppercase flex items-center gap-2">
-                <span className="w-1.5 h-1.5 bg-[#D4AF37] rotate-45" />
+              <span className="px-3 py-1 bg-[#00e676]/10 border border-[#00e676]/50 text-[#00e676] text-xs font-mono font-bold tracking-[0.2em] uppercase flex items-center gap-2">
+                <span className="w-1.5 h-1.5 bg-[#00e676] rotate-45" />
                 STAGE ARCHITECTURE I — VIII
               </span>
-              <span className="text-xs font-mono text-[#888888] tracking-wider uppercase">
+              <span className="text-xs font-mono text-[#4a7a9b] tracking-wider uppercase">
                 End-to-End Autonomous Feedback Loop
               </span>
             </div>
             
-            <h2 className="text-3xl sm:text-4xl font-display font-bold text-[#F2E8C4] tracking-[0.18em] uppercase">
+            <h2 className="text-3xl sm:text-4xl font-display font-bold text-[#bbf7d0] tracking-[0.18em] uppercase">
               How StrataGrid AI Operates
             </h2>
             
-            <p className="text-[#F2F0E4]/80 text-xs sm:text-sm leading-relaxed font-body tracking-wide">
+            <p className="text-[#e0f4ff]/80 text-xs sm:text-sm leading-relaxed font-body tracking-wide">
               From raw city telemetry to geotechnical shear modeling and cooperative Pareto traffic orchestration — explore each stage of the closed-loop preservation pipeline.
             </p>
           </div>
@@ -373,13 +373,13 @@ export const HowItWorksSection: React.FC = () => {
           {/* View Mode Tabs & Play/Pause Controls */}
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             {/* View Mode Tabs */}
-            <div className="p-1 bg-[#0A0A0A] border border-[#D4AF37]/40 flex items-center gap-1 font-body text-xs">
+            <div className="p-1 bg-[#050d1a] border border-[#00e676]/40 flex items-center gap-1 font-body text-xs">
               <button
                 onClick={() => setActiveTab('pipeline')}
                 className={`px-3.5 py-2 uppercase tracking-[0.15em] transition-all cursor-pointer font-bold ${
                   activeTab === 'pipeline'
-                    ? 'bg-[#D4AF37] text-[#0A0A0A] shadow-[0_0_15px_rgba(212,175,55,0.4)]'
-                    : 'text-[#888888] hover:text-[#F2F0E4]'
+                    ? 'bg-[#00e676] text-[#050d1a] shadow-[0_0_15px_rgba(0,230,118,0.4)]'
+                    : 'text-[#4a7a9b] hover:text-[#e0f4ff]'
                 }`}
               >
                 I. Walkthrough
@@ -388,8 +388,8 @@ export const HowItWorksSection: React.FC = () => {
                 onClick={() => setActiveTab('continuous')}
                 className={`px-3.5 py-2 uppercase tracking-[0.15em] transition-all cursor-pointer font-bold ${
                   activeTab === 'continuous'
-                    ? 'bg-[#D4AF37] text-[#0A0A0A] shadow-[0_0_15px_rgba(212,175,55,0.4)]'
-                    : 'text-[#888888] hover:text-[#F2F0E4]'
+                    ? 'bg-[#00e676] text-[#050d1a] shadow-[0_0_15px_rgba(0,230,118,0.4)]'
+                    : 'text-[#4a7a9b] hover:text-[#e0f4ff]'
                 }`}
               >
                 II. Continuous Flow
@@ -398,8 +398,8 @@ export const HowItWorksSection: React.FC = () => {
                 onClick={() => setActiveTab('blueprint')}
                 className={`px-3.5 py-2 uppercase tracking-[0.15em] transition-all cursor-pointer font-bold ${
                   activeTab === 'blueprint'
-                    ? 'bg-[#D4AF37] text-[#0A0A0A] shadow-[0_0_15px_rgba(212,175,55,0.4)]'
-                    : 'text-[#888888] hover:text-[#F2F0E4]'
+                    ? 'bg-[#00e676] text-[#050d1a] shadow-[0_0_15px_rgba(0,230,118,0.4)]'
+                    : 'text-[#4a7a9b] hover:text-[#e0f4ff]'
                 }`}
               >
                 III. Tech Blueprint
@@ -411,18 +411,18 @@ export const HowItWorksSection: React.FC = () => {
               onClick={() => setIsPlaying(!isPlaying)}
               className={`px-4 py-2.5 text-xs font-body uppercase tracking-[0.15em] font-bold flex items-center gap-2 border transition-all cursor-pointer ${
                 isPlaying
-                  ? 'bg-[#D4AF37]/20 text-[#F2E8C4] border-[#D4AF37] shadow-[0_0_20px_rgba(212,175,55,0.3)] animate-pulse'
-                  : 'bg-[#141414] text-[#D4AF37] hover:text-[#F2E8C4] border-[#D4AF37]/50 hover:border-[#D4AF37]'
+                  ? 'bg-[#00e676]/20 text-[#bbf7d0] border-[#00e676] shadow-[0_0_20px_rgba(0,230,118,0.3)] animate-pulse'
+                  : 'bg-[#0a1628] text-[#00e676] hover:text-[#bbf7d0] border-[#00e676]/50 hover:border-[#00e676]'
               }`}
             >
               {isPlaying ? (
                 <>
-                  <Pause className="w-3.5 h-3.5 text-[#D4AF37]" />
+                  <Pause className="w-3.5 h-3.5 text-[#00e676]" />
                   <span>Halt Tour</span>
                 </>
               ) : (
                 <>
-                  <Play className="w-3.5 h-3.5 text-[#D4AF37]" />
+                  <Play className="w-3.5 h-3.5 text-[#00e676]" />
                   <span>Auto Tour Pipeline</span>
                 </>
               )}
@@ -441,11 +441,11 @@ export const HowItWorksSection: React.FC = () => {
             <div className="min-w-[820px] flex items-center justify-between relative py-3">
               
               {/* Connecting Gold Track Line */}
-              <div className="absolute top-1/2 left-8 right-8 h-[2px] bg-[#D4AF37]/20 -translate-y-1/2 z-0"></div>
+              <div className="absolute top-1/2 left-8 right-8 h-[2px] bg-[#00e676]/20 -translate-y-1/2 z-0"></div>
               
               {/* Active Progress Fill Line */}
               <div 
-                className="absolute top-1/2 left-8 h-[2px] bg-gradient-to-r from-[#D4AF37] via-[#F2E8C4] to-[#D4AF37] -translate-y-1/2 z-0 transition-all duration-500 shadow-[0_0_10px_rgba(212,175,55,0.6)]"
+                className="absolute top-1/2 left-8 h-[2px] bg-gradient-to-r from-[#00e676] via-[#bbf7d0] to-[#00e676] -translate-y-1/2 z-0 transition-all duration-500 shadow-[0_0_10px_rgba(0,230,118,0.6)]"
                 style={{ width: `${(activeStageIdx / (PIPELINE_STAGES.length - 1)) * 90}%` }}
               ></div>
 
@@ -468,22 +468,22 @@ export const HowItWorksSection: React.FC = () => {
                     {/* Stepped Node Container */}
                     <div className={`w-11 h-11 flex items-center justify-center transition-all duration-300 relative ${
                       isActive
-                        ? 'bg-[#D4AF37] text-[#0A0A0A] shadow-[0_0_20px_rgba(212,175,55,0.6)] border-2 border-[#F2E8C4] font-bold scale-110'
+                        ? 'bg-[#00e676] text-[#050d1a] shadow-[0_0_20px_rgba(0,230,118,0.6)] border-2 border-[#bbf7d0] font-bold scale-110'
                         : isPassed
-                        ? 'bg-[#141414] text-[#D4AF37] border-2 border-[#D4AF37]/80 hover:scale-105'
-                        : 'bg-[#0A0A0A] text-[#888888] border border-[#D4AF37]/30 hover:border-[#D4AF37] hover:text-[#F2F0E4]'
+                        ? 'bg-[#0a1628] text-[#00e676] border-2 border-[#00e676]/80 hover:scale-105'
+                        : 'bg-[#050d1a] text-[#4a7a9b] border border-[#00e676]/30 hover:border-[#00e676] hover:text-[#e0f4ff]'
                     }`}>
                       <StageIcon className="w-4 h-4" />
                     </div>
 
                     <div className="mt-2.5 text-center">
                       <span className={`text-[10px] font-mono font-bold block tracking-widest ${
-                        isActive ? 'text-[#D4AF37]' : isPassed ? 'text-[#D4AF37]/80' : 'text-[#888888]'
+                        isActive ? 'text-[#00e676]' : isPassed ? 'text-[#00e676]/80' : 'text-[#4a7a9b]'
                       }`}>
                         STAGE {romanStr}
                       </span>
                       <span className={`text-[11px] font-display uppercase tracking-wider block max-w-[95px] truncate leading-tight mt-0.5 ${
-                        isActive ? 'text-[#F2E8C4] font-bold' : 'text-[#888888]'
+                        isActive ? 'text-[#bbf7d0] font-bold' : 'text-[#4a7a9b]'
                       }`}>
                         {s.title.split(' ')[0]}
                       </span>
@@ -495,32 +495,32 @@ export const HowItWorksSection: React.FC = () => {
           </div>
 
           {/* ACTIVE STAGE DEEP-DIVE STAGE CARD */}
-          <div className="deco-panel relative overflow-hidden border border-[#D4AF37]/50 shadow-[0_0_30px_rgba(212,175,55,0.12)]">
+          <div className="deco-panel relative overflow-hidden border border-[#00e676]/50 shadow-[0_0_30px_rgba(0,230,118,0.12)]">
             <DecoCorners />
             
             {/* Stage Banner Header */}
-            <div className="p-6 sm:p-8 border-b border-[#D4AF37]/30 bg-gradient-to-r from-[#141414] via-[#1C1C1C] to-[#141414] flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="p-6 sm:p-8 border-b border-[#00e676]/30 bg-gradient-to-r from-[#0a1628] via-[#0d1f35] to-[#0a1628] flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <span className="px-3 py-1 bg-[#D4AF37]/15 border border-[#D4AF37] text-[#D4AF37] text-xs font-mono font-bold uppercase tracking-[0.2em] flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 bg-[#D4AF37] rotate-45" />
+                  <span className="px-3 py-1 bg-[#00e676]/15 border border-[#00e676] text-[#00e676] text-xs font-mono font-bold uppercase tracking-[0.2em] flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 bg-[#00e676] rotate-45" />
                     STAGE {ROMAN_NUMERALS[activeStageIdx]} OF VIII
                   </span>
 
-                  <span className="px-3 py-1 bg-[#0A0A0A] border border-[#D4AF37]/40 text-[#F2F0E4]/80 text-xs font-body uppercase tracking-wider">
+                  <span className="px-3 py-1 bg-[#050d1a] border border-[#00e676]/40 text-[#e0f4ff]/80 text-xs font-body uppercase tracking-wider">
                     {currentStage.phaseCategory}
                   </span>
 
-                  <span className="px-3 py-1 bg-[#064E3B]/40 border border-emerald-500/50 text-emerald-300 text-xs font-mono font-bold tracking-wider uppercase">
+                  <span className="px-3 py-1 bg-[#052e1c]/40 border border-emerald-500/50 text-emerald-300 text-xs font-mono font-bold tracking-wider uppercase">
                     {currentStage.badge}
                   </span>
                 </div>
 
-                <h3 className="text-2xl sm:text-3xl font-display font-bold text-[#F2E8C4] tracking-[0.16em] uppercase">
+                <h3 className="text-2xl sm:text-3xl font-display font-bold text-[#bbf7d0] tracking-[0.16em] uppercase">
                   {currentStage.title}
                 </h3>
 
-                <p className="text-xs sm:text-sm font-mono text-[#D4AF37] tracking-wider">
+                <p className="text-xs sm:text-sm font-mono text-[#00e676] tracking-wider">
                   // {currentStage.subtitle}
                 </p>
               </div>
@@ -529,7 +529,7 @@ export const HowItWorksSection: React.FC = () => {
               <div className="flex items-center gap-3 shrink-0">
                 <button
                   onClick={handlePrev}
-                  className="px-4 py-2.5 bg-[#0A0A0A] hover:bg-[#1C1C1C] text-[#D4AF37] hover:text-[#F2E8C4] border border-[#D4AF37]/50 text-xs font-body uppercase tracking-[0.15em] transition-all flex items-center gap-1.5 cursor-pointer"
+                  className="px-4 py-2.5 bg-[#050d1a] hover:bg-[#0d1f35] text-[#00e676] hover:text-[#bbf7d0] border border-[#00e676]/50 text-xs font-body uppercase tracking-[0.15em] transition-all flex items-center gap-1.5 cursor-pointer"
                 >
                   <ChevronLeft className="w-4 h-4" />
                   <span>Previous</span>
@@ -537,7 +537,7 @@ export const HowItWorksSection: React.FC = () => {
 
                 <button
                   onClick={handleNext}
-                  className="px-5 py-2.5 bg-[#D4AF37] hover:bg-[#F2E8C4] text-[#0A0A0A] text-xs font-body uppercase tracking-[0.15em] font-bold shadow-[0_0_20px_rgba(212,175,55,0.4)] transition-all flex items-center gap-1.5 cursor-pointer"
+                  className="px-5 py-2.5 bg-[#00e676] hover:bg-[#bbf7d0] text-[#050d1a] text-xs font-body uppercase tracking-[0.15em] font-bold shadow-[0_0_20px_rgba(0,230,118,0.4)] transition-all flex items-center gap-1.5 cursor-pointer"
                 >
                   <span>Next Stage</span>
                   <ChevronRight className="w-4 h-4" />
@@ -553,38 +553,38 @@ export const HowItWorksSection: React.FC = () => {
                 
                 {/* Overview Paragraph */}
                 <div className="space-y-2">
-                  <span className="text-xs font-mono text-[#D4AF37] font-bold uppercase tracking-[0.2em] flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 bg-[#D4AF37] rotate-45" />
+                  <span className="text-xs font-mono text-[#00e676] font-bold uppercase tracking-[0.2em] flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 bg-[#00e676] rotate-45" />
                     Core Operational Mechanism:
                   </span>
-                  <p className="text-[#F2F0E4]/90 text-sm leading-relaxed font-body tracking-wide">
+                  <p className="text-[#e0f4ff]/90 text-sm leading-relaxed font-body tracking-wide">
                     {currentStage.overview}
                   </p>
                 </div>
 
                 {/* Key Action Callout */}
-                <div className="p-4 bg-[#0A0A0A] border-l-2 border-[#D4AF37] border-y border-r border-[#D4AF37]/30 text-xs font-body flex items-start gap-3.5">
-                  <div className="w-8 h-8 bg-[#D4AF37]/15 border border-[#D4AF37]/50 flex items-center justify-center text-[#D4AF37] shrink-0 mt-0.5">
+                <div className="p-4 bg-[#050d1a] border-l-2 border-[#00e676] border-y border-r border-[#00e676]/30 text-xs font-body flex items-start gap-3.5">
+                  <div className="w-8 h-8 bg-[#00e676]/15 border border-[#00e676]/50 flex items-center justify-center text-[#00e676] shrink-0 mt-0.5">
                     <Zap className="w-4 h-4" />
                   </div>
                   <div>
-                    <span className="text-[#D4AF37] font-mono font-bold uppercase tracking-wider block mb-1">
+                    <span className="text-[#00e676] font-mono font-bold uppercase tracking-wider block mb-1">
                       Physical Impact & Actuation:
                     </span>
-                    <p className="text-[#F2F0E4] leading-relaxed">{currentStage.keyAction}</p>
+                    <p className="text-[#e0f4ff] leading-relaxed">{currentStage.keyAction}</p>
                   </div>
                 </div>
 
                 {/* Technical Specifications Checklist */}
                 <div className="space-y-3">
-                  <span className="text-xs font-mono text-[#D4AF37] font-bold uppercase tracking-[0.2em] flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 bg-[#D4AF37] rotate-45" />
+                  <span className="text-xs font-mono text-[#00e676] font-bold uppercase tracking-[0.2em] flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 bg-[#00e676] rotate-45" />
                     Technical Specifications:
                   </span>
                   <div className="space-y-2.5">
                     {currentStage.deepDive.specs.map((spec, i) => (
-                      <div key={i} className="flex items-start gap-3 text-xs text-[#F2F0E4]/85 font-body tracking-wide">
-                        <span className="text-[#D4AF37] mt-0.5 shrink-0 font-mono">◆</span>
+                      <div key={i} className="flex items-start gap-3 text-xs text-[#e0f4ff]/85 font-body tracking-wide">
+                        <span className="text-[#00e676] mt-0.5 shrink-0 font-mono">◆</span>
                         <span className="leading-relaxed">{spec}</span>
                       </div>
                     ))}
@@ -593,17 +593,17 @@ export const HowItWorksSection: React.FC = () => {
 
                 {/* Formula / Physics Callout Box */}
                 {currentStage.deepDive.formula && (
-                  <div className="p-5 bg-[#0A0A0A] border border-[#D4AF37]/50 space-y-3 font-mono text-xs">
+                  <div className="p-5 bg-[#050d1a] border border-[#00e676]/50 space-y-3 font-mono text-xs">
                     <div className="flex items-center gap-2">
-                      <span className="w-1.5 h-1.5 bg-[#D4AF37] rotate-45" />
-                      <span className="text-[11px] text-[#D4AF37] font-bold uppercase tracking-[0.18em]">
+                      <span className="w-1.5 h-1.5 bg-[#00e676] rotate-45" />
+                      <span className="text-[11px] text-[#00e676] font-bold uppercase tracking-[0.18em]">
                         Mathematical Formulation: {currentStage.deepDive.formula.title}
                       </span>
                     </div>
-                    <div className="p-3.5 bg-[#141414] border border-[#D4AF37]/40 text-[#F2E8C4] text-xs font-bold text-center tracking-wider overflow-x-auto shadow-inner">
+                    <div className="p-3.5 bg-[#0a1628] border border-[#00e676]/40 text-[#bbf7d0] text-xs font-bold text-center tracking-wider overflow-x-auto shadow-inner">
                       {currentStage.deepDive.formula.equation}
                     </div>
-                    <p className="text-[#888888] text-[11px] font-body leading-relaxed">
+                    <p className="text-[#4a7a9b] text-[11px] font-body leading-relaxed">
                       {currentStage.deepDive.formula.explanation}
                     </p>
                   </div>
@@ -611,14 +611,14 @@ export const HowItWorksSection: React.FC = () => {
 
                 {/* Tech Stack Chips */}
                 <div className="space-y-2.5">
-                  <span className="text-[11px] font-mono text-[#888888] uppercase tracking-[0.2em] block">
+                  <span className="text-[11px] font-mono text-[#4a7a9b] uppercase tracking-[0.2em] block">
                     Engineering Stack & Protocols:
                   </span>
                   <div className="flex flex-wrap gap-2">
                     {currentStage.deepDive.techStack.map((tech, idx) => (
                       <span
                         key={idx}
-                        className="px-3 py-1 bg-[#0A0A0A] border border-[#D4AF37]/40 text-[#F2F0E4] text-xs font-mono uppercase tracking-wider"
+                        className="px-3 py-1 bg-[#050d1a] border border-[#00e676]/40 text-[#e0f4ff] text-xs font-mono uppercase tracking-wider"
                       >
                         {tech}
                       </span>
@@ -633,15 +633,15 @@ export const HowItWorksSection: React.FC = () => {
                 {/* Metric Summary Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 font-mono">
                   {currentStage.metrics.map((m, idx) => (
-                    <div key={idx} className="p-4 bg-[#0A0A0A] border border-[#D4AF37]/30 text-center">
-                      <span className="text-[10px] text-[#888888] uppercase tracking-[0.15em] block">
+                    <div key={idx} className="p-4 bg-[#050d1a] border border-[#00e676]/30 text-center">
+                      <span className="text-[10px] text-[#4a7a9b] uppercase tracking-[0.15em] block">
                         {m.label}
                       </span>
-                      <span className="text-lg font-bold text-[#D4AF37] mt-1 block">
+                      <span className="text-lg font-bold text-[#00e676] mt-1 block">
                         {m.value}
                       </span>
                       {m.sub && (
-                        <span className="text-[9px] text-[#888888] block mt-0.5 truncate">
+                        <span className="text-[9px] text-[#4a7a9b] block mt-0.5 truncate">
                           {m.sub}
                         </span>
                       )}
@@ -650,13 +650,13 @@ export const HowItWorksSection: React.FC = () => {
                 </div>
 
                 {/* Live Dynamic Interactive Simulation Container */}
-                <div className="p-5 bg-[#0A0A0A] border border-[#D4AF37]/50 space-y-4 shadow-[0_0_20px_rgba(212,175,55,0.08)]">
-                  <div className="flex items-center justify-between border-b border-[#D4AF37]/30 pb-3">
-                    <span className="text-xs font-mono text-[#D4AF37] font-bold uppercase tracking-[0.2em] flex items-center gap-2">
-                      <span className="w-2 h-2 bg-[#D4AF37] rotate-45 animate-pulse" />
+                <div className="p-5 bg-[#050d1a] border border-[#00e676]/50 space-y-4 shadow-[0_0_20px_rgba(0,230,118,0.08)]">
+                  <div className="flex items-center justify-between border-b border-[#00e676]/30 pb-3">
+                    <span className="text-xs font-mono text-[#00e676] font-bold uppercase tracking-[0.2em] flex items-center gap-2">
+                      <span className="w-2 h-2 bg-[#00e676] rotate-45 animate-pulse" />
                       Live Architecture Exhibit
                     </span>
-                    <span className="text-[10px] font-mono text-[#888888] uppercase tracking-wider">
+                    <span className="text-[10px] font-mono text-[#4a7a9b] uppercase tracking-wider">
                       Real-Time State
                     </span>
                   </div>
@@ -665,25 +665,25 @@ export const HowItWorksSection: React.FC = () => {
                   <div className="min-h-[220px] flex flex-col justify-center">
                     {currentStage.interactiveDemoType === 'stream_logs' && (
                       <div className="space-y-2.5 font-mono text-xs">
-                        <div className="p-3 bg-[#141414] border border-[#D4AF37]/30 text-[#F2F0E4] space-y-1.5 text-[11px]">
-                          <div className="flex items-center justify-between text-[#D4AF37]">
+                        <div className="p-3 bg-[#0a1628] border border-[#00e676]/30 text-[#e0f4ff] space-y-1.5 text-[11px]">
+                          <div className="flex items-center justify-between text-[#00e676]">
                             <span>[WIM-402] Dynamic Axle Load:</span>
                             <span className="font-bold">18,420 lbs</span>
                           </div>
-                          <div className="flex items-center justify-between text-[#F2E8C4]">
+                          <div className="flex items-center justify-between text-[#bbf7d0]">
                             <span>[RADAR] Rain Intensity:</span>
                             <span className="font-bold">14.8 mm/hr (Heavy)</span>
                           </div>
-                          <div className="flex items-center justify-between text-[#D4AF37]/90">
+                          <div className="flex items-center justify-between text-[#00e676]/90">
                             <span>[LOOP-88] Vehicle Headway:</span>
                             <span className="font-bold">1.4s @ 42 mph</span>
                           </div>
-                          <div className="flex items-center justify-between text-[#888888]">
+                          <div className="flex items-center justify-between text-[#4a7a9b]">
                             <span>[BUS-CAN] Z-Axis Vibration:</span>
                             <span className="font-bold">+0.38g (Roughness)</span>
                           </div>
                         </div>
-                        <div className="text-[10px] text-[#888888] text-center font-mono uppercase tracking-wider">
+                        <div className="text-[10px] text-[#4a7a9b] text-center font-mono uppercase tracking-wider">
                           ✓ Aggregating 4,200 telemetry streams at 12ms edge cycle
                         </div>
                       </div>
@@ -693,15 +693,15 @@ export const HowItWorksSection: React.FC = () => {
                       <div className="space-y-3 font-mono text-xs text-center">
                         <div className="grid grid-cols-3 gap-2">
                           {['8828308281fffff', '8828308283fffff', '8828308285fffff'].map((h, i) => (
-                            <div key={i} className="p-3 bg-[#141414] border border-[#D4AF37]/40 text-[#D4AF37]">
-                              <span className="text-[9px] text-[#888888] uppercase tracking-wider block">Hex Res 8</span>
-                              <span className="font-bold text-[11px] text-[#F2E8C4]">{h.slice(0, 8)}...</span>
-                              <span className="text-[9px] text-[#888888] block mt-0.5">Area: 461m²</span>
+                            <div key={i} className="p-3 bg-[#0a1628] border border-[#00e676]/40 text-[#00e676]">
+                              <span className="text-[9px] text-[#4a7a9b] uppercase tracking-wider block">Hex Res 8</span>
+                              <span className="font-bold text-[11px] text-[#bbf7d0]">{h.slice(0, 8)}...</span>
+                              <span className="text-[9px] text-[#4a7a9b] block mt-0.5">Area: 461m²</span>
                             </div>
                           ))}
                         </div>
-                        <div className="p-3 bg-[#141414] border border-[#D4AF37]/30 text-[11px] text-[#F2F0E4]/90 text-left font-body">
-                          <span className="text-[#D4AF37] font-mono font-bold uppercase tracking-wider block mb-1">Spatial Topological Properties:</span>
+                        <div className="p-3 bg-[#0a1628] border border-[#00e676]/30 text-[11px] text-[#e0f4ff]/90 text-left font-body">
+                          <span className="text-[#00e676] font-mono font-bold uppercase tracking-wider block mb-1">Spatial Topological Properties:</span>
                           • Distance between adjacent centroids: exactly 24.3 meters<br/>
                           • Equidistant 6-neighbor adjacency graph: zero distortion
                         </div>
@@ -710,8 +710,8 @@ export const HowItWorksSection: React.FC = () => {
 
                     {currentStage.interactiveDemoType === 'geotech_physics' && (
                       <div className="space-y-3 font-mono text-xs">
-                        <div className="p-3.5 bg-[#141414] border border-[#D4AF37]/40 space-y-2 text-[11px]">
-                          <div className="flex items-center justify-between text-[#D4AF37]">
+                        <div className="p-3.5 bg-[#0a1628] border border-[#00e676]/40 space-y-2 text-[11px]">
+                          <div className="flex items-center justify-between text-[#00e676]">
                             <span>Axle Load Exponential Ratio:</span>
                             <span className="font-bold">9,600 : 1 damage vs Car</span>
                           </div>
@@ -719,16 +719,16 @@ export const HowItWorksSection: React.FC = () => {
                             <span>Subgrade Pore Saturation:</span>
                             <span className="font-bold">78% (Pumping Threshold)</span>
                           </div>
-                          <div className="flex items-center justify-between text-[#F2E8C4]">
+                          <div className="flex items-center justify-between text-[#bbf7d0]">
                             <span>Dynamic Shear Tensor (τxy):</span>
                             <span className="font-bold">480 µε (Elevated)</span>
                           </div>
                         </div>
-                        <div className="h-2 bg-[#141414] border border-[#D4AF37]/30 overflow-hidden flex">
-                          <div className="bg-[#D4AF37] h-full w-[65%]"></div>
+                        <div className="h-2 bg-[#0a1628] border border-[#00e676]/30 overflow-hidden flex">
+                          <div className="bg-[#00e676] h-full w-[65%]"></div>
                           <div className="bg-rose-600 h-full w-[35%] animate-pulse"></div>
                         </div>
-                        <span className="text-[10px] text-[#888888] block text-center font-mono uppercase tracking-wider">
+                        <span className="text-[10px] text-[#4a7a9b] block text-center font-mono uppercase tracking-wider">
                           Pore pressure surge active: hydraulic void formation imminent
                         </span>
                       </div>
@@ -737,18 +737,18 @@ export const HowItWorksSection: React.FC = () => {
                     {currentStage.interactiveDemoType === 'svi_matrix' && (
                       <div className="space-y-3 font-mono text-xs">
                         <div className="grid grid-cols-2 gap-3">
-                          <div className="p-4 bg-[#141414] border border-rose-900/60 text-center">
-                            <span className="text-[10px] text-[#888888] uppercase tracking-wider block">SVI Metric</span>
+                          <div className="p-4 bg-[#0a1628] border border-rose-900/60 text-center">
+                            <span className="text-[10px] text-[#4a7a9b] uppercase tracking-wider block">SVI Metric</span>
                             <span className="text-2xl font-bold text-rose-400 mt-1 block">78.4</span>
                             <span className="text-[10px] text-rose-300 uppercase tracking-widest">High Fragility</span>
                           </div>
-                          <div className="p-4 bg-[#141414] border border-[#D4AF37]/40 text-center">
-                            <span className="text-[10px] text-[#888888] uppercase tracking-wider block">Pavement PCI</span>
-                            <span className="text-2xl font-bold text-[#D4AF37] mt-1 block">52 / 100</span>
-                            <span className="text-[10px] text-[#F2E8C4] uppercase tracking-widest">Degraded Base</span>
+                          <div className="p-4 bg-[#0a1628] border border-[#00e676]/40 text-center">
+                            <span className="text-[10px] text-[#4a7a9b] uppercase tracking-wider block">Pavement PCI</span>
+                            <span className="text-2xl font-bold text-[#00e676] mt-1 block">52 / 100</span>
+                            <span className="text-[10px] text-[#bbf7d0] uppercase tracking-widest">Degraded Base</span>
                           </div>
                         </div>
-                        <div className="p-2.5 bg-[#141414] border border-[#D4AF37]/30 text-[10px] text-[#D4AF37] text-center uppercase tracking-wider">
+                        <div className="p-2.5 bg-[#0a1628] border border-[#00e676]/30 text-[10px] text-[#00e676] text-center uppercase tracking-wider">
                           ⚠ SVI &gt; 75 Threshold Reached: Pareto Router Activated
                         </div>
                       </div>
@@ -756,21 +756,21 @@ export const HowItWorksSection: React.FC = () => {
 
                     {currentStage.interactiveDemoType === 'pareto_solver' && (
                       <div className="space-y-3 font-mono text-xs">
-                        <div className="p-4 bg-[#141414] border border-[#D4AF37]/40 space-y-2.5">
+                        <div className="p-4 bg-[#0a1628] border border-[#00e676]/40 space-y-2.5">
                           <div className="flex items-center justify-between text-xs">
-                            <span className="text-[#888888] font-bold">Route A (Selfish Highway):</span>
+                            <span className="text-[#4a7a9b] font-bold">Route A (Selfish Highway):</span>
                             <span className="text-rose-400 font-bold">+180 µε Damage</span>
                           </div>
                           <div className="flex items-center justify-between text-xs">
-                            <span className="text-[#D4AF37] font-bold">Route B (Cooperative Dispersal):</span>
+                            <span className="text-[#00e676] font-bold">Route B (Cooperative Dispersal):</span>
                             <span className="text-emerald-400 font-bold">-42% Peak Fatigue</span>
                           </div>
-                          <div className="flex items-center justify-between text-[11px] text-[#888888] border-t border-[#D4AF37]/20 pt-2">
+                          <div className="flex items-center justify-between text-[11px] text-[#4a7a9b] border-t border-[#00e676]/20 pt-2">
                             <span>Travel Time Delta:</span>
-                            <span className="text-[#F2E8C4] font-bold">+52 seconds</span>
+                            <span className="text-[#bbf7d0] font-bold">+52 seconds</span>
                           </div>
                         </div>
-                        <div className="text-[10px] text-[#888888] text-center uppercase tracking-wider font-mono">
+                        <div className="text-[10px] text-[#4a7a9b] text-center uppercase tracking-wider font-mono">
                           Pareto-Nash Frontier Achieved: Negligible driver delay
                         </div>
                       </div>
@@ -779,23 +779,23 @@ export const HowItWorksSection: React.FC = () => {
                     {currentStage.interactiveDemoType === 'signal_actuation' && (
                       <div className="space-y-3 font-mono text-xs">
                         <div className="grid grid-cols-3 gap-2 text-center">
-                          <div className="p-3 bg-[#141414] border border-emerald-500/50">
-                            <span className="text-[9px] text-[#888888] uppercase block">Signal 1</span>
+                          <div className="p-3 bg-[#0a1628] border border-emerald-500/50">
+                            <span className="text-[9px] text-[#4a7a9b] uppercase block">Signal 1</span>
                             <span className="text-xs font-bold text-emerald-400">GREEN</span>
-                            <span className="text-[9px] text-[#888888] block mt-0.5">45s Wave</span>
+                            <span className="text-[9px] text-[#4a7a9b] block mt-0.5">45s Wave</span>
                           </div>
-                          <div className="p-3 bg-[#141414] border border-emerald-500/50">
-                            <span className="text-[9px] text-[#888888] uppercase block">Signal 2</span>
+                          <div className="p-3 bg-[#0a1628] border border-emerald-500/50">
+                            <span className="text-[9px] text-[#4a7a9b] uppercase block">Signal 2</span>
                             <span className="text-xs font-bold text-emerald-400">GREEN</span>
-                            <span className="text-[9px] text-[#888888] block mt-0.5">Synced 0s</span>
+                            <span className="text-[9px] text-[#4a7a9b] block mt-0.5">Synced 0s</span>
                           </div>
-                          <div className="p-3 bg-[#141414] border border-[#D4AF37]/50">
-                            <span className="text-[9px] text-[#888888] uppercase block">Signal 3</span>
-                            <span className="text-xs font-bold text-[#D4AF37]">HOLD</span>
-                            <span className="text-[9px] text-[#888888] block mt-0.5">+6s Freight</span>
+                          <div className="p-3 bg-[#0a1628] border border-[#00e676]/50">
+                            <span className="text-[9px] text-[#4a7a9b] uppercase block">Signal 3</span>
+                            <span className="text-xs font-bold text-[#00e676]">HOLD</span>
+                            <span className="text-[9px] text-[#4a7a9b] block mt-0.5">+6s Freight</span>
                           </div>
                         </div>
-                        <div className="p-2.5 bg-[#141414] border border-[#D4AF37]/30 text-[10px] text-[#D4AF37] text-center uppercase tracking-wider">
+                        <div className="p-2.5 bg-[#0a1628] border border-[#00e676]/30 text-[10px] text-[#00e676] text-center uppercase tracking-wider">
                           ✓ Stop-and-go braking shear suppressed by 42%
                         </div>
                       </div>
@@ -803,8 +803,8 @@ export const HowItWorksSection: React.FC = () => {
 
                     {currentStage.interactiveDemoType === 'api_payload' && (
                       <div className="space-y-2 font-mono text-xs">
-                        <div className="p-3.5 bg-[#141414] border border-[#D4AF37]/40 text-[10px] text-[#F2E8C4] overflow-x-auto">
-                          <span className="text-[#D4AF37] font-bold">POST /v1/route/cooperative</span>
+                        <div className="p-3.5 bg-[#0a1628] border border-[#00e676]/40 text-[10px] text-[#bbf7d0] overflow-x-auto">
+                          <span className="text-[#00e676] font-bold">POST /v1/route/cooperative</span>
                           <pre className="text-emerald-400 mt-2 font-mono text-[10px] leading-relaxed">
 {`{
   "vehicleClass": "CLASS_8_HEAVY",
@@ -820,22 +820,22 @@ export const HowItWorksSection: React.FC = () => {
 
                     {currentStage.interactiveDemoType === 'lifecycle_roi' && (
                       <div className="space-y-3 font-mono text-xs">
-                        <div className="p-4 bg-[#141414] border border-[#D4AF37]/50 space-y-3 text-center">
-                          <span className="text-[10px] text-[#888888] uppercase tracking-[0.2em]">
+                        <div className="p-4 bg-[#0a1628] border border-[#00e676]/50 space-y-3 text-center">
+                          <span className="text-[10px] text-[#4a7a9b] uppercase tracking-[0.2em]">
                             Long-Term Infrastructure Lifecycle
                           </span>
                           <div className="flex items-center justify-around">
                             <div>
-                              <span className="text-[10px] text-[#888888] uppercase block">Traditional</span>
+                              <span className="text-[10px] text-[#4a7a9b] uppercase block">Traditional</span>
                               <span className="text-sm font-bold text-rose-400">5-Yr Repave</span>
                             </div>
-                            <span className="text-[#D4AF37] text-lg font-display">→</span>
+                            <span className="text-[#00e676] text-lg font-display">→</span>
                             <div>
-                              <span className="text-[10px] text-[#D4AF37] uppercase block">With StrataGrid</span>
-                              <span className="text-sm font-bold text-[#F2E8C4]">20-Yr Lifespan</span>
+                              <span className="text-[10px] text-[#00e676] uppercase block">With StrataGrid</span>
+                              <span className="text-sm font-bold text-[#bbf7d0]">20-Yr Lifespan</span>
                             </div>
                           </div>
-                          <span className="text-[10px] text-[#D4AF37] block font-bold tracking-wider uppercase border-t border-[#D4AF37]/20 pt-2">
+                          <span className="text-[10px] text-[#00e676] block font-bold tracking-wider uppercase border-t border-[#00e676]/20 pt-2">
                             +400% Base Durability ($3.4M/yr Saved per metro)
                           </span>
                         </div>
@@ -845,14 +845,14 @@ export const HowItWorksSection: React.FC = () => {
                 </div>
 
                 {/* Stage Progress Indicator */}
-                <div className="flex items-center justify-between text-xs font-mono text-[#888888] pt-2 border-t border-[#D4AF37]/20">
+                <div className="flex items-center justify-between text-xs font-mono text-[#4a7a9b] pt-2 border-t border-[#00e676]/20">
                   <span className="uppercase tracking-wider">Architecture Progress: {activeStageIdx + 1} / 8</span>
                   <div className="flex gap-2">
                     {PIPELINE_STAGES.map((_, i) => (
                       <span
                         key={i}
                         className={`w-2 h-2 rotate-45 transition-all ${
-                          i === activeStageIdx ? 'bg-[#D4AF37] scale-125 shadow-[0_0_8px_rgba(212,175,55,0.8)]' : i < activeStageIdx ? 'bg-[#F2E8C4]' : 'bg-[#1C1C1C] border border-[#D4AF37]/30'
+                          i === activeStageIdx ? 'bg-[#00e676] scale-125 shadow-[0_0_8px_rgba(0,230,118,0.8)]' : i < activeStageIdx ? 'bg-[#bbf7d0]' : 'bg-[#0d1f35] border border-[#00e676]/30'
                         }`}
                       />
                     ))}
@@ -869,14 +869,14 @@ export const HowItWorksSection: React.FC = () => {
         <div className="space-y-6 animate-fadeIn">
           <div className="deco-panel p-6 sm:p-8 relative">
             <DecoCorners />
-            <h3 className="text-xl sm:text-2xl font-display font-bold text-[#F2E8C4] tracking-[0.16em] uppercase mb-2">
+            <h3 className="text-xl sm:text-2xl font-display font-bold text-[#bbf7d0] tracking-[0.16em] uppercase mb-2">
               Continuous 8-Stage Data Pipeline Architecture
             </h3>
-            <p className="text-xs sm:text-sm font-body text-[#F2E8C4]/80 max-w-3xl leading-relaxed mb-8">
+            <p className="text-xs sm:text-sm font-body text-[#bbf7d0]/80 max-w-3xl leading-relaxed mb-8">
               Follow the physical telemetry flow from initial piezoelectric edge sensing through geotechnical tensor computation, Pareto game-theoretic rerouting, and municipal asset preservation.
             </p>
 
-            <div className="space-y-6 relative before:absolute before:inset-0 before:left-8 before:w-[2px] before:bg-gradient-to-b before:from-[#D4AF37] via-[#F2E8C4] to-[#D4AF37]">
+            <div className="space-y-6 relative before:absolute before:inset-0 before:left-8 before:w-[2px] before:bg-gradient-to-b before:from-[#00e676] via-[#bbf7d0] to-[#00e676]">
               {PIPELINE_STAGES.map((stage, idx) => {
                 const StageIcon = stage.icon;
                 const romanStr = ROMAN_NUMERALS[idx];
@@ -884,39 +884,39 @@ export const HowItWorksSection: React.FC = () => {
                   <div key={stage.id} className="relative flex items-start gap-6 group">
                     
                     {/* Stepped Node Diamond */}
-                    <div className="w-16 h-16 bg-[#0A0A0A] border-2 border-[#D4AF37] group-hover:border-[#F2E8C4] group-hover:shadow-[0_0_20px_rgba(212,175,55,0.5)] flex items-center justify-center text-[#D4AF37] shrink-0 z-10 transition-all duration-300">
+                    <div className="w-16 h-16 bg-[#050d1a] border-2 border-[#00e676] group-hover:border-[#bbf7d0] group-hover:shadow-[0_0_20px_rgba(0,230,118,0.5)] flex items-center justify-center text-[#00e676] shrink-0 z-10 transition-all duration-300">
                       <StageIcon className="w-6 h-6" />
                     </div>
 
                     {/* Stage Card */}
-                    <div className="flex-1 p-6 bg-[#141414] border border-[#D4AF37]/40 group-hover:border-[#D4AF37] transition-all space-y-3">
+                    <div className="flex-1 p-6 bg-[#0a1628] border border-[#00e676]/40 group-hover:border-[#00e676] transition-all space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2.5">
-                          <span className="text-xs font-mono font-bold text-[#D4AF37] uppercase tracking-[0.2em]">
+                          <span className="text-xs font-mono font-bold text-[#00e676] uppercase tracking-[0.2em]">
                             STAGE {romanStr}
                           </span>
-                          <span className="text-xs font-body uppercase text-[#888888]">
+                          <span className="text-xs font-body uppercase text-[#4a7a9b]">
                             • {stage.phaseCategory}
                           </span>
                         </div>
-                        <span className="px-3 py-0.5 bg-[#064E3B]/40 border border-emerald-500/40 text-emerald-300 text-xs font-mono font-bold uppercase">
+                        <span className="px-3 py-0.5 bg-[#052e1c]/40 border border-emerald-500/40 text-emerald-300 text-xs font-mono font-bold uppercase">
                           {stage.badge}
                         </span>
                       </div>
 
-                      <h4 className="text-lg sm:text-xl font-display font-bold text-[#F2E8C4] tracking-wider uppercase">
+                      <h4 className="text-lg sm:text-xl font-display font-bold text-[#bbf7d0] tracking-wider uppercase">
                         {stage.title}
                       </h4>
 
-                      <p className="text-xs font-body text-[#F2E8C4]/85 leading-relaxed">
+                      <p className="text-xs font-body text-[#bbf7d0]/85 leading-relaxed">
                         {stage.overview}
                       </p>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-[#D4AF37]/20 font-mono text-xs">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-[#00e676]/20 font-mono text-xs">
                         {stage.metrics.map((m, mIdx) => (
-                          <div key={mIdx} className="p-3 bg-[#0A0A0A] border border-[#D4AF37]/30">
-                            <span className="text-[10px] text-[#888888] uppercase tracking-wider block">{m.label}</span>
-                            <span className="text-sm font-bold text-[#D4AF37] mt-0.5 block">{m.value}</span>
+                          <div key={mIdx} className="p-3 bg-[#050d1a] border border-[#00e676]/30">
+                            <span className="text-[10px] text-[#4a7a9b] uppercase tracking-wider block">{m.label}</span>
+                            <span className="text-sm font-bold text-[#00e676] mt-0.5 block">{m.value}</span>
                           </div>
                         ))}
                       </div>
@@ -935,10 +935,10 @@ export const HowItWorksSection: React.FC = () => {
           <div className="deco-panel p-6 sm:p-8 relative space-y-8">
             <DecoCorners />
             <div>
-              <span className="text-xs font-mono text-[#D4AF37] font-bold uppercase tracking-[0.2em] block">
+              <span className="text-xs font-mono text-[#00e676] font-bold uppercase tracking-[0.2em] block">
                 Technical Stack & Infrastructure Topology
               </span>
-              <h3 className="text-2xl sm:text-3xl font-display font-bold text-[#F2E8C4] uppercase tracking-[0.16em] mt-1">
+              <h3 className="text-2xl sm:text-3xl font-display font-bold text-[#bbf7d0] uppercase tracking-[0.16em] mt-1">
                 StrataGrid Full-Stack Architecture Blueprint
               </h3>
             </div>
@@ -946,14 +946,14 @@ export const HowItWorksSection: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 font-mono text-xs">
               
               {/* Layer 1 */}
-              <div className="p-6 bg-[#0A0A0A] border border-[#D4AF37]/40 space-y-3 relative hover:border-[#D4AF37] transition-all">
-                <span className="text-[#D4AF37] font-bold uppercase tracking-[0.2em] block text-[11px]">
+              <div className="p-6 bg-[#050d1a] border border-[#00e676]/40 space-y-3 relative hover:border-[#00e676] transition-all">
+                <span className="text-[#00e676] font-bold uppercase tracking-[0.2em] block text-[11px]">
                   I. Edge Sourcing Layer
                 </span>
-                <p className="text-[#F2E8C4]/80 font-body text-xs leading-relaxed">
+                <p className="text-[#bbf7d0]/80 font-body text-xs leading-relaxed">
                   Sub-50ms ingestion of piezoelectric WIM, Doppler radar, and loop counters.
                 </p>
-                <div className="space-y-1.5 text-[#888888] text-[11px] pt-3 border-t border-[#D4AF37]/20 font-mono">
+                <div className="space-y-1.5 text-[#4a7a9b] text-[11px] pt-3 border-t border-[#00e676]/20 font-mono">
                   <div>• Kafka / MQTT Gateways</div>
                   <div>• WebSockets & gRPC</div>
                   <div>• Doppler Radar Feeds</div>
@@ -961,14 +961,14 @@ export const HowItWorksSection: React.FC = () => {
               </div>
 
               {/* Layer 2 */}
-              <div className="p-6 bg-[#0A0A0A] border border-[#D4AF37]/40 space-y-3 relative hover:border-[#D4AF37] transition-all">
-                <span className="text-[#D4AF37] font-bold uppercase tracking-[0.2em] block text-[11px]">
+              <div className="p-6 bg-[#050d1a] border border-[#00e676]/40 space-y-3 relative hover:border-[#00e676] transition-all">
+                <span className="text-[#00e676] font-bold uppercase tracking-[0.2em] block text-[11px]">
                   II. Spatial Tiling Core
                 </span>
-                <p className="text-[#F2E8C4]/80 font-body text-xs leading-relaxed">
+                <p className="text-[#bbf7d0]/80 font-body text-xs leading-relaxed">
                   Uber H3 Resolution 8/9 hexagonal discretization with O(1) hash tables.
                 </p>
-                <div className="space-y-1.5 text-[#888888] text-[11px] pt-3 border-t border-[#D4AF37]/20 font-mono">
+                <div className="space-y-1.5 text-[#4a7a9b] text-[11px] pt-3 border-t border-[#00e676]/20 font-mono">
                   <div>• Uber H3 C/Wasm Engine</div>
                   <div>• PostGIS Spatial Indexing</div>
                   <div>• 461m² Micro-Corridors</div>
@@ -976,14 +976,14 @@ export const HowItWorksSection: React.FC = () => {
               </div>
 
               {/* Layer 3 */}
-              <div className="p-6 bg-[#0A0A0A] border border-[#D4AF37]/40 space-y-3 relative hover:border-[#D4AF37] transition-all">
-                <span className="text-[#D4AF37] font-bold uppercase tracking-[0.2em] block text-[11px]">
+              <div className="p-6 bg-[#050d1a] border border-[#00e676]/40 space-y-3 relative hover:border-[#00e676] transition-all">
+                <span className="text-[#00e676] font-bold uppercase tracking-[0.2em] block text-[11px]">
                   III. Geotechnical Physics
                 </span>
-                <p className="text-[#F2E8C4]/80 font-body text-xs leading-relaxed">
+                <p className="text-[#bbf7d0]/80 font-body text-xs leading-relaxed">
                   AASHTO 4th-power fatigue law and subgrade pore water pressure (u_w).
                 </p>
-                <div className="space-y-1.5 text-[#888888] text-[11px] pt-3 border-t border-[#D4AF37]/20 font-mono">
+                <div className="space-y-1.5 text-[#4a7a9b] text-[11px] pt-3 border-t border-[#00e676]/20 font-mono">
                   <div>• Finite Element Math</div>
                   <div>• Dynamic Shear Tensors</div>
                   <div>• SVI & PCI Scoring Daemons</div>
@@ -991,14 +991,14 @@ export const HowItWorksSection: React.FC = () => {
               </div>
 
               {/* Layer 4 */}
-              <div className="p-6 bg-[#0A0A0A] border border-[#D4AF37]/40 space-y-3 relative hover:border-[#D4AF37] transition-all">
-                <span className="text-[#D4AF37] font-bold uppercase tracking-[0.2em] block text-[11px]">
+              <div className="p-6 bg-[#050d1a] border border-[#00e676]/40 space-y-3 relative hover:border-[#00e676] transition-all">
+                <span className="text-[#00e676] font-bold uppercase tracking-[0.2em] block text-[11px]">
                   IV. Pareto Orchestration
                 </span>
-                <p className="text-[#F2E8C4]/80 font-body text-xs leading-relaxed">
+                <p className="text-[#bbf7d0]/80 font-body text-xs leading-relaxed">
                   Multi-objective game-theoretic routing and NTCIP 1202 signal actuation.
                 </p>
-                <div className="space-y-1.5 text-[#888888] text-[11px] pt-3 border-t border-[#D4AF37]/20 font-mono">
+                <div className="space-y-1.5 text-[#4a7a9b] text-[11px] pt-3 border-t border-[#00e676]/20 font-mono">
                   <div>• Mixed-Integer LP Solver</div>
                   <div>• NTCIP Traffic Controllers</div>
                   <div>• Fleet Turn-by-Turn APIs</div>
@@ -1007,17 +1007,17 @@ export const HowItWorksSection: React.FC = () => {
             </div>
 
             {/* Verification and Closed Loop Summary Box */}
-            <div className="p-6 bg-[#0A0A0A] border border-[#D4AF37]/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-mono text-xs">
+            <div className="p-6 bg-[#050d1a] border border-[#00e676]/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-mono text-xs">
               <div className="space-y-1">
-                <span className="text-[#F2E8C4] font-bold uppercase tracking-[0.15em] flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 bg-[#D4AF37] rotate-45" />
+                <span className="text-[#bbf7d0] font-bold uppercase tracking-[0.15em] flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 bg-[#00e676] rotate-45" />
                   Closed-Loop Autonomous Assurance:
                 </span>
-                <p className="text-[#888888] font-body text-xs leading-relaxed">
+                <p className="text-[#4a7a9b] font-body text-xs leading-relaxed">
                   The system continuously compares pre-rerouting predictions with post-rerouting WIM sensor strain, retraining AI models every 24 hours.
                 </p>
               </div>
-              <div className="px-4 py-2 bg-[#064E3B]/40 text-emerald-300 border border-emerald-500/50 shrink-0 font-bold uppercase tracking-wider text-center">
+              <div className="px-4 py-2 bg-[#052e1c]/40 text-emerald-300 border border-emerald-500/50 shrink-0 font-bold uppercase tracking-wider text-center">
                 99.999% SLA • Zero Edge Drift
               </div>
             </div>

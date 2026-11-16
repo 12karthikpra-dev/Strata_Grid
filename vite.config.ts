@@ -5,6 +5,9 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    optimizeDeps: {
+      exclude: ['maplibre-gl'],
+    },
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {

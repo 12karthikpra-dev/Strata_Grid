@@ -104,7 +104,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
         {/* Main Display Headline */}
         <h1 className="font-headline font-black text-4xl sm:text-6xl md:text-7xl text-white tracking-tight leading-[1.08] max-w-4xl mx-auto">
           Don't Wait for <br className="hidden sm:block" />
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#00f5ff] via-[#63f7ff] to-[#feb700] drop-shadow-sm">
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#00f5ff] via-[#00e676] to-[#69ffa7] drop-shadow-sm">
             Roads to Fail.
           </span>
         </h1>
@@ -158,7 +158,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onNavigate }) => {
 
           <div className="p-3.5 glass-panel-subtle rounded-xl border border-white/10">
             <span className="text-[10px] text-gray-400 uppercase block">System SLA</span>
-            <span className="text-lg font-bold text-[#feb700] flex items-center gap-1.5 mt-0.5">
+            <span className="text-lg font-bold text-[#00e676] flex items-center gap-1.5 mt-0.5">
               99.998%
             </span>
           </div>

@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useState, useMemo } from 'react';
+﻿import React, { useRef, useEffect, useState, useMemo } from 'react';
 import { PuneHexCell } from '../types';
 import { PUNE_ROUTES } from '../data/puneRoutes';
 
@@ -57,7 +57,7 @@ export const DigitalTwinFallback: React.FC<DigitalTwinFallbackProps> = ({
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       // Deep obsidian background with Gatsby crosshatch lines
-      ctx.fillStyle = '#0A0A0A';
+      ctx.fillStyle = '#050d1a';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       // Faint Art Deco radial backdrop
@@ -65,7 +65,7 @@ export const DigitalTwinFallback: React.FC<DigitalTwinFallbackProps> = ({
         canvas.width / 2, canvas.height / 2, 50,
         canvas.width / 2, canvas.height / 2, canvas.width / 1.5
       );
-      grad.addColorStop(0, 'rgba(212, 175, 55, 0.05)');
+      grad.addColorStop(0, 'rgba(0, 230, 118, 0.05)');
       grad.addColorStop(1, 'rgba(10, 10, 10, 0.95)');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -78,7 +78,7 @@ export const DigitalTwinFallback: React.FC<DigitalTwinFallbackProps> = ({
 
         // Color based on stress
         let fillColor = 'rgba(6, 78, 59, 0.45)'; // Emerald
-        let strokeColor = 'rgba(212, 175, 55, 0.35)'; // Gold wireframe
+        let strokeColor = 'rgba(0, 230, 118, 0.35)'; // Gold wireframe
 
         if (cell.isClosed) {
           fillColor = 'rgba(127, 29, 29, 0.85)';
@@ -91,11 +91,11 @@ export const DigitalTwinFallback: React.FC<DigitalTwinFallbackProps> = ({
           strokeColor = '#F59E0B';
         } else if (cell.calculatedStress >= 45) {
           fillColor = 'rgba(154, 123, 28, 0.55)';
-          strokeColor = '#D4AF37';
+          strokeColor = '#00e676';
         }
 
         if (isSelected) {
-          fillColor = 'rgba(212, 175, 55, 0.65)';
+          fillColor = 'rgba(0, 230, 118, 0.65)';
           strokeColor = '#FFFFFF';
         }
 
@@ -172,7 +172,7 @@ export const DigitalTwinFallback: React.FC<DigitalTwinFallbackProps> = ({
           // Draw vehicle dot
           ctx.beginPath();
           ctx.arc(screenPos.x, screenPos.y, 4.5, 0, Math.PI * 2);
-          ctx.fillStyle = activeRoute.type === 'cooperative' ? '#D4AF37' : '#EF4444';
+          ctx.fillStyle = activeRoute.type === 'cooperative' ? '#00e676' : '#EF4444';
           ctx.fill();
           ctx.strokeStyle = '#FFFFFF';
           ctx.lineWidth = 1.5;
@@ -192,11 +192,11 @@ export const DigitalTwinFallback: React.FC<DigitalTwinFallbackProps> = ({
   }, [cells, activeRouteId, selectedCellId, bounds]);
 
   return (
-    <div className="relative w-full h-full bg-[#0A0A0A] overflow-hidden select-none">
+    <div className="relative w-full h-full bg-[#050d1a] overflow-hidden select-none">
       <canvas ref={canvasRef} className="w-full h-full cursor-crosshair" />
 
       {/* Mode Badge */}
-      <div className="absolute bottom-4 right-4 bg-[#141414]/90 border border-[#D4AF37] px-3 py-1.5 text-[9px] font-display text-[#D4AF37] uppercase tracking-[0.2em] shadow-lg flex items-center gap-2">
+      <div className="absolute bottom-4 right-4 bg-[#0a1628]/90 border border-[#00e676] px-3 py-1.5 text-[9px] font-display text-[#00e676] uppercase tracking-[0.2em] shadow-lg flex items-center gap-2">
         <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" />
         2.5D DIGITAL TWIN CANVAS ACTIVE (WEBGL COMPATIBILITY SAFE MODE)
       </div>

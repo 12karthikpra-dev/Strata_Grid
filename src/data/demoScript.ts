@@ -4,9 +4,9 @@ export const DEMO_SCENARIO_STEPS: DemoScenarioStep[] = [
   {
     id: 1,
     phase: 'PHASE 1 / 6',
-    title: 'Baseline Morning Flow — Pune Metro',
+    title: 'Normal Morning Traffic',
     caption:
-      'Ambient conditions: 15mm/h drizzle, normal morning peak volume. 320+ H3 Resolution-8 spatial cells monitor real-time roadbed telemetry.',
+      'Light morning drizzle and everyday rush hour traffic. 320 smart grid zones track road conditions across the city in real time.',
     rainfallMm: 15,
     trafficMultiplier: 100,
     camera: {
@@ -18,35 +18,35 @@ export const DEMO_SCENARIO_STEPS: DemoScenarioStep[] = [
     activeRouteId: 'route-hinjewadi-selfish',
     corridor: 'hinjewadi_shivajinagar',
     timeOfDay: 'morning',
-    systemLog: '[MESH CALIBRATION] 320 H3 spatial cells active. Baseline structural strain nominal across Pune arterials.',
+    systemLog: '[SYSTEM READY] 320 city zones connected. Normal morning flow across Pune roads.',
     bannerType: 'neutral',
-    bannerHeadline: 'TELEMETRY INITIALIZED — PUNE SPATIAL GRID',
-    bannerDetail: 'Real-time multi-sensor fusion: weather, traffic density, and subgrade vibration across 320 hex cells.',
+    bannerHeadline: 'CITY SENSORS ACTIVE — PUNE SMART GRID',
+    bannerDetail: 'Smart sensors monitor weather, traffic volume, and road health across all 320 city zones in real time.',
     metrics: {
       strainPct: 34,
-      conditionText: 'Nominal Structural State',
+      conditionText: 'Normal & Healthy',
       commuteMin: 38,
-      impactSavings: 'Pavement Life: 100%',
+      impactSavings: 'Road Health: 100%',
       statusColor: 'emerald'
     },
     chokepoints: [
       {
         id: 'cp-wakad-1',
-        name: 'Wakad Viaduct',
+        name: 'Wakad Bridge',
         coords: [73.7663, 18.5987],
         strain: 34,
         status: 'nominal',
-        label: 'WAKAD VIADUCT',
-        sublabel: 'Strain: 34% (Normal Flow)'
+        label: 'WAKAD BRIDGE',
+        sublabel: 'Traffic: Normal (34% Road Load)'
       }
     ]
   },
   {
     id: 2,
     phase: 'PHASE 2 / 6',
-    title: 'Sudden Monsoon Cloudburst Strikes Western Hub',
+    title: 'Heavy Rain Hits the City',
     caption:
-      'Precipitation surges to 75mm/h across Hinjewadi and Wakad. Moisture saturation reaches 84%, softening the asphalt subgrade and priming roads for micro-fissuring.',
+      'A sudden downpour dumps 75mm/h of rain over Hinjewadi and Wakad. Water soaks deep into the roadbed, making the asphalt soft and fragile.',
     rainfallMm: 75,
     trafficMultiplier: 115,
     camera: {
@@ -58,35 +58,35 @@ export const DEMO_SCENARIO_STEPS: DemoScenarioStep[] = [
     activeRouteId: 'route-hinjewadi-selfish',
     corridor: 'hinjewadi_shivajinagar',
     timeOfDay: 'monsoon_noon',
-    systemLog: '[WEATHER ALERT] Cloudburst detected: 75mm/h precipitation. Asphalt subgrade softening index: CRITICAL.',
+    systemLog: '[RAIN WARNING] Heavy rain detected: 75mm/h. Rainwater is softening the road surface.',
     bannerType: 'problem',
-    bannerHeadline: '⚠️ WEATHER SENSOR ALERT: SUBGRADE WATERLOGGING',
-    bannerDetail: 'Moisture infiltration reduces road bearing capacity by 40%. Repeated heavy wheel passes now cause micro-shear failure.',
+    bannerHeadline: '⚠️ HEAVY RAIN ALERT: ROADS GETTING SOFT',
+    bannerDetail: 'Rainwater makes roads 40% weaker. Driving heavy vehicles on soaked roads will quickly crack the asphalt and create potholes.',
     metrics: {
       strainPct: 68,
-      conditionText: 'Subgrade Moisture 84%',
+      conditionText: 'Wet & Weakened',
       commuteMin: 44,
-      impactSavings: 'Water Saturation Alert',
+      impactSavings: 'Rain Warning Active',
       statusColor: 'gold'
     },
     chokepoints: [
       {
         id: 'cp-wakad-2',
-        name: 'Wakad Viaduct',
+        name: 'Wakad Main Road',
         coords: [73.7663, 18.5987],
         strain: 68,
         status: 'critical',
-        label: 'WAKAD ARTERIAL',
-        sublabel: 'Moisture: 84% | Soil Softened'
+        label: 'WAKAD MAIN ROAD',
+        sublabel: 'Road Soaked | Asphalt Softened'
       }
     ]
   },
   {
     id: 3,
     phase: 'PHASE 3 / 6',
-    title: 'Selfish GPS Causes Catastrophic Pavement Overload',
+    title: 'Normal GPS Causes Traffic Jams & Potholes',
     caption:
-      'Conventional navigation funnels 5,800 cars down the exact same Wakad Bridge shortcut. Cyclic axle strain surges to 94% — rapid micro-cracking and pothole blowout are imminent.',
+      'Standard navigation apps blindly send 5,800 cars down the exact same bridge shortcut. The road cannot bear this weight, leading to massive traffic jams and deep potholes.',
     rainfallMm: 85,
     trafficMultiplier: 145,
     camera: {
@@ -98,35 +98,35 @@ export const DEMO_SCENARIO_STEPS: DemoScenarioStep[] = [
     activeRouteId: 'route-hinjewadi-selfish',
     corridor: 'hinjewadi_shivajinagar',
     timeOfDay: 'monsoon_noon',
-    systemLog: '[OVERLOAD CRITICAL] Wakad chokepoint cell reached 94% stress threshold. Severe subgrade fatigue in progress.',
+    systemLog: '[TRAFFIC OVERLOAD] 5,800 cars funneled to Wakad shortcut. Dangerous road stress detected.',
     bannerType: 'problem',
-    bannerHeadline: '🚨 THE SELFISH ROUTING CRISIS (CONVENTIONAL GPS FLAW)',
-    bannerDetail: 'Navigation algorithms blindly funnel 5,800 cars down one narrow bridge shortcut. Pavement subgrade exceeds shear capacity -> massive pothole blowout.',
+    bannerHeadline: '🚨 THE SHORTCUT TRAP (STANDARD GPS FLAW)',
+    bannerDetail: 'Every regular navigation app tells thousands of drivers to take the same narrow bridge at once. The excessive weight crushes the wet road, creating deep potholes.',
     metrics: {
       strainPct: 94,
-      conditionText: 'CRITICAL OVERLOAD (94%)',
+      conditionText: 'DANGER: Pothole Risk (94%)',
       commuteMin: 54,
-      impactSavings: '-$45,000 Pavement Damage',
+      impactSavings: '-$45,000 Pothole Damage',
       statusColor: 'red'
     },
     chokepoints: [
       {
         id: 'cp-wakad-3',
-        name: 'Wakad Viaduct',
+        name: 'Wakad Bridge: Traffic Jam',
         coords: [73.7663, 18.5987],
         strain: 94,
         status: 'critical',
-        label: 'WAKAD CHOKEPOINT — 94% STRAIN',
-        sublabel: '5,800 Cars Funneled | Blowout Risk'
+        label: 'WAKAD BRIDGE: TRAFFIC JAM',
+        sublabel: '5,800 Cars Trapped | Pothole Danger'
       }
     ]
   },
   {
     id: 4,
     phase: 'PHASE 4 / 6',
-    title: 'StrataGrid Cooperative Balancing Activates',
+    title: 'Smart AI Balances the Traffic',
     caption:
-      'StrataGrid AI intervenes: 45% of traffic is dynamically split onto the reinforced Pashan-Sus bypass. Commuters avoid the standstill while cutting asphalt fatigue by 62%.',
+      'StrataGrid AI takes action: it smoothly directs 45% of cars onto the stronger Pashan Bypass. Drivers avoid the huge bottleneck and stop the road from breaking down.',
     rainfallMm: 85,
     trafficMultiplier: 140,
     camera: {
@@ -138,26 +138,26 @@ export const DEMO_SCENARIO_STEPS: DemoScenarioStep[] = [
     activeRouteId: 'route-hinjewadi-cooperative',
     corridor: 'hinjewadi_shivajinagar',
     timeOfDay: 'monsoon_noon',
-    systemLog: '[COOPERATIVE ROUTING] Traffic dynamically staggered onto Pashan corridor. Wakad stress plummeted: 94% -> 44%.',
+    systemLog: '[AI BALANCING] Traffic split evenly onto Pashan Bypass. Wakad bridge stress dropped from 94% to 44%.',
     bannerType: 'solution',
-    bannerHeadline: '✨ STRATAGRID COOPERATIVE BALANCING ACTIVATED',
-    bannerDetail: 'AI detects road strain in real-time, staggering commuter flow and splitting 45% onto reinforced Pashan Bypass. Zero standstill, -62% pavement fatigue!',
+    bannerHeadline: '✨ SMART AI BALANCES THE ROADS',
+    bannerDetail: 'AI detects road stress in real time and splits traffic between two good routes. Drivers move smoothly, and road wear drops by 62%!',
     metrics: {
       strainPct: 44,
-      conditionText: 'Balanced & Protected',
+      conditionText: 'Safe & Balanced Flow',
       commuteMin: 38,
-      impactSavings: '-62% Fatigue Saved (-4.2m)',
+      impactSavings: '-62% Road Wear (-4 mins)',
       statusColor: 'gold'
     },
     chokepoints: [
       {
         id: 'cp-wakad-4',
-        name: 'Wakad Viaduct',
+        name: 'Wakad Bridge: Traffic Cleared',
         coords: [73.7663, 18.5987],
         strain: 44,
         status: 'mitigated',
-        label: 'WAKAD VIADUCT — RELIEVED',
-        sublabel: 'Strain Reduced: 94% -> 44%'
+        label: 'WAKAD BRIDGE: CLEARED',
+        sublabel: 'Stress cut in half: 94% -> 44%'
       },
       {
         id: 'cp-pashan-4',
@@ -165,17 +165,17 @@ export const DEMO_SCENARIO_STEPS: DemoScenarioStep[] = [
         coords: [73.7820, 18.5420],
         strain: 32,
         status: 'nominal',
-        label: 'PASHAN-SUS BYPASS',
-        sublabel: 'Cooperative Inflow: +45% Volume'
+        label: 'PASHAN BYPASS',
+        sublabel: 'Smooth AI Alternate Route'
       }
     ]
   },
   {
     id: 5,
     phase: 'PHASE 5 / 6',
-    title: 'PCMC / PCCOE Heavy Freight Rerouting',
+    title: 'Heavy Trucks Kept Away from Neighborhoods',
     caption:
-      '50-ton multi-axle freight trucks attempting to cut through Akurdi/PCCOE residential streets are geo-fenced and diverted to the Spine Road industrial bypass.',
+      'Giant 50-ton cargo trucks trying to cut through residential streets near PCCOE campus are redirected onto the wide Spine Road highway built for them.',
     rainfallMm: 35,
     trafficMultiplier: 120,
     camera: {
@@ -187,44 +187,44 @@ export const DEMO_SCENARIO_STEPS: DemoScenarioStep[] = [
     activeRouteId: 'route-pcmc-cooperative',
     corridor: 'pcmc_freight',
     timeOfDay: 'evening_rush',
-    systemLog: '[FLEET DISPATCH] Class 8 heavy trucks diverted from PCCOE residential sector to Spine Road freight bypass.',
+    systemLog: '[TRUCK REROUTE] 50-ton heavy trucks kept on expressways, protecting residential campus streets.',
     bannerType: 'solution',
-    bannerHeadline: '🚛 HEAVY FREIGHT GEOFENCE: PCCOE CAMPUS PROTECTED',
-    bannerDetail: '50-ton multi-axle logistics trucks are restricted from residential streets and routed to the 6-lane Spine Road freight expressway.',
+    bannerHeadline: '🚛 TRUCK REROUTE: HOMES & CAMPUS PROTECTED',
+    bannerDetail: 'Huge 50-ton freight trucks are guided away from small neighborhood streets and sent along the 6-lane Spine Road highway.',
     metrics: {
       strainPct: 36,
-      conditionText: 'Residential Roads Protected',
+      conditionText: 'Neighborhood Protected',
       commuteMin: 48,
-      impactSavings: 'Zero Pavement Blowouts',
+      impactSavings: 'Zero Pothole Damage',
       statusColor: 'gold'
     },
     chokepoints: [
       {
         id: 'cp-pccoe-5',
-        name: 'PCCOE Akurdi Sector',
+        name: 'PCCOE Campus Sector',
         coords: [73.7615, 18.6517],
         strain: 36,
         status: 'restricted',
-        label: 'PCCOE CAMPUS SECTOR 26',
-        sublabel: 'Axle Load Geofence: 50T Diverted'
+        label: 'PCCOE CAMPUS SECTOR',
+        sublabel: '50-Ton Trucks Kept on Highway'
       },
       {
         id: 'cp-spine-5',
-        name: 'Spine Road Expressway',
+        name: 'Spine Road Highway',
         coords: [73.7850, 18.6650],
         strain: 48,
         status: 'nominal',
-        label: 'SPINE ROAD FREIGHT BYPASS',
-        sublabel: 'Heavy Logistics Expressway'
+        label: 'SPINE ROAD HIGHWAY',
+        sublabel: 'Designated Truck Corridor'
       }
     ]
   },
   {
     id: 6,
     phase: 'PHASE 6 / 6',
-    title: 'Infrastructure & Commuter Win-Win',
+    title: 'A Win for Drivers and the City',
     caption:
-      'City-wide equilibrium achieved: -62% pavement fatigue, zero pothole blowouts, and 4.2 minutes average commute reduction. Google Maps destroys roads; StrataGrid protects them.',
+      'Complete city balance: drivers get to work 4.2 minutes faster, traffic flows freely, and the city saves $2.4 million in annual pothole repairs.',
     rainfallMm: 20,
     trafficMultiplier: 100,
     camera: {
@@ -236,26 +236,26 @@ export const DEMO_SCENARIO_STEPS: DemoScenarioStep[] = [
     activeRouteId: 'route-hinjewadi-cooperative',
     corridor: 'hinjewadi_shivajinagar',
     timeOfDay: 'night',
-    systemLog: '[EQUILIBRIUM] All 320 H3 sectors operating at optimal load. Estimated capital repair savings: $2.4M annually.',
+    systemLog: '[CITY EQUILIBRIUM] All 320 city zones flowing smoothly. Annual pothole repair savings: $2.4M.',
     bannerType: 'neutral',
-    bannerHeadline: '🏆 METROPOLITAN EQUILIBRIUM ACHIEVED',
-    bannerDetail: 'Both parties win: Commuters save 4.2 minutes per trip, while Pune Metro saves $2.4M annually by eliminating emergency road repairs.',
+    bannerHeadline: '🏆 CITY-WIDE BALANCE: EVERYONE WINS',
+    bannerDetail: 'Drivers save time on every trip, roads stay smooth and pothole-free, and Pune saves $2.4M every year on emergency road repaving.',
     metrics: {
       strainPct: 28,
-      conditionText: 'City-Wide Resilient Grid',
+      conditionText: 'Healthy & Smooth Roads',
       commuteMin: 36,
       impactSavings: '$2.4M Saved / Year',
       statusColor: 'emerald'
     },
     chokepoints: [
       {
-        id: 'cp-pune-core-6',
-        name: 'Pune Metropolitan Core',
-        coords: [73.8050, 18.5650],
+        id: 'cp-pune-6',
+        name: 'Pune City Grid',
+        coords: [73.8567, 18.5204],
         strain: 28,
         status: 'nominal',
-        label: 'PUNE METROPOLITAN MESH',
-        sublabel: 'All 320 H3 Sectors in Equilibrium'
+        label: 'PUNE CITY GRID',
+        sublabel: 'Flowing Smoothly & Protected'
       }
     ]
   }
