@@ -368,14 +368,18 @@
     </div>
     <div class="header-links">
       <a href="/" target="_self">← Back to App</a>
+      <a href="/stratagrid_3min_explainer.mp4" download="stratagrid_3min_explainer.mp4" style="background: rgba(0, 230, 118, 0.15); border-color: #00e676; color: #00e676;">Download 1080p Video (.mp4)</a>
       <a href="/google_flow_manifest.json" download="google_flow_manifest.json">Download Flow Manifest (.json)</a>
     </div>
   </header>
 
   <main class="player-section">
     <div class="video-viewport" id="viewport">
-      <!-- 5 Keyframe Images for 5 Scenes -->
-      <img id="slide-0" class="slide-canvas active" src="/video_assets/shot1_infrastructure_crisis.jpg" alt="Shot 1" />
+      <!-- Direct 3-Minute Rendered MP4 Video -->
+      <video id="nativeMp4" class="slide-canvas active" src="/stratagrid_3min_explainer.mp4" controls preload="auto" style="z-index: 5;"></video>
+
+      <!-- 5 Keyframe Images for 5 Scenes (Interactive Presentation Fallback) -->
+      <img id="slide-0" class="slide-canvas" src="/video_assets/shot1_infrastructure_crisis.jpg" alt="Shot 1" />
       <img id="slide-1" class="slide-canvas" src="/video_assets/shot2_h3_digital_twin.jpg" alt="Shot 2" />
       <img id="slide-2" class="slide-canvas" src="/video_assets/shot3_route_balancing.jpg" alt="Shot 3" />
       <img id="slide-3" class="slide-canvas" src="/video_assets/shot4_driver_experience.jpg" alt="Shot 4" />
