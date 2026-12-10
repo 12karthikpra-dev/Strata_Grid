@@ -4,8 +4,7 @@ import {
   Github, 
   Menu, 
   X, 
-  Play,
-  Film
+  Play
 } from 'lucide-react';
 import { PageId } from '../types';
 
@@ -35,6 +34,18 @@ export const Navbar: React.FC<NavbarProps> = ({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleLaunchMap = () => {
+    const alreadyOnDashboard = activePage === 'dashboard';
+    onSelectPage('dashboard');
+    setMobileMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.dispatchEvent(
+      new CustomEvent('stratagrid_launch_map', {
+        detail: { openPlanner: alreadyOnDashboard }
+      })
+    );
+  };
+
   const navItems: { id: PageId; label: string; isLive?: boolean }[] = [
     { id: 'home', label: 'HOME' },
     { id: 'dashboard', label: 'LIVE 3D MAP', isLive: true },
@@ -48,54 +59,54 @@ export const Navbar: React.FC<NavbarProps> = ({
     <header
       className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
         scrolled || activePage !== 'home'
-          ? 'bg-[#050d1a]/95 backdrop-blur-md border-b-2 border-[#00e676] shadow-[0_4px_25px_rgba(0,0,0,0.8)] py-3'
-          : 'bg-[#050d1a]/80 backdrop-blur-sm border-b border-[#00e676]/40 py-4'
+          ? 'bg-white/95 backdrop-blur-md border-b-2 border-[#059669] shadow-[0_4px_20px_rgba(15,23,42,0.08)] py-3'
+          : 'bg-white/90 backdrop-blur-sm border-b border-[#059669]/30 py-4'
       }`}
     >
-      {/* Decorative top gold micro-accent line */}
-      <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-[#00e676]/60 to-transparent" />
+      {/* Decorative top emerald micro-accent line */}
+      <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-[#059669]/50 to-transparent" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2">
         {/* Brand Logo in Rotated Diamond Frame */}
         <div
           onClick={() => handleNavClick('home')}
-          className="flex items-center gap-4 cursor-pointer group shrink-0 select-none"
+          className="flex items-center gap-3 cursor-pointer group shrink-0 select-none"
         >
-          <div className="w-8 h-8 deco-diamond bg-[#0a1628] border border-[#00e676] shadow-[0_0_15px_rgba(0,230,118,0.3)]">
+          <div className="w-7 h-7 sm:w-8 sm:h-8 deco-diamond bg-emerald-50 border border-[#059669] shadow-[0_0_12px_rgba(5,150,105,0.2)]">
             <div className="deco-diamond-inner">
-              <Hexagon className="w-4 h-4 text-[#00e676]" />
+              <Hexagon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#059669]" />
             </div>
           </div>
           <div>
-            <span className="font-display font-bold text-lg sm:text-xl tracking-[0.2em] text-[#e0f4ff] flex items-center gap-1.5">
-              STRATAGRID <span className="text-[#00e676]">AI</span>
+            <span className="font-display font-bold text-base sm:text-lg xl:text-xl tracking-[0.16em] text-slate-900 flex items-center gap-1.5 whitespace-nowrap">
+              STRATAGRID <span className="text-[#059669]">AI</span>
             </span>
-            <span className="hidden sm:block text-[9px] font-body uppercase tracking-[0.25em] text-[#4a7a9b] -mt-1">
+            <span className="hidden xl:block text-[9px] font-body uppercase tracking-[0.22em] text-slate-500 -mt-1 whitespace-nowrap">
               PUNE METROPOLITAN DIGITAL TWIN
             </span>
           </div>
         </div>
 
-        {/* Desktop Nav Links */}
-        <nav className="hidden md:flex items-center gap-1 text-[11px] font-body tracking-[0.2em]">
+        {/* Desktop Nav Links (lg+ single-row, never wraps) */}
+        <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1 text-[10px] xl:text-[11px] font-body tracking-[0.12em] xl:tracking-[0.16em]">
           {navItems.map((item) => {
             const isActive = activePage === item.id;
             return (
               <button
                 key={item.id}
                 onClick={() => handleNavClick(item.id)}
-                className={`relative px-3.5 py-1.5 transition-all duration-300 flex items-center gap-2 cursor-pointer uppercase font-semibold ${
+                className={`relative px-2.5 xl:px-3 py-1.5 transition-all duration-300 flex items-center gap-1.5 cursor-pointer uppercase font-semibold whitespace-nowrap shrink-0 ${
                   isActive
-                    ? 'text-[#00e676] bg-[#0a1628] border border-[#00e676] shadow-[0_0_12px_rgba(0,230,118,0.2)]'
-                    : 'text-[#e0f4ff]/80 hover:text-[#00e676] hover:bg-[#0a1628]/60 border border-transparent'
+                    ? 'text-[#047857] bg-emerald-50 border border-[#059669] shadow-sm'
+                    : 'text-slate-700 hover:text-[#047857] hover:bg-emerald-50/60 border border-transparent'
                 }`}
               >
                 {item.isLive && (
-                  <span className="w-1.5 h-1.5 bg-[#00e676] rotate-45 animate-pulse" />
+                  <span className="w-1.5 h-1.5 bg-[#059669] rotate-45 animate-pulse shrink-0" />
                 )}
                 <span>{item.label}</span>
                 {isActive && (
-                  <span className="absolute bottom-[-1px] left-2 right-2 h-[2px] bg-[#00e676]" />
+                  <span className="absolute bottom-[-1px] left-2 right-2 h-[2px] bg-[#059669]" />
                 )}
               </button>
             );
@@ -103,42 +114,29 @@ export const Navbar: React.FC<NavbarProps> = ({
         </nav>
 
         {/* Right Action Buttons */}
-        <div className="hidden sm:flex items-center gap-3">
-          <a
-            href="/video_showcase.html"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-3 py-1.5 bg-[#0a1628] border border-[#00e5ff]/50 text-[11px] font-body tracking-[0.15em] text-[#00e5ff] hover:text-[#00e676] hover:border-[#00e676] transition-all flex items-center gap-1.5 uppercase"
-            title="Open 3-Minute Explanatory Video Showcase"
-          >
-            <Film className="w-3.5 h-3.5 text-[#00e5ff]" />
-            <span>3-MIN VIDEO</span>
-          </a>
-
+        <div className="flex items-center gap-2 shrink-0">
           <a
             href="https://github.com/12karthikpra-dev/Strata_Grid"
             target="_blank"
             rel="noopener noreferrer"
-            className="px-3 py-1.5 bg-[#0a1628] border border-[#00e676]/50 text-[11px] font-body tracking-[0.15em] text-[#e0f4ff] hover:text-[#00e676] hover:border-[#00e676] transition-all flex items-center gap-1.5 uppercase"
+            className="hidden sm:flex px-2.5 py-1.5 bg-white border border-slate-300 text-[10px] xl:text-[11px] font-body tracking-[0.12em] text-slate-700 hover:text-[#047857] hover:border-[#059669] transition-all items-center gap-1.5 uppercase whitespace-nowrap"
           >
-            <Github className="w-3.5 h-3.5 text-[#00e676]" />
+            <Github className="w-3.5 h-3.5 text-[#059669]" />
             <span>ARCHIVE</span>
           </a>
 
           <button
-            onClick={() => handleNavClick('dashboard')}
-            className="px-4 py-2 bg-[#00e676] hover:bg-[#bbf7d0] text-[#050d1a] font-body font-bold text-[11px] tracking-[0.2em] transition-all shadow-[0_0_15px_rgba(0,230,118,0.35)] flex items-center gap-2 uppercase cursor-pointer"
+            onClick={handleLaunchMap}
+            className="px-3 sm:px-4 py-1.5 sm:py-2 bg-[#059669] hover:bg-[#047857] text-white font-body font-bold text-[10px] sm:text-[11px] tracking-[0.14em] transition-all shadow-[0_2px_12px_rgba(5,150,105,0.3)] flex items-center gap-1.5 uppercase cursor-pointer whitespace-nowrap"
           >
-            <Play className="w-3.5 h-3.5 fill-[#050d1a]" />
+            <Play className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-white" />
             <span>LAUNCH MAP</span>
           </button>
-        </div>
 
-        {/* Mobile Menu Trigger */}
-        <div className="flex md:hidden items-center gap-2">
+          {/* Mobile/Tablet Menu Trigger */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 text-[#00e676] bg-[#0a1628] border border-[#00e676]/60"
+            className="flex lg:hidden p-1.5 text-[#047857] bg-white border border-[#059669]/60 cursor-pointer"
             aria-label="Toggle navigation menu"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -146,9 +144,9 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile/Tablet Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-[#050d1a] border-b-2 border-[#00e676] px-4 py-6 space-y-2 font-body text-xs tracking-[0.2em] animate-in fade-in duration-200">
+        <div className="lg:hidden bg-white border-b-2 border-[#059669] px-4 py-5 space-y-2 font-body text-xs tracking-[0.18em] animate-in fade-in duration-200">
           {navItems.map((item) => {
             const isActive = activePage === item.id;
             return (
@@ -157,38 +155,28 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onClick={() => handleNavClick(item.id)}
                 className={`w-full text-left py-2.5 px-3 flex items-center justify-between transition-colors ${
                   isActive
-                    ? 'bg-[#0a1628] text-[#00e676] font-bold border-l-2 border-[#00e676]'
-                    : 'text-[#e0f4ff]/80 hover:bg-[#0a1628] hover:text-[#00e676]'
+                    ? 'bg-emerald-50 text-[#047857] font-bold border-l-2 border-[#059669]'
+                    : 'text-slate-700 hover:bg-emerald-50/70 hover:text-[#047857]'
                 }`}
               >
                 <div className="flex items-center gap-2.5">
                   {item.isLive && (
-                    <span className="w-1.5 h-1.5 bg-[#00e676] rotate-45 animate-pulse" />
+                    <span className="w-1.5 h-1.5 bg-[#059669] rotate-45 animate-pulse" />
                   )}
                   <span>{item.label}</span>
                 </div>
-                {isActive && <span className="text-[10px] text-[#00e676]">ACTIVE</span>}
+                {isActive && <span className="text-[10px] text-[#047857]">ACTIVE</span>}
               </button>
             );
           })}
 
-          <div className="pt-4 border-t border-[#00e676]/30 space-y-2">
-            <a
-              href="/video_showcase.html"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full py-2.5 bg-[#0a1628] border border-[#00e5ff]/50 text-[#00e5ff] font-bold text-center flex items-center justify-center gap-2 tracking-[0.2em] uppercase"
-            >
-              <Film className="w-4 h-4 text-[#00e5ff]" />
-              <span>3-MIN VIDEO SHOWCASE</span>
-            </a>
-
+          <div className="pt-4 border-t border-slate-200 space-y-2">
             <button
-              onClick={() => handleNavClick('dashboard')}
-              className="w-full py-3 bg-[#00e676] text-[#050d1a] font-bold text-center flex items-center justify-center gap-2 tracking-[0.2em] uppercase"
+              onClick={handleLaunchMap}
+              className="w-full py-3 bg-[#059669] text-white font-bold text-center flex items-center justify-center gap-2 tracking-[0.2em] uppercase cursor-pointer"
             >
-              <Play className="w-4 h-4 fill-[#050d1a]" />
-              <span>OPEN 3D MAP</span>
+              <Play className="w-4 h-4 fill-white" />
+              <span>LAUNCH MAP</span>
             </button>
           </div>
         </div>

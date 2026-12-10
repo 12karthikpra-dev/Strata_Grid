@@ -55,34 +55,25 @@ interface MapDashboardProps {
   onAskAiAboutCell?: (cell: PuneHexCell) => void;
 }
 
-// ─── Free & Open Map Tile Providers (OpenFreeMap & ESRI — Zero Keys Required) ───
-const OFM_DARK_URL = 'https://tiles.openfreemap.org/styles/dark';
+// ─── Free & Open Light Map Tile Providers (OpenFreeMap & ESRI — Zero Keys Required) ───
 const OFM_POSITRON_URL = 'https://tiles.openfreemap.org/styles/positron';
 const OFM_LIBERTY_URL = 'https://tiles.openfreemap.org/styles/liberty';
 
-const ESRI_DARK_STYLE: any = {
+const ESRI_LIGHT_STYLE: any = {
   version: 8,
-  name: 'ESRI Dark Gray Canvas (Free)',
+  name: 'ESRI World Street Map (Light)',
   sources: {
-    'esri-dark-tiles': {
+    'esri-light-tiles': {
       type: 'raster',
       tiles: [
-        'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}'
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'
       ],
       tileSize: 256,
       attribution: '© Esri, HERE, Garmin, © OpenStreetMap contributors'
-    },
-    'esri-dark-reference': {
-      type: 'raster',
-      tiles: [
-        'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}'
-      ],
-      tileSize: 256
     }
   },
   layers: [
-    { id: 'esri-dark-base', type: 'raster', source: 'esri-dark-tiles', minzoom: 0, maxzoom: 18 },
-    { id: 'esri-dark-ref',  type: 'raster', source: 'esri-dark-reference', minzoom: 0, maxzoom: 18, paint: { 'raster-opacity': 0.75 } }
+    { id: 'esri-light-base', type: 'raster', source: 'esri-light-tiles', minzoom: 0, maxzoom: 18 }
   ]
 };
 
@@ -95,14 +86,18 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
   const [isMapReady, setIsMapReady] = useState(false);
   const [webGlSupported, setWebGlSupported] = useState(true);
 
-  // Basemap style state (OpenFreeMap Dark by default — 100% free vector tiles, no key required)
+  // Basemap style state (Always Light Mode: OpenFreeMap Liberty by default — zero API keys)
   const [basemapStyleKey, setBasemapStyleKey] = useState<BasemapStyleKey>(() => {
-    // Clean up any stale legacy provider setting from localStorage
     try {
       localStorage.removeItem('stratagrid_carto_key');
       localStorage.removeItem('stratagrid_basemap_provider');
+      const stored = localStorage.getItem('stratagrid_basemap_style');
+      if (stored === 'openfreemap-liberty' || stored === 'openfreemap-positron' || stored === 'esri-light') {
+        return stored;
+      }
+      localStorage.setItem('stratagrid_basemap_style', 'openfreemap-liberty');
     } catch {}
-    return (localStorage.getItem('stratagrid_basemap_style') as BasemapStyleKey) || 'openfreemap-dark';
+    return 'openfreemap-liberty';
   });
 
   // Settings modal state
@@ -470,18 +465,16 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
     }
   }, [show3DBuildings, isMapReady]);
 
-  // Resolve active map style
+  // Resolve active map style (always light mode)
   const getStyleForMap = useCallback((key: BasemapStyleKey) => {
     switch (key) {
       case 'openfreemap-positron':
         return OFM_POSITRON_URL;
+      case 'esri-light':
+        return ESRI_LIGHT_STYLE;
       case 'openfreemap-liberty':
-        return OFM_LIBERTY_URL;
-      case 'esri-dark':
-        return ESRI_DARK_STYLE;
-      case 'openfreemap-dark':
       default:
-        return OFM_DARK_URL;
+        return OFM_LIBERTY_URL;
     }
   }, []);
 
@@ -817,13 +810,13 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
       }
     });
 
-    // Graceful Fallback: If vector style encounters any error or takes >3.5s, switch to ESRI Dark Canvas (100% free raster tiles)
+    // Graceful Fallback: If vector style encounters any error or takes >3.5s, switch to ESRI Light Street Map
     map.on('error', (e: any) => {
       console.warn('MapLibre event error:', e?.error || e);
-      if (!isInitialized && basemapStyleKey !== 'esri-dark') {
-        console.warn('Vector style error detected, applying ESRI Dark fallback...');
+      if (!isInitialized && basemapStyleKey !== 'esri-light') {
+        console.warn('Vector style error detected, applying ESRI Light fallback...');
         try {
-          map.setStyle(ESRI_DARK_STYLE);
+          map.setStyle(ESRI_LIGHT_STYLE);
         } catch (err) {
           console.debug('Fallback style error:', err);
         }
@@ -832,9 +825,9 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
 
     fallbackTimer = setTimeout(() => {
       if (!isInitialized && map) {
-        console.warn('Map style load timeout, applying instant ESRI Dark Canvas fallback...');
+        console.warn('Map style load timeout, applying instant ESRI Light fallback...');
         try {
-          map.setStyle(ESRI_DARK_STYLE);
+          map.setStyle(ESRI_LIGHT_STYLE);
         } catch (err) {
           console.debug('Timeout fallback error:', err);
         }
@@ -874,19 +867,19 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
         const isMitigated = cp.status === 'mitigated';
         const isRestricted = cp.status === 'restricted';
 
-        const ringColor = isCritical ? 'border-[#EF4444]' : isMitigated ? 'border-[#10B981]' : isRestricted ? 'border-[#F59E0B]' : 'border-[#00e676]';
-        const badgeBg = isCritical ? 'bg-[#1C0F0F]' : isMitigated ? 'bg-[#0E2015]' : isRestricted ? 'bg-[#261B0F]' : 'bg-[#0a1628]';
-        const textColor = isCritical ? 'text-[#FCA5A5]' : isMitigated ? 'text-[#6EE7B7]' : isRestricted ? 'text-[#FDE68A]' : 'text-[#00e676]';
-        const borderColor = isCritical ? 'border-[#EF4444]' : isMitigated ? 'border-[#10B981]' : isRestricted ? 'border-[#F59E0B]' : 'border-[#00e676]';
+        const ringColor = isCritical ? 'border-[#EF4444]' : isMitigated ? 'border-[#059669]' : isRestricted ? 'border-[#D97706]' : 'border-[#059669]';
+        const badgeBg = isCritical ? 'bg-rose-50/95' : isMitigated ? 'bg-emerald-50/95' : isRestricted ? 'bg-amber-50/95' : 'bg-white/95';
+        const textColor = isCritical ? 'text-rose-800' : isMitigated ? 'text-emerald-800' : isRestricted ? 'text-amber-800' : 'text-emerald-800';
+        const borderColor = isCritical ? 'border-[#EF4444]' : isMitigated ? 'border-[#059669]' : isRestricted ? 'border-[#D97706]' : 'border-[#059669]';
 
         el.innerHTML = `
           <div class="relative flex items-center justify-center mb-1">
             <div class="absolute w-8 h-8 rounded-full border-2 ${ringColor} animate-ping opacity-75"></div>
-            <div class="w-3.5 h-3.5 ${isCritical ? 'bg-[#EF4444]' : isMitigated ? 'bg-[#10B981]' : 'bg-[#00e676]'} rotate-45 shadow-[0_0_10px_rgba(0,230,118,0.8)]"></div>
+            <div class="w-3.5 h-3.5 ${isCritical ? 'bg-[#EF4444]' : isMitigated ? 'bg-[#059669]' : 'bg-[#059669]'} rotate-45 shadow-md"></div>
           </div>
-          <div class="${badgeBg} border-2 ${borderColor} px-2.5 py-1 text-center shadow-[0_0_20px_rgba(0,0,0,0.9)] min-w-[130px] backdrop-blur-md">
+          <div class="${badgeBg} border-2 ${borderColor} px-2.5 py-1 text-center shadow-lg min-w-[130px] backdrop-blur-md">
             <div class="text-[9px] font-bold font-display ${textColor} uppercase tracking-[0.15em] leading-tight">${cp.label}</div>
-            <div class="text-[8px] font-body text-[#e0f4ff]/80 tracking-wide mt-0.5">${cp.sublabel}</div>
+            <div class="text-[8px] font-body text-slate-700 tracking-wide mt-0.5">${cp.sublabel}</div>
           </div>
         `;
 
@@ -933,19 +926,19 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
       el.className = 'stratagrid-chokepoint-marker pointer-events-none select-none flex flex-col items-center';
 
       const isCritical = pin.status === 'critical';
-      const ringColor = isCritical ? 'border-[#EF4444]' : 'border-[#00e676]';
-      const badgeBg = isCritical ? 'bg-[#1C0F0F]' : 'bg-[#0E2015]';
-      const textColor = isCritical ? 'text-[#FCA5A5]' : 'text-[#6EE7B7]';
-      const borderColor = isCritical ? 'border-[#EF4444]' : 'border-[#00e676]';
+      const ringColor = isCritical ? 'border-[#EF4444]' : 'border-[#059669]';
+      const badgeBg = isCritical ? 'bg-rose-50/95' : 'bg-emerald-50/95';
+      const textColor = isCritical ? 'text-rose-800' : 'text-emerald-800';
+      const borderColor = isCritical ? 'border-[#EF4444]' : 'border-[#059669]';
 
       el.innerHTML = `
         <div class="relative flex items-center justify-center mb-1">
           <div class="absolute w-8 h-8 rounded-full border-2 ${ringColor} animate-ping opacity-75"></div>
-          <div class="w-3.5 h-3.5 ${isCritical ? 'bg-[#EF4444]' : 'bg-[#00e676]'} rotate-45 shadow-[0_0_10px_rgba(0,230,118,0.8)]"></div>
+          <div class="w-3.5 h-3.5 ${isCritical ? 'bg-[#EF4444]' : 'bg-[#059669]'} rotate-45 shadow-md"></div>
         </div>
-        <div class="${badgeBg} border-2 ${borderColor} px-2.5 py-1 text-center shadow-[0_0_20px_rgba(0,0,0,0.9)] min-w-[130px] backdrop-blur-md">
+        <div class="${badgeBg} border-2 ${borderColor} px-2.5 py-1 text-center shadow-lg min-w-[130px] backdrop-blur-md">
           <div class="text-[9px] font-bold font-display ${textColor} uppercase tracking-[0.15em] leading-tight">${pin.label}</div>
-          <div class="text-[8px] font-body text-[#e0f4ff]/80 tracking-wide mt-0.5">${pin.sublabel}</div>
+          <div class="text-[8px] font-body text-slate-700 tracking-wide mt-0.5">${pin.sublabel}</div>
         </div>
       `;
 
@@ -1391,13 +1384,37 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
     return () => clearInterval(timer);
   }, [isNavigating, isDriving, activeRoute, activeNavSteps.length, destinationHubId, addLog]);
 
+  // Handle Navbar "LAUNCH MAP" button event (works both from other pages and when already on map)
+  useEffect(() => {
+    const handleLaunchMapEvent = (e: Event) => {
+      const custom = e as CustomEvent<{ openPlanner?: boolean }>;
+      setIsZenMode(false);
+      setSelectedCellId(null);
+      if (isPlayingScenario) stopScenario();
+      if (isNavigating) setIsNavigating(false);
+
+      if (mapRef.current && activeRoute && activeRoute.pathCoords.length > 1) {
+        const bounds = new maplibregl.LngLatBounds();
+        activeRoute.pathCoords.forEach((pt) => bounds.extend(pt));
+        mapRef.current.fitBounds(bounds, { padding: 100, pitch: 52, duration: 1100, maxZoom: 14 });
+      }
+      if (custom.detail?.openPlanner) {
+        setIsRoutePlannerOpen(true);
+      }
+      addLog('3D Map launched and centered on active Pune corridor.', 'success');
+    };
+
+    window.addEventListener('stratagrid_launch_map', handleLaunchMapEvent);
+    return () => window.removeEventListener('stratagrid_launch_map', handleLaunchMapEvent);
+  }, [activeRoute, isPlayingScenario, isNavigating, stopScenario, addLog]);
+
   // Toggle dock tabs
   const handleToggleTab = (tab: DockTab) => {
     setActiveDockTab((prev) => (prev === tab ? 'none' : tab));
   };
 
   return (
-    <div className="relative w-full h-screen bg-[#050d1a] overflow-hidden select-none font-body">
+    <div className="relative w-full h-screen bg-[#f4f7f9] overflow-hidden select-none font-body">
       {/* Primary 3D MapLibre WebGL Canvas Container or 2.5D Digital Twin Fallback */}
       {webGlSupported ? (
         <div ref={mapContainerRef} className="absolute inset-0 w-full h-full" />

@@ -59,7 +59,7 @@ export default function App() {
   const isMapActive = activePage === 'dashboard';
 
   return (
-    <div className="min-h-screen bg-[#050d1a] text-[#e0f4ff] selection:bg-[#00e676]/25 selection:text-[#69ffa7] font-sans antialiased flex flex-col justify-between overflow-x-hidden">
+    <div className="min-h-screen bg-[#f4f7f9] text-slate-900 selection:bg-[#10b981]/25 selection:text-[#065f46] font-sans antialiased flex flex-col justify-between overflow-x-hidden">
       {/* Top Header Navigation */}
       <Navbar activePage={activePage} onSelectPage={handleSelectPage} />
 

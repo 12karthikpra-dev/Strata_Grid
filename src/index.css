@@ -6,37 +6,37 @@
     --font-body: 'Josefin Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --font-mono: 'JetBrains Mono', monospace;
 
-    /* Blue-Black & Neon Green Palette */
-    --color-obsidian:        #050d1a;
-    --color-charcoal:        #0a1628;
-    --color-charcoal-subtle: #0d1f35;
-    --color-green:           #00e676;
-    --color-green-light:     #69ffa7;
-    --color-green-dim:       #bbf7d0;
-    --color-green-dark:      #00b248;
-    --color-champagne:       #e0f4ff;
-    --color-blue-mid:        #0d2a4a;
-    --color-blue-deep:       #061625;
-    --color-pewter:          #4a7a9b;
-    --color-ruby:            #991b1b;
-    --color-emerald-deep:    #052e1c;
-    --color-cyan:            #00b8d4;
+    /* Light Mode Theme Tokens */
+    --color-obsidian:        #f4f7f9;
+    --color-charcoal:        #ffffff;
+    --color-charcoal-subtle: #f1f5f9;
+    --color-green:           #059669;
+    --color-green-light:     #10b981;
+    --color-green-dim:       #065f46;
+    --color-green-dark:      #047857;
+    --color-champagne:       #0f172a;
+    --color-blue-mid:        #e2e8f0;
+    --color-blue-deep:       #f8fafc;
+    --color-pewter:          #475569;
+    --color-ruby:            #dc2626;
+    --color-emerald-deep:    #ecfdf5;
+    --color-cyan:            #0284c7;
 
     /* Legacy mapping */
-    --color-bg-canvas:    #050d1a;
-    --color-bg-card:      #0a1628;
-    --color-bg-card-subtle: #0d1f35;
-    --color-primary:      #00e676;
-    --color-primary-rgb:  0, 230, 118;
-    --color-secondary:    #bbf7d0;
-    --color-accent:       #0d2a4a;
-    --color-border:       rgba(0, 230, 118, 0.3);
+    --color-bg-canvas:    #f4f7f9;
+    --color-bg-card:      #ffffff;
+    --color-bg-card-subtle: #f8fafc;
+    --color-primary:      #059669;
+    --color-primary-rgb:  5, 150, 105;
+    --color-secondary:    #065f46;
+    --color-accent:       #e2e8f0;
+    --color-border:       rgba(5, 150, 105, 0.3);
   }
 
   body {
     font-family: var(--font-body);
-    background-color: var(--color-obsidian);
-    color: var(--color-champagne);
+    background-color: #f4f7f9;
+    color: #0f172a;
     overflow-x: hidden;
     letter-spacing: 0.03em;
   }
@@ -71,22 +71,22 @@
 
 /* ─── Panels ─── */
 .deco-panel {
-  background-color: #0a1628;
-  border: 1px solid rgba(0,230,118,0.25);
+  background-color: #ffffff;
+  border: 1px solid rgba(5,150,105,0.28);
   border-radius: 0px !important;
-  box-shadow: 0 0 24px rgba(0,230,118,0.06), inset 0 0 40px rgba(0,0,30,0.4);
+  box-shadow: 0 4px 20px rgba(15,23,42,0.06);
   transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
 }
 .deco-panel:hover {
-  border-color: rgba(0,230,118,0.75);
-  box-shadow: 0 0 28px rgba(0,230,118,0.2), 0 0 60px rgba(0,184,212,0.06);
+  border-color: rgba(5,150,105,0.75);
+  box-shadow: 0 8px 28px rgba(5,150,105,0.14);
 }
 
 .deco-panel-solid {
-  background-color: rgba(10,22,40,0.97);
-  border: 1px solid #00e676;
+  background-color: rgba(255,255,255,0.98);
+  border: 1px solid #059669;
   border-radius: 0px !important;
-  box-shadow: 0 0 24px rgba(0,230,118,0.18), inset 0 0 30px rgba(0,0,20,0.5);
+  box-shadow: 0 8px 24px rgba(15,23,42,0.1);
 }
 
 /* ─── Double frame ─── */
@@ -226,9 +226,9 @@
 
 /* ─── Scrollbar ─── */
 ::-webkit-scrollbar       { width:5px; height:5px; }
-::-webkit-scrollbar-track { background:#050d1a; }
-::-webkit-scrollbar-thumb { background:linear-gradient(180deg,#00e676,#00b8d4); border-radius:0; }
-::-webkit-scrollbar-thumb:hover { background:#69ffa7; box-shadow:0 0 10px rgba(0,230,118,0.8); }
+::-webkit-scrollbar-track { background:#f1f5f9; }
+::-webkit-scrollbar-thumb { background:linear-gradient(180deg,#059669,#0284c7); border-radius:0; }
+::-webkit-scrollbar-thumb:hover { background:#047857; }
 
 /* ─── Animate utilities ─── */
 @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
@@ -247,19 +247,76 @@
     0deg,
     transparent,
     transparent 2px,
-    rgba(0, 230, 118, 0.012) 2px,
-    rgba(0, 230, 118, 0.012) 4px
+    rgba(5, 150, 105, 0.01) 2px,
+    rgba(5, 150, 105, 0.01) 4px
   );
   z-index: 9999;
 }
 
-/* ─── MapLibre popup override ─── */
+/* ─── MapLibre popup override (Light Mode) ─── */
 .maplibregl-popup-content {
-  background: #0a1628 !important;
-  border: 1px solid #00e676 !important;
-  color: #e0f4ff !important;
+  background: #ffffff !important;
+  border: 1px solid #059669 !important;
+  color: #0f172a !important;
   border-radius: 0 !important;
   font-family: 'JetBrains Mono', monospace !important;
-  box-shadow: 0 0 20px rgba(0,230,118,0.3) !important;
+  box-shadow: 0 8px 24px rgba(15,23,42,0.14) !important;
 }
-.maplibregl-popup-tip { border-top-color: #00e676 !important; }
+.maplibregl-popup-tip { border-top-color: #059669 !important; }
+
+/* ─── Always-On Light Mode Surface & Text Overrides ─── */
+html.light .bg-\[\#050d1a\],
+html.light .bg-\[\#050d1a\]\/95,
+html.light .bg-\[\#050d1a\]\/90,
+html.light .bg-\[\#050d1a\]\/80,
+html.light .bg-\[\#050d1a\]\/70 {
+  background-color: rgba(248, 250, 252, 0.96) !important;
+}
+
+html.light .bg-\[\#0a1628\],
+html.light .bg-\[\#0a1628\]\/95,
+html.light .bg-\[\#0a1628\]\/90,
+html.light .bg-\[\#0a1628\]\/80,
+html.light .bg-\[\#0a1628\]\/70 {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+}
+
+html.light .bg-\[\#052e1c\]\/40,
+html.light .bg-\[\#052e1c\]\/50,
+html.light .bg-\[\#052e1c\]\/60,
+html.light .bg-\[\#052e1c\] {
+  background-color: rgba(236, 253, 245, 0.95) !important;
+}
+
+html.light .text-\[\#e0f4ff\],
+html.light .text-\[\#e0f4ff\]\/90,
+html.light .text-\[\#e0f4ff\]\/85,
+html.light .text-\[\#e0f4ff\]\/80,
+html.light .text-\[\#e0f4ff\]\/70 {
+  color: #0f172a !important;
+}
+
+html.light .text-\[\#bbf7d0\] {
+  color: #065f46 !important;
+}
+
+html.light .text-\[\#4a7a9b\] {
+  color: #475569 !important;
+}
+
+html.light .text-\[\#00e676\] {
+  color: #047857 !important;
+}
+
+html.light .bg-\[\#00e676\] {
+  background-color: #059669 !important;
+  color: #ffffff !important;
+}
+
+html.light .bg-\[\#00e676\] * {
+  color: #ffffff !important;
+}
+
+html.light .text-white:not(.bg-\[\#059669\] *):not(.bg-rose-700 *):not(.bg-rose-600 *):not(.bg-\[\#062e20\]\/95 *):not(.bg-\[\#2a0b0e\]\/95 *) {
+  color: #0f172a;
+}

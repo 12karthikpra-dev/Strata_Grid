@@ -2,32 +2,26 @@
 import { Radio, X, Check, Globe, ExternalLink, ShieldCheck, Sparkles } from 'lucide-react';
 import { DecoCorners } from '../common/DecoCorners';
 
-export type BasemapStyleKey = 'openfreemap-dark' | 'openfreemap-positron' | 'openfreemap-liberty' | 'esri-dark';
+export type BasemapStyleKey = 'openfreemap-liberty' | 'openfreemap-positron' | 'esri-light';
 
 export const BASEMAP_STYLES: Record<BasemapStyleKey, { name: string; url: string; badge: string; desc: string }> = {
-  'openfreemap-dark': {
-    name: 'OpenFreeMap Dark',
-    url: 'https://tiles.openfreemap.org/styles/dark',
-    badge: 'Recommended / 100% Free',
-    desc: 'High-contrast dark vector tiles from OpenFreeMap. No API key needed. Fits the StrataGrid neon green & blue-black theme.'
+  'openfreemap-liberty': {
+    name: 'OpenFreeMap Liberty (Light)',
+    url: 'https://tiles.openfreemap.org/styles/liberty',
+    badge: 'Recommended / Light Default',
+    desc: 'Bright Google-Maps-style light vector cartography with clear roads, parks, and labels. Zero API keys required.'
   },
   'openfreemap-positron': {
-    name: 'OpenFreeMap Positron',
+    name: 'OpenFreeMap Positron (Light Minimal)',
     url: 'https://tiles.openfreemap.org/styles/positron',
-    badge: 'Zero Key / Bright Vector',
-    desc: 'Clean light-gray vector tiles for daytime or high-sun presentation clarity.'
+    badge: 'Zero Key / Clean Light',
+    desc: 'Minimalist bright light-gray vector tiles for maximum route and H3 stress contrast.'
   },
-  'openfreemap-liberty': {
-    name: 'OpenFreeMap Liberty',
-    url: 'https://tiles.openfreemap.org/styles/liberty',
-    badge: 'Full Topography',
-    desc: 'Classic vector cartography with highway networks, parks, and land-use contours.'
-  },
-  'esri-dark': {
-    name: 'ESRI Dark Gray Canvas',
+  'esri-light': {
+    name: 'ESRI World Street Map (Light)',
     url: 'esri',
-    badge: 'Raster Fallback',
-    desc: 'Worldwide dark canvas tiles from Esri ArcGIS server. No key required.'
+    badge: 'Light Raster Fallback',
+    desc: 'Bright street canvas tiles from Esri ArcGIS server. No key required.'
   }
 };
 
@@ -45,12 +39,14 @@ interface TokenModalProps {
 export const TokenModal: React.FC<TokenModalProps> = ({
   isOpen,
   onClose,
-  activeStyle = 'openfreemap-dark',
+  activeStyle = 'openfreemap-liberty',
   onSelectStyle,
   onSaveBasemapConfig
 }) => {
   const [selectedKey, setSelectedKey] = useState<BasemapStyleKey>(() => {
-    return (localStorage.getItem('stratagrid_basemap_style') as BasemapStyleKey) || activeStyle;
+    const saved = localStorage.getItem('stratagrid_basemap_style') as BasemapStyleKey | null;
+    if (saved && saved in BASEMAP_STYLES) return saved;
+    return activeStyle in BASEMAP_STYLES ? activeStyle : 'openfreemap-liberty';
   });
 
   if (!isOpen) return null;
@@ -61,7 +57,7 @@ export const TokenModal: React.FC<TokenModalProps> = ({
       onSelectStyle(selectedKey);
     }
     if (onSaveBasemapConfig) {
-      onSaveBasemapConfig(selectedKey === 'esri-dark' ? 'esri' : 'carto', '');
+      onSaveBasemapConfig(selectedKey === 'esri-light' ? 'esri' : 'carto', '');
     }
     onClose();
   };
