@@ -29,7 +29,7 @@ import { generatePuneH3Grid, cellsToGeoJson, filterCellsByRouteCorridor } from '
 import { PUNE_ROUTES, getRoutesForCorridor, routesToGeoJson, generateDynamicCorridor } from '../data/puneRoutes';
 import { PUNE_HUBS, getHubById, PuneHub } from '../data/puneHubs';
 import { fetchLivePuneWeather, getPresetWeather, LiveWeatherData } from '../services/liveWeatherService';
-import { PuneHexCell, GridMode, TerminalLog as TerminalLogType, DemoScenarioStep } from '../types';
+import { PuneHexCell, GridMode, GeoRouteOption, NavigationStep, TerminalLog as TerminalLogType, DemoScenarioStep } from '../types';
 import { StatusBar } from './panels/StatusBar';
 import { ControlPanel } from './panels/ControlPanel';
 import { HexInspector } from './panels/HexInspector';
@@ -38,6 +38,7 @@ import { TerminalLog } from './panels/TerminalLog';
 import { ScenarioOverlay } from './panels/ScenarioOverlay';
 import { RoutePlannerModal } from './panels/RoutePlannerModal';
 import { RouteRecommendationCard } from './panels/RouteRecommendationCard';
+import { NavigationHud } from './panels/NavigationHud';
 import { TokenModal, BasemapStyleKey, BASEMAP_STYLES } from './panels/TokenModal';
 import { DigitalTwinFallback } from './DigitalTwinFallback';
 import { useDemoScenario } from '../hooks/useDemoScenario';
@@ -46,6 +47,7 @@ import {
   createTrafficFleet,
   particlesToGeoJson,
   precalculateRouteLengths,
+  interpolatePosition,
   TrafficParticle
 } from '../utils/trafficSimulation';
 
@@ -124,10 +126,30 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
   const [liveWeather, setLiveWeather] = useState<LiveWeatherData | null>(null);
   const [isRoutePlannerOpen, setIsRoutePlannerOpen] = useState<boolean>(false);
 
+  // Backend Routing Engine State (ORS / GraphHopper / OSRM + Avoid Zones + Live Signals)
+  const [backendRoutes, setBackendRoutes] = useState<GeoRouteOption[] | null>(null);
+  const [avoidPolygonsGeoJson, setAvoidPolygonsGeoJson] = useState<GeoJSON.FeatureCollection>({
+    type: 'FeatureCollection',
+    features: []
+  });
+  const [junctionSignalsGeoJson, setJunctionSignalsGeoJson] = useState<GeoJSON.FeatureCollection>({
+    type: 'FeatureCollection',
+    features: []
+  });
+
   // Inspection and routing state
   const [selectedCellId, setSelectedCellId] = useState<string | null>(null);
   const [closedCellIds, setClosedCellIds] = useState<Set<string>>(new Set());
   const [activeRouteId, setActiveRouteId] = useState<string>('route-hinjewadi-cooperative');
+
+  // Google-Maps-style Turn-by-Turn Navigation Mode state
+  const [isNavigating, setIsNavigating] = useState<boolean>(false);
+  const [isDriving, setIsDriving] = useState<boolean>(false);
+  const [isFollowCamera, setIsFollowCamera] = useState<boolean>(true);
+  const [navProgress, setNavProgress] = useState<number>(0);
+  const [navStepIndex, setNavStepIndex] = useState<number>(0);
+  const navMarkerRef = useRef<MapLibreMarker | null>(null);
+  const endpointMarkersRef = useRef<MapLibreMarker[]>([]);
 
   // Time of day state
   const [timeOfDay, setTimeOfDay] = useState<TimeOfDay>('morning');
@@ -173,8 +195,48 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
     ]);
   }, []);
 
-  // Dynamic route calculation for any pair of Pune hubs
-  const activeRoutes = useMemo(() => {
+  // Demo Scenario Handler
+  const handleScenarioStepChange = useCallback(
+    (step: DemoScenarioStep) => {
+      setRainfallMm(step.rainfallMm);
+      setTrafficMultiplier(step.trafficMultiplier);
+      setSelectedCorridor(step.corridor);
+      if (step.corridor === 'hinjewadi_shivajinagar') {
+        setOriginHubId('hinjewadi');
+        setDestinationHubId('shivajinagar');
+      } else if (step.corridor === 'pcmc_freight') {
+        setOriginHubId('pccoe');
+        setDestinationHubId('hadapsar');
+      }
+      setActiveRouteId(step.activeRouteId);
+      setTimeOfDay(step.timeOfDay);
+      addLog(step.systemLog, step.id === 3 ? 'alert' : step.id === 4 ? 'success' : 'info');
+      if (step.highlightedHexId) {
+        setSelectedCellId(step.highlightedHexId);
+      }
+    },
+    [addLog]
+  );
+
+  const {
+    isPlaying: isPlayingScenario,
+    isPaused: isScenarioPaused,
+    currentStepIndex,
+    currentStep,
+    totalSteps,
+    progressPct,
+    speedMultiplier,
+    setSpeedMultiplier,
+    togglePause,
+    startScenario,
+    stopScenario,
+    nextStep,
+    prevStep,
+    goToStep
+  } = useDemoScenario(handleScenarioStepChange);
+
+  // Dynamic route calculation for any pair of Pune hubs (instant local baseline + backend ORS/OSRM detour override)
+  const fallbackRoutes = useMemo(() => {
     if (selectedCorridor === 'hinjewadi_shivajinagar' && originHubId === 'hinjewadi' && destinationHubId === 'shivajinagar') {
       return getRoutesForCorridor('hinjewadi_shivajinagar');
     }
@@ -183,6 +245,114 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
     }
     return generateDynamicCorridor(originHubId, destinationHubId, rainfallMm, trafficMultiplier);
   }, [originHubId, destinationHubId, selectedCorridor, rainfallMm, trafficMultiplier]);
+
+  const activeRoutes = useMemo(() => {
+    if (!isPlayingScenario && backendRoutes && backendRoutes.length > 0) {
+      return backendRoutes;
+    }
+    return fallbackRoutes;
+  }, [isPlayingScenario, backendRoutes, fallbackRoutes]);
+
+  // Fetch road-snapped detour routes, avoid_polygons, and live junction signal statuses from backend
+  useEffect(() => {
+    if (isPlayingScenario) return;
+    const originHub = getHubById(originHubId);
+    const destHub = getHubById(destinationHubId);
+    if (!originHub || !destHub) return;
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const rawGrid = generatePuneH3Grid(rainfallMm, trafficMultiplier);
+        const closedPoints = rawGrid
+          .filter((c) => closedCellIds.has(c.h3Index))
+          .map((c) => ({ lon: c.centroid[0], lat: c.centroid[1], name: c.name }));
+
+        const res = await fetch('/api/routing/route', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            start: originHub.coords,
+            end: destHub.coords,
+            originName: originHub.name,
+            destName: destHub.name,
+            corridor: `${originHubId}_${destinationHubId}`,
+            rainfallMm,
+            trafficMultiplier,
+            threshold: 0.75,
+            closedPoints
+          })
+        });
+
+        if (!res.ok) return;
+        const data = await res.json();
+        if (controller.signal.aborted) return;
+
+        if (Array.isArray(data.routes) && data.routes.length > 0) {
+          setBackendRoutes(data.routes);
+          setActiveRouteId((prev) => {
+            if (data.routes.some((r: GeoRouteOption) => r.id === prev)) return prev;
+            const coop = data.routes.find((r: GeoRouteOption) => r.type === 'cooperative');
+            return coop ? coop.id : data.routes[0].id;
+          });
+        }
+
+        if (data.avoidPolygons) {
+          setAvoidPolygonsGeoJson({
+            type: 'FeatureCollection',
+            features: [
+              {
+                type: 'Feature',
+                properties: { threshold: data.thresholdUsed ?? 0.75 },
+                geometry: data.avoidPolygons
+              }
+            ]
+          });
+        } else {
+          setAvoidPolygonsGeoJson({ type: 'FeatureCollection', features: [] });
+        }
+
+        if (Array.isArray(data.junctions)) {
+          setJunctionSignalsGeoJson({
+            type: 'FeatureCollection',
+            features: data.junctions.map((j: any) => ({
+              type: 'Feature',
+              id: j.id,
+              properties: {
+                id: j.id,
+                name: j.name,
+                signalState: j.signalState,
+                congestionScore: j.congestionScore,
+                waitTimeSec: j.waitTimeSec
+              },
+              geometry: {
+                type: 'Point',
+                coordinates: [j.lon, j.lat]
+              }
+            }))
+          });
+        }
+
+        if (data.engineUsed) {
+          const avoidedCount = Array.isArray(data.avoidedJunctions) ? data.avoidedJunctions.length : 0;
+          addLog(
+            `Routing Engine [${data.engineUsed}]: ${avoidedCount} congested junction(s) converted to avoid_polygons.`,
+            'success'
+          );
+        }
+      } catch (err: any) {
+        if (err?.name !== 'AbortError') {
+          console.debug('Backend routing fallback to client routes:', err);
+        }
+      }
+    }, 250);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [originHubId, destinationHubId, rainfallMm, trafficMultiplier, closedCellIds, isPlayingScenario, addLog]);
 
   const activeRoute = useMemo(() => {
     return activeRoutes.find((r) => r.id === activeRouteId) || activeRoutes[0] || null;
@@ -230,46 +400,6 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
     return Math.round(total / cells.length);
   }, [cells]);
 
-  // Demo Scenario Handler
-  const handleScenarioStepChange = useCallback(
-    (step: DemoScenarioStep) => {
-      setRainfallMm(step.rainfallMm);
-      setTrafficMultiplier(step.trafficMultiplier);
-      setSelectedCorridor(step.corridor);
-      if (step.corridor === 'hinjewadi_shivajinagar') {
-        setOriginHubId('hinjewadi');
-        setDestinationHubId('shivajinagar');
-      } else if (step.corridor === 'pcmc_freight') {
-        setOriginHubId('pccoe');
-        setDestinationHubId('hadapsar');
-      }
-      setActiveRouteId(step.activeRouteId);
-      setTimeOfDay(step.timeOfDay);
-      addLog(step.systemLog, step.id === 3 ? 'alert' : step.id === 4 ? 'success' : 'info');
-      if (step.highlightedHexId) {
-        setSelectedCellId(step.highlightedHexId);
-      }
-    },
-    [addLog]
-  );
-
-  const {
-    isPlaying: isPlayingScenario,
-    isPaused: isScenarioPaused,
-    currentStepIndex,
-    currentStep,
-    totalSteps,
-    progressPct,
-    speedMultiplier,
-    setSpeedMultiplier,
-    togglePause,
-    startScenario,
-    stopScenario,
-    nextStep,
-    prevStep,
-    goToStep
-  } = useDemoScenario(handleScenarioStepChange);
-
   // Check WebGL Support
   useEffect(() => {
     try {
@@ -309,9 +439,25 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
 
     const source = map.getSource('pune-routes') as GeoJSONSource;
     if (source) {
-      source.setData(routesToGeoJson(activeRoutes));
+      source.setData(routesToGeoJson(activeRoutes, activeRouteId));
     }
-  }, [activeRoutes, isMapReady]);
+  }, [activeRoutes, activeRouteId, isMapReady]);
+
+  // Update Congestion Avoid Zones & Live Junction Signal Layers
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !isMapReady) return;
+
+    const avoidSource = map.getSource('avoid-zones') as GeoJSONSource;
+    if (avoidSource) {
+      avoidSource.setData(avoidPolygonsGeoJson);
+    }
+
+    const signalsSource = map.getSource('junction-signals') as GeoJSONSource;
+    if (signalsSource) {
+      signalsSource.setData(junctionSignalsGeoJson);
+    }
+  }, [avoidPolygonsGeoJson, junctionSignalsGeoJson, isMapReady]);
 
   // Toggle 3D Extrusion vs 2D Flat Hexagons
   useEffect(() => {
@@ -459,14 +605,14 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
         });
       }
 
-      // 2. Add Routes GeoJSON Source
+      // 2. Add Routes GeoJSON Source (Google-Maps-style casing + highlighted core)
       if (!map.getSource('pune-routes')) {
         map.addSource('pune-routes', {
           type: 'geojson',
-          data: routesToGeoJson(activeRoutes)
+          data: routesToGeoJson(activeRoutes, activeRouteId)
         });
 
-        // Outer glow for routes
+        // Outer glow for selected route
         map.addLayer({
           id: 'routes-glow',
           type: 'line',
@@ -477,9 +623,25 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
           },
           paint: {
             'line-color': ['get', 'color'],
-            'line-width': 12,
-            'line-opacity': 0.45,
-            'line-blur': 5
+            'line-width': ['case', ['==', ['get', 'isSelected'], 1], 16, 8],
+            'line-opacity': ['case', ['==', ['get', 'isSelected'], 1], 0.42, 0.14],
+            'line-blur': 6
+          }
+        });
+
+        // Dark outer border casing for crisp road contrast
+        map.addLayer({
+          id: 'routes-casing',
+          type: 'line',
+          source: 'pune-routes',
+          layout: {
+            'line-join': 'round',
+            'line-cap': 'round'
+          },
+          paint: {
+            'line-color': ['case', ['==', ['get', 'type'], 'cooperative'], '#022c22', '#450a0a'],
+            'line-width': ['case', ['==', ['get', 'isSelected'], 1], 10.5, 6],
+            'line-opacity': ['case', ['==', ['get', 'isSelected'], 1], 0.95, 0.35]
           }
         });
 
@@ -494,8 +656,8 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
           },
           paint: {
             'line-color': ['get', 'color'],
-            'line-width': 4.5,
-            'line-opacity': 0.95
+            'line-width': ['case', ['==', ['get', 'isSelected'], 1], 6.5, 3.5],
+            'line-opacity': ['case', ['==', ['get', 'isSelected'], 1], 1.0, 0.38]
           }
         });
       }
@@ -534,6 +696,92 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
             'circle-stroke-width': 1.8,
             'circle-stroke-color': '#FFFFFF'
           }
+        });
+      }
+
+      // 4. Add Congestion Avoid Zones (MultiPolygon from Routing Middleware)
+      if (!map.getSource('avoid-zones')) {
+        map.addSource('avoid-zones', {
+          type: 'geojson',
+          data: avoidPolygonsGeoJson
+        });
+
+        map.addLayer({
+          id: 'avoid-zones-fill',
+          type: 'fill',
+          source: 'avoid-zones',
+          paint: {
+            'fill-color': '#ef4444',
+            'fill-opacity': 0.24
+          }
+        });
+
+        map.addLayer({
+          id: 'avoid-zones-outline',
+          type: 'line',
+          source: 'avoid-zones',
+          paint: {
+            'line-color': '#f97316',
+            'line-width': 2,
+            'line-dasharray': [2, 2],
+            'line-opacity': 0.9
+          }
+        });
+      }
+
+      // 5. Add Live Junction Signal Status Layer
+      if (!map.getSource('junction-signals')) {
+        map.addSource('junction-signals', {
+          type: 'geojson',
+          data: junctionSignalsGeoJson
+        });
+
+        map.addLayer({
+          id: 'junction-signals-glow',
+          type: 'circle',
+          source: 'junction-signals',
+          paint: {
+            'circle-radius': 10,
+            'circle-color': [
+              'match',
+              ['get', 'signalState'],
+              'RED_CONGESTED', '#ef4444',
+              'AMBER', '#f59e0b',
+              'DIVERTED', '#38bdf8',
+              '#00e676'
+            ],
+            'circle-opacity': 0.35,
+            'circle-blur': 0.6
+          }
+        });
+
+        map.addLayer({
+          id: 'junction-signals-core',
+          type: 'circle',
+          source: 'junction-signals',
+          paint: {
+            'circle-radius': 4.5,
+            'circle-color': [
+              'match',
+              ['get', 'signalState'],
+              'RED_CONGESTED', '#ef4444',
+              'AMBER', '#f59e0b',
+              'DIVERTED', '#38bdf8',
+              '#00e676'
+            ],
+            'circle-stroke-width': 1.5,
+            'circle-stroke-color': '#050d1a'
+          }
+        });
+
+        map.on('click', 'junction-signals-core', (e: any) => {
+          const feat = e.features?.[0];
+          if (!feat) return;
+          const props = feat.properties || {};
+          addLog(
+            `Signal [${props.name}]: ${props.signalState} | Congestion ${Math.round((props.congestionScore || 0) * 100)}% | Wait ${props.waitTimeSec || 0}s`,
+            props.signalState === 'RED_CONGESTED' ? 'alert' : 'info'
+          );
         });
       }
 
@@ -906,16 +1154,242 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
     if (selected) {
       addLog(`Corridor route switched: ${selected.name}`, selected.type === 'cooperative' ? 'success' : 'warn');
       if (mapRef.current && selected.pathCoords.length > 0) {
-        const midPoint = selected.pathCoords[Math.floor(selected.pathCoords.length / 2)];
-        mapRef.current.easeTo({
-          center: midPoint as [number, number],
-          zoom: 12.8,
-          pitch: 54,
-          duration: 1800
-        });
+        const bounds = new maplibregl.LngLatBounds();
+        selected.pathCoords.forEach((pt) => bounds.extend(pt));
+        mapRef.current.fitBounds(bounds, { padding: 100, pitch: 50, duration: 1400, maxZoom: 14.2 });
       }
     }
   };
+
+  // Derive turn-by-turn steps for the active route (backend OSRM/ORS steps or clean client fallback)
+  const activeNavSteps: NavigationStep[] = useMemo(() => {
+    if (!activeRoute) return [];
+    if (activeRoute.steps && activeRoute.steps.length > 0) {
+      return activeRoute.steps;
+    }
+    const coords = activeRoute.pathCoords;
+    if (coords.length < 2) return [];
+    const totalMeters = Math.round(activeRoute.distanceKm * 1000);
+    const totalSec = Math.round(activeRoute.durationMin * 60);
+    const segCount = coords.length - 1;
+    return coords.map((pt, idx) => ({
+      id: `fallback-step-${idx}`,
+      instruction:
+        idx === 0
+          ? `Depart from ${getHubById(originHubId).name}`
+          : idx === coords.length - 1
+          ? `Arrive at ${getHubById(destinationHubId).name}`
+          : activeRoute.type === 'cooperative'
+          ? `Continue along ${activeRoute.tag || 'Resilient Bypass Corridor'}`
+          : `Continue along direct arterial corridor`,
+      roadName: idx === 0 ? getHubById(originHubId).area : idx === coords.length - 1 ? getHubById(destinationHubId).area : activeRoute.name,
+      maneuverType: idx === 0 ? 'depart' : idx === coords.length - 1 ? 'arrive' : 'continue',
+      modifier: 'straight',
+      distanceMeters: idx === coords.length - 1 ? 0 : Math.round(totalMeters / segCount),
+      durationSec: idx === coords.length - 1 ? 0 : Math.round(totalSec / segCount),
+      location: pt
+    }));
+  }, [activeRoute, originHubId, destinationHubId]);
+
+  const computeBearingDeg = (from: [number, number], to: [number, number]): number => {
+    const lon1 = (from[0] * Math.PI) / 180;
+    const lat1 = (from[1] * Math.PI) / 180;
+    const lon2 = (to[0] * Math.PI) / 180;
+    const lat2 = (to[1] * Math.PI) / 180;
+    const y = Math.sin(lon2 - lon1) * Math.cos(lat2);
+    const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(lon2 - lon1);
+    return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
+  };
+
+  const handleStartNavigation = useCallback(
+    (routeId?: string) => {
+      const targetId = routeId || activeRouteId;
+      const targetRoute = activeRoutes.find((r) => r.id === targetId) || activeRoute;
+      if (!targetRoute || targetRoute.pathCoords.length < 2) return;
+
+      if (isPlayingScenario) stopScenario();
+      setActiveRouteId(targetRoute.id);
+      setActiveDockTab('none');
+      setSelectedCellId(null);
+      setNavProgress(0);
+      setNavStepIndex(0);
+      setIsNavigating(true);
+      setIsDriving(true);
+      setIsFollowCamera(true);
+
+      const startPt = targetRoute.pathCoords[0];
+      const nextPt = targetRoute.pathCoords[Math.min(2, targetRoute.pathCoords.length - 1)];
+      const bearing = computeBearingDeg(startPt, nextPt);
+
+      if (mapRef.current) {
+        mapRef.current.easeTo({
+          center: startPt,
+          zoom: 15.2,
+          pitch: 58,
+          bearing,
+          duration: 1300
+        });
+      }
+
+      addLog(`Turn-by-Turn Navigation started on ${targetRoute.name}.`, 'success');
+    },
+    [activeRouteId, activeRoutes, activeRoute, isPlayingScenario, stopScenario, addLog]
+  );
+
+  const handleExitNavigation = useCallback(() => {
+    setIsNavigating(false);
+    setIsDriving(false);
+    setNavProgress(0);
+    setNavStepIndex(0);
+    if (navMarkerRef.current) {
+      navMarkerRef.current.remove();
+      navMarkerRef.current = null;
+    }
+    if (mapRef.current && activeRoute && activeRoute.pathCoords.length > 1) {
+      const bounds = new maplibregl.LngLatBounds();
+      activeRoute.pathCoords.forEach((pt) => bounds.extend(pt));
+      mapRef.current.fitBounds(bounds, { padding: 100, pitch: 50, bearing: -15, duration: 1100, maxZoom: 13.8 });
+    }
+    addLog('Exited Turn-by-Turn Navigation mode.', 'info');
+  }, [activeRoute, addLog]);
+
+  const handleSelectNavStep = useCallback(
+    (stepIdx: number) => {
+      if (!activeNavSteps[stepIdx]) return;
+      const clamped = Math.max(0, Math.min(activeNavSteps.length - 1, stepIdx));
+      setNavStepIndex(clamped);
+      const frac = activeNavSteps.length > 1 ? clamped / (activeNavSteps.length - 1) : 0;
+      setNavProgress(frac);
+
+      const loc = activeNavSteps[clamped].location;
+      const nextLoc = activeNavSteps[Math.min(activeNavSteps.length - 1, clamped + 1)].location;
+      if (mapRef.current) {
+        mapRef.current.easeTo({
+          center: loc,
+          zoom: 15.4,
+          pitch: 58,
+          bearing: clamped < activeNavSteps.length - 1 ? computeBearingDeg(loc, nextLoc) : mapRef.current.getBearing(),
+          duration: 850
+        });
+      }
+    },
+    [activeNavSteps]
+  );
+
+  // Render Origin (A) & Destination (B) pins on the map like Google Maps
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !isMapReady || !activeRoute || activeRoute.pathCoords.length < 2) return;
+
+    endpointMarkersRef.current.forEach((m) => m.remove());
+    endpointMarkersRef.current = [];
+
+    const startCoord = activeRoute.pathCoords[0];
+    const endCoord = activeRoute.pathCoords[activeRoute.pathCoords.length - 1];
+    const originName = getHubById(originHubId).name;
+    const destName = getHubById(destinationHubId).name;
+
+    const makePin = (letter: string, label: string, bg: string, border: string) => {
+      const el = document.createElement('div');
+      el.className = 'pointer-events-none select-none flex flex-col items-center';
+      el.innerHTML = `
+        <div class="px-2 py-0.5 mb-1 text-[9px] font-display font-bold uppercase tracking-wider bg-[#050d1a]/95 text-[#e0f4ff] border ${border} shadow-lg whitespace-nowrap">${label}</div>
+        <div class="w-6 h-6 rounded-full ${bg} border-2 border-white flex items-center justify-center text-[10px] font-black text-[#050d1a] shadow-[0_0_15px_rgba(0,0,0,0.9)]">${letter}</div>
+      `;
+      return el;
+    };
+
+    try {
+      const startMarker = new maplibregl.Marker({
+        element: makePin('A', originName, 'bg-[#00e676]', 'border-[#00e676]'),
+        anchor: 'bottom'
+      })
+        .setLngLat(startCoord)
+        .addTo(map);
+      const endMarker = new maplibregl.Marker({
+        element: makePin('B', destName, 'bg-[#38bdf8]', 'border-[#38bdf8]'),
+        anchor: 'bottom'
+      })
+        .setLngLat(endCoord)
+        .addTo(map);
+      endpointMarkersRef.current.push(startMarker, endMarker);
+    } catch {}
+
+    return () => {
+      endpointMarkersRef.current.forEach((m) => m.remove());
+      endpointMarkersRef.current = [];
+    };
+  }, [isMapReady, activeRoute, originHubId, destinationHubId]);
+
+  // Live Google-Maps-style GPS Navigation Arrow Puck & Drive Progression
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!isNavigating || !map || !isMapReady || !activeRoute || activeRoute.pathCoords.length < 2) {
+      if (navMarkerRef.current) {
+        navMarkerRef.current.remove();
+        navMarkerRef.current = null;
+      }
+      return;
+    }
+
+    if (!navMarkerRef.current) {
+      const puck = document.createElement('div');
+      puck.className = 'pointer-events-none select-none flex items-center justify-center';
+      puck.innerHTML = `
+        <div class="relative flex items-center justify-center">
+          <div class="absolute w-12 h-12 rounded-full bg-[#38bdf8]/25 animate-ping"></div>
+          <div class="w-9 h-9 rounded-full bg-[#0a1628] border-2 border-[#38bdf8] shadow-[0_0_20px_rgba(56,189,248,0.85)] flex items-center justify-center">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#38bdf8" stroke="#ffffff" stroke-width="1.5">
+              <polygon points="12 2 20 21 12 17 4 21 12 2" />
+            </svg>
+          </div>
+        </div>
+      `;
+      navMarkerRef.current = new maplibregl.Marker({ element: puck, anchor: 'center' })
+        .setLngLat(activeRoute.pathCoords[0])
+        .addTo(map);
+    }
+
+    const { total, segments } = precalculateRouteLengths(activeRoute.pathCoords);
+    const pos = interpolatePosition(activeRoute.pathCoords, segments, total, navProgress);
+    const aheadPos = interpolatePosition(activeRoute.pathCoords, segments, total, Math.min(1, navProgress + 0.015));
+    const heading = computeBearingDeg(pos, aheadPos);
+
+    navMarkerRef.current.setLngLat(pos);
+
+    if (isFollowCamera && isDriving) {
+      map.easeTo({
+        center: pos,
+        bearing: heading,
+        pitch: 58,
+        zoom: 15.2,
+        duration: 180
+      });
+    }
+  }, [isNavigating, isMapReady, activeRoute, navProgress, isFollowCamera, isDriving]);
+
+  useEffect(() => {
+    if (!isNavigating || !isDriving || !activeRoute || activeRoute.pathCoords.length < 2) return;
+
+    const timer = setInterval(() => {
+      setNavProgress((prev) => {
+        const next = prev + 0.004;
+        if (next >= 1) {
+          setIsDriving(false);
+          setNavStepIndex(Math.max(0, activeNavSteps.length - 1));
+          addLog(`Arrived at ${getHubById(destinationHubId).name}!`, 'success');
+          return 1;
+        }
+        if (activeNavSteps.length > 1) {
+          const stepIdx = Math.min(activeNavSteps.length - 1, Math.floor(next * activeNavSteps.length));
+          setNavStepIndex(stepIdx);
+        }
+        return next;
+      });
+    }, 90);
+
+    return () => clearInterval(timer);
+  }, [isNavigating, isDriving, activeRoute, activeNavSteps.length, destinationHubId, addLog]);
 
   // Toggle dock tabs
   const handleToggleTab = (tab: DockTab) => {
@@ -936,19 +1410,21 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
         />
       )}
 
-      {/* Top Telemetry Status Bar */}
-      <StatusBar
-        activeHexCount={cells.length}
-        avgStress={avgStress}
-        rainfallMm={rainfallMm}
-        isPlayingScenario={isPlayingScenario}
-        scenarioPhase={currentStep?.phase}
-        onOpenTokenSettings={() => setIsTokenModalOpen(true)}
-        hasToken={true}
-        isZenMode={isZenMode}
-        onToggleZenMode={() => setIsZenMode(!isZenMode)}
-        onOpenPlanner={() => setIsRoutePlannerOpen(true)}
-      />
+      {/* Top Telemetry Status Bar (hidden during turn-by-turn navigation) */}
+      {!isNavigating && (
+        <StatusBar
+          activeHexCount={cells.length}
+          avgStress={avgStress}
+          rainfallMm={rainfallMm}
+          isPlayingScenario={isPlayingScenario}
+          scenarioPhase={currentStep?.phase}
+          onOpenTokenSettings={() => setIsTokenModalOpen(true)}
+          hasToken={true}
+          isZenMode={isZenMode}
+          onToggleZenMode={() => setIsZenMode(!isZenMode)}
+          onOpenPlanner={() => setIsRoutePlannerOpen(true)}
+        />
+      )}
 
       {/* Compact Scenario Top Pill (Visible only when playing scenario & narrative drawer is closed) */}
       {!isZenMode && isPlayingScenario && currentStep && activeDockTab !== 'scenario' && (
@@ -986,7 +1462,7 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
       )}
 
       {/* ─── UNIFIED PRESENTATION SIDE DOCK (LEFT SIDE) ─── */}
-      {!isZenMode && (
+      {!isZenMode && !isNavigating && (
         <div className="absolute top-[124px] left-4 bottom-6 z-30 pointer-events-none flex items-start gap-2.5">
           {/* Vertical Deco Dock Icon Rail */}
           <div className="pointer-events-auto bg-[#0a1628]/95 backdrop-blur-md border border-[#00e676] p-1.5 flex flex-col items-center gap-2.5 shadow-[0_0_25px_rgba(0,0,0,0.95)]">
@@ -1167,6 +1643,7 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
                   routes={activeRoutes}
                   activeRouteId={activeRouteId}
                   onSelectRoute={handleSelectRoute}
+                  onStartNavigation={handleStartNavigation}
                   corridorName={`${getHubById(originHubId)?.name || originHubId} ↔ ${getHubById(destinationHubId)?.name || destinationHubId}`}
                 />
               )}
@@ -1244,7 +1721,7 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
       )}
 
       {/* Right H3 Cell Inspector (visible on hex click) OR Smart AI Route Recommendation Card */}
-      {!isZenMode && activeDockTab !== 'scenario' && (
+      {!isZenMode && !isNavigating && activeDockTab !== 'scenario' && (
         selectedCell ? (
           <HexInspector
             cell={selectedCell}
@@ -1259,6 +1736,7 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
             activeRoute={activeRoute || activeRoutes[0]}
             routes={activeRoutes}
             onSelectRoute={handleSelectRoute}
+            onStartNavigation={handleStartNavigation}
             onOpenPlanner={() => setIsRoutePlannerOpen(true)}
             liveWeather={liveWeather}
             rainfallMm={rainfallMm}
@@ -1278,6 +1756,24 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
             }}
           />
         )
+      )}
+
+      {/* Google-Maps-Style Turn-by-Turn Navigation HUD */}
+      {isNavigating && activeRoute && (
+        <NavigationHud
+          route={activeRoute}
+          originHub={getHubById(originHubId)}
+          destinationHub={getHubById(destinationHubId)}
+          steps={activeNavSteps}
+          currentStepIndex={navStepIndex}
+          progress={navProgress}
+          isDriving={isDriving}
+          isFollowCamera={isFollowCamera}
+          onToggleDriving={() => setIsDriving((prev) => !prev)}
+          onToggleFollowCamera={() => setIsFollowCamera((prev) => !prev)}
+          onSelectStep={handleSelectNavStep}
+          onExitNavigation={handleExitNavigation}
+        />
       )}
 
       {/* Interactive Startup / On-Demand Route Planner Modal */}

@@ -7,6 +7,7 @@ interface RouteCompareProps {
   routes: GeoRouteOption[];
   activeRouteId: string;
   onSelectRoute: (routeId: string) => void;
+  onStartNavigation?: (routeId: string) => void;
   corridorName: string;
   isDocked?: boolean;
   onClose?: () => void;
@@ -16,6 +17,7 @@ export const RouteCompare: React.FC<RouteCompareProps> = ({
   routes,
   activeRouteId,
   onSelectRoute,
+  onStartNavigation,
   corridorName,
   isDocked = false,
   onClose
@@ -161,6 +163,23 @@ export const RouteCompare: React.FC<RouteCompareProps> = ({
                   <p className="text-[10px] font-body text-[#4a7a9b] mt-2 leading-relaxed line-clamp-2 tracking-wide">
                     {route.description}
                   </p>
+
+                  {onStartNavigation && (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onStartNavigation(route.id);
+                      }}
+                      className={`mt-2.5 w-full py-1.5 font-display font-bold text-[10px] uppercase tracking-[0.18em] flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                        isCooperative
+                          ? 'bg-[#00e676] text-[#050d1a] hover:bg-[#bbf7d0]'
+                          : 'bg-rose-600 text-white hover:bg-rose-500'
+                      }`}
+                    >
+                      <Navigation className="w-3 h-3" />
+                      <span>START ROUTE</span>
+                    </button>
+                  )}
                 </div>
               );
             })}

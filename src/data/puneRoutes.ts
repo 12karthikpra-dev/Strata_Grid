@@ -259,7 +259,7 @@ export function getRoutesForCorridor(corridor: string): GeoRouteOption[] {
   return PUNE_ROUTES.slice(0, 2);
 }
 
-export function routesToGeoJson(routes: GeoRouteOption[]): GeoJSON.FeatureCollection {
+export function routesToGeoJson(routes: GeoRouteOption[], activeRouteId?: string): GeoJSON.FeatureCollection {
   return {
     type: 'FeatureCollection',
     features: routes.map((r) => ({
@@ -274,7 +274,8 @@ export function routesToGeoJson(routes: GeoRouteOption[]): GeoJSON.FeatureCollec
         distance: r.distanceKm,
         stress: r.avgStress,
         tag: r.tag,
-        isRecommended: r.isRecommended ? 1 : 0
+        isRecommended: r.isRecommended ? 1 : 0,
+        isSelected: activeRouteId ? (r.id === activeRouteId ? 1 : 0) : r.isRecommended ? 1 : 0
       },
       geometry: {
         type: 'LineString',

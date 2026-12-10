@@ -3,6 +3,12 @@ import path from "path";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import dotenv from "dotenv";
+import {
+  predictJunctionCongestion,
+  buildCongestionAvoidPolygons,
+  computeSmartDetourRoutes,
+  RoutingEngineProvider,
+} from "./server/routingEngine";
 
 dotenv.config();
 
@@ -301,6 +307,11 @@ app.get("/api/health", (req, res) => {
     service: "StrataGrid AI Backend",
     timestamp: new Date().toISOString(),
     geminiConfigured: !!process.env.GEMINI_API_KEY,
+    routingProviders: {
+      orsConfigured: !!process.env.ORS_API_KEY,
+      graphhopperConfigured: !!process.env.GRAPHHOPPER_API_KEY,
+      osrmBaseUrl: process.env.OSRM_BASE_URL || "https://router.project-osrm.org",
+    },
     engine: "Self-Contained Geotechnical H3 Simulation & Edge Physics"
   });
 });
@@ -340,6 +351,156 @@ app.get("/api/weather", async (req, res) => {
   } catch (error: any) {
     console.error("Weather simulation error:", error);
     res.status(500).json({ error: "Failed to generate hydrology telemetry", details: error?.message });
+  }
+});
+
+// Stage 1: Predict live congestion score, wait time, and signal status per junction
+app.get("/api/traffic/junctions", (req, res) => {
+  try {
+    const rainfallMm = req.query.rainfallMm !== undefined ? parseFloat(req.query.rainfallMm as string) : 20;
+    const trafficMultiplier =
+      req.query.trafficMultiplier !== undefined ? parseFloat(req.query.trafficMultiplier as string) : 100;
+    const threshold = req.query.threshold !== undefined ? parseFloat(req.query.threshold as string) : 0.75;
+
+    const junctions = predictJunctionCongestion({
+      rainfallMm: Number.isFinite(rainfallMm) ? rainfallMm : 20,
+      trafficMultiplier: Number.isFinite(trafficMultiplier) ? trafficMultiplier : 100,
+      threshold: Number.isFinite(threshold) ? threshold : 0.75,
+    });
+
+    res.json({
+      junctions,
+      threshold: Number.isFinite(threshold) ? threshold : 0.75,
+      congestedCount: junctions.filter((j) => j.congestionScore > (Number.isFinite(threshold) ? threshold : 0.75)).length,
+      timestamp: new Date().toISOString(),
+    });
+  } catch (error: any) {
+    console.error("Traffic junctions error:", error);
+    res.status(500).json({ error: "Failed to predict junction congestion", details: error?.message });
+  }
+});
+
+// Stage 2: Convert congested junctions into ORS avoid_polygons (MultiPolygon) & GraphHopper custom_model
+app.post("/api/routing/avoid-polygons", (req, res) => {
+  try {
+    const {
+      rainfallMm = 20,
+      trafficMultiplier = 100,
+      threshold = 0.75,
+      delta = 0.0012,
+      closedPoints = [],
+      junctions: providedJunctions,
+    } = req.body || {};
+
+    const junctions = Array.isArray(providedJunctions)
+      ? providedJunctions
+      : predictJunctionCongestion({ rainfallMm, trafficMultiplier, threshold, closedPoints });
+
+    const { avoidPolygons, avoidedJunctions, customModel } = buildCongestionAvoidPolygons(junctions, {
+      threshold,
+      delta,
+    });
+
+    res.json({
+      avoidPolygons,
+      customModel,
+      avoidedJunctions,
+      threshold,
+      delta,
+      timestamp: new Date().toISOString(),
+    });
+  } catch (error: any) {
+    console.error("Avoid polygons error:", error);
+    res.status(500).json({ error: "Failed to build congestion avoid polygons", details: error?.message });
+  }
+});
+
+// Stage 3: Smart Detour Routing Engine (ORS avoid_polygons / GraphHopper custom_model / OSRM / local fallback)
+app.post("/api/routing/route", async (req, res) => {
+  try {
+    const {
+      start,
+      end,
+      originName,
+      destName,
+      corridor,
+      rainfallMm = 20,
+      trafficMultiplier = 100,
+      threshold = 0.75,
+      delta = 0.0012,
+      engine = "auto",
+      closedPoints = [],
+    } = req.body || {};
+
+    if (
+      !Array.isArray(start) ||
+      start.length !== 2 ||
+      !Array.isArray(end) ||
+      end.length !== 2 ||
+      !Number.isFinite(Number(start[0])) ||
+      !Number.isFinite(Number(start[1])) ||
+      !Number.isFinite(Number(end[0])) ||
+      !Number.isFinite(Number(end[1]))
+    ) {
+      return res.status(400).json({
+        error: "Valid start [lon, lat] and end [lon, lat] coordinate pairs are required.",
+      });
+    }
+
+    const result = await computeSmartDetourRoutes({
+      start: [Number(start[0]), Number(start[1])],
+      end: [Number(end[0]), Number(end[1])],
+      originName,
+      destName,
+      corridor,
+      rainfallMm: Number(rainfallMm),
+      trafficMultiplier: Number(trafficMultiplier),
+      congestionThreshold: Number(threshold),
+      avoidDeltaDeg: Number(delta),
+      engine: engine as RoutingEngineProvider,
+      closedPoints: Array.isArray(closedPoints) ? closedPoints : [],
+    });
+
+    return res.json(result);
+  } catch (error: any) {
+    console.error("Routing engine error:", error);
+    return res.status(500).json({ error: "Failed to compute detour route", details: error?.message });
+  }
+});
+
+app.get("/api/routing/route", async (req, res) => {
+  try {
+    const parsePair = (raw: unknown): [number, number] | null => {
+      if (typeof raw !== "string") return null;
+      const parts = raw.split(",").map((v) => parseFloat(v.trim()));
+      if (parts.length !== 2 || !Number.isFinite(parts[0]) || !Number.isFinite(parts[1])) return null;
+      return [parts[0], parts[1]];
+    };
+
+    const start = parsePair(req.query.start) || [73.7389, 18.5913];
+    const end = parsePair(req.query.end) || [73.8446, 18.5314];
+    const rainfallMm = req.query.rainfallMm !== undefined ? parseFloat(req.query.rainfallMm as string) : 20;
+    const trafficMultiplier =
+      req.query.trafficMultiplier !== undefined ? parseFloat(req.query.trafficMultiplier as string) : 100;
+    const threshold = req.query.threshold !== undefined ? parseFloat(req.query.threshold as string) : 0.75;
+    const engine = ((req.query.engine as string) || "auto") as RoutingEngineProvider;
+
+    const result = await computeSmartDetourRoutes({
+      start,
+      end,
+      originName: (req.query.originName as string) || undefined,
+      destName: (req.query.destName as string) || undefined,
+      corridor: (req.query.corridor as string) || undefined,
+      rainfallMm: Number.isFinite(rainfallMm) ? rainfallMm : 20,
+      trafficMultiplier: Number.isFinite(trafficMultiplier) ? trafficMultiplier : 100,
+      congestionThreshold: Number.isFinite(threshold) ? threshold : 0.75,
+      engine,
+    });
+
+    return res.json(result);
+  } catch (error: any) {
+    console.error("Routing GET error:", error);
+    return res.status(500).json({ error: "Failed to compute detour route", details: error?.message });
   }
 });
 

@@ -10,3 +10,9 @@ services:
         value: production
       - key: GEMINI_API_KEY
         sync: false
+      - key: OSRM_BASE_URL
+        value: https://router.project-osrm.org
+      - key: ORS_API_KEY
+        sync: false
+      - key: GRAPHHOPPER_API_KEY
+        sync: false

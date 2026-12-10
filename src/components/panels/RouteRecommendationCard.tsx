@@ -42,6 +42,7 @@ interface RouteRecommendationCardProps {
   activeRoute: GeoRouteOption;
   routes: GeoRouteOption[];
   onSelectRoute: (routeId: string) => void;
+  onStartNavigation?: (routeId?: string) => void;
   onOpenPlanner: () => void;
   liveWeather?: LiveWeatherData | null;
   rainfallMm: number;
@@ -170,6 +171,7 @@ export const RouteRecommendationCard: React.FC<RouteRecommendationCardProps> = (
   activeRoute,
   routes,
   onSelectRoute,
+  onStartNavigation,
   onOpenPlanner,
   liveWeather,
   rainfallMm,
@@ -435,6 +437,16 @@ export const RouteRecommendationCard: React.FC<RouteRecommendationCardProps> = (
                     <div className="text-[9px] text-emerald-400">96% Endorsed</div>
                   </div>
                 </div>
+
+                {onStartNavigation && (
+                  <button
+                    onClick={() => onStartNavigation(activeRoute.id)}
+                    className="mt-3 w-full py-2.5 bg-[#00e676] hover:bg-[#bbf7d0] text-[#050d1a] font-display font-bold text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(0,230,118,0.4)] transition-all cursor-pointer"
+                  >
+                    <Navigation className="w-4 h-4 fill-[#050d1a]" />
+                    <span>START NAVIGATION</span>
+                  </button>
+                )}
               </div>
 
               {/* 3. Live Driver Sentiment & Pune Commuter Pulse ("DRIVER PULSE") */}

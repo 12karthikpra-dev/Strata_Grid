@@ -50,6 +50,17 @@ export interface HexCell {
   potholeRisk: 'Low' | 'Moderate' | 'High' | 'Severe' | 'Critical';
 }
 
+export interface NavigationStep {
+  id: string;
+  instruction: string;
+  roadName: string;
+  maneuverType: string;
+  modifier?: string;
+  distanceMeters: number;
+  durationSec: number;
+  location: [number, number]; // [lng, lat]
+}
+
 export interface GeoRouteOption {
   id: string;
   name: string;
@@ -67,6 +78,22 @@ export interface GeoRouteOption {
   fatigueSavedPct: number;
   co2SavedKg: number;
   description: string;
+  engineUsed?: string;
+  avoidedJunctions?: string[];
+  steps?: NavigationStep[];
+}
+
+export interface TrafficJunctionSignal {
+  id: string;
+  name: string;
+  district: string;
+  lon: number;
+  lat: number;
+  congestionScore: number;
+  waitTimeSec: number;
+  stressScore: number;
+  signalState: 'GREEN' | 'AMBER' | 'RED_CONGESTED' | 'DIVERTED';
+  avoided?: boolean;
 }
 
 // Backward compatibility alias
