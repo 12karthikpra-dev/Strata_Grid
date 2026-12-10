@@ -205,13 +205,11 @@ export const RouteRecommendationCard: React.FC<RouteRecommendationCardProps> = (
 
   const segments = getRoadSegmentsForRoute(activeRoute, originHub, destinationHub);
 
-  // Preference-adjusted calculations
+  // Preference-adjusted calculation for the Suggested (AI) route
   const getPreferenceAdjustedDuration = () => {
-    let dur = activeRoute.durationMin;
+    let dur = smartRoute.durationMin;
     if (commuterPreference === 'speed') {
-      dur = Math.max(10, dur - (isCooperative ? 3 : 1));
-    } else if (commuterPreference === 'comfort') {
-      dur = isCooperative ? dur : dur + 2;
+      dur = Math.max(10, dur - 3);
     } else if (commuterPreference === 'cargo') {
       dur = Math.round(dur * 1.2);
     }
@@ -396,52 +394,112 @@ export const RouteRecommendationCard: React.FC<RouteRecommendationCardProps> = (
                 </div>
               </div>
 
-              {/* 2. Best Route Recommendation */}
-              <div className="p-3 bg-[#052e1c]/40 border border-[#00e676] relative">
-                <div className="flex items-center justify-between mb-1.5">
+              {/* 2. Original vs Suggested Route Comparison */}
+              <div className="p-3 bg-[#052e1c]/40 border border-[#00e676] relative space-y-2.5">
+                <div className="flex items-center justify-between">
                   <span className="text-[10px] font-display font-bold uppercase tracking-widest text-[#00e676] flex items-center gap-1.5">
                     <ShieldCheck className="w-3.5 h-3.5" />
-                    RECOMMENDED BEST ROUTE
+                    ORIGINAL VS. SUGGESTED ROUTE
                   </span>
                   <span className="text-[9px] font-mono bg-[#00e676] text-[#050d1a] font-bold px-1.5 py-0.5">
-                    AI COOPERATIVE
+                    {smartRoute.durationMin <= normalRoute.durationMin
+                      ? `${Math.max(1, normalRoute.durationMin - adjustedDuration)}m FASTER`
+                      : `-${smartRoute.fatigueSavedPct}% WEAR`}
                   </span>
                 </div>
-                <p className="text-xs text-[#e0f4ff] leading-relaxed">
+
+                {/* Side-by-Side Route Comparison Grid */}
+                <div className="grid grid-cols-2 gap-2">
+                  {/* Original Route (Normal GPS) */}
+                  <button
+                    type="button"
+                    onClick={() => onSelectRoute(normalRoute.id)}
+                    className={`p-2 text-left border transition-all cursor-pointer ${
+                      !isCooperative
+                        ? 'bg-rose-50 border-2 border-rose-600 shadow-sm'
+                        : 'bg-white/90 border-rose-300 hover:border-rose-500'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-[9px] font-display font-bold uppercase tracking-wider text-rose-700">
+                        ORIGINAL (GPS)
+                      </span>
+                      {!isCooperative && (
+                        <span className="text-[8px] font-mono font-bold bg-rose-600 text-white px-1">ACTIVE</span>
+                      )}
+                    </div>
+                    <div className="mt-1.5 space-y-1 text-[10px]">
+                      <div className="flex justify-between">
+                        <span className="text-slate-500">Time:</span>
+                        <span className="font-mono font-bold text-slate-900">{normalRoute.durationMin} min</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-500">Dist:</span>
+                        <span className="font-mono font-semibold text-slate-700">{normalRoute.distanceKm} km</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-500">Stress:</span>
+                        <span className="font-mono font-bold text-rose-700">{normalRoute.avgStress}%</span>
+                      </div>
+                      <div className="text-[9px] text-rose-700 font-semibold pt-0.5 border-t border-rose-200 truncate">
+                        {normalRoute.tag || 'Congested Corridor'}
+                      </div>
+                    </div>
+                  </button>
+
+                  {/* Suggested Route (StrataGrid AI) */}
+                  <button
+                    type="button"
+                    onClick={() => onSelectRoute(smartRoute.id)}
+                    className={`p-2 text-left border transition-all cursor-pointer ${
+                      isCooperative
+                        ? 'bg-emerald-50 border-2 border-emerald-600 shadow-sm'
+                        : 'bg-white/90 border-emerald-300 hover:border-emerald-600'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-[9px] font-display font-bold uppercase tracking-wider text-emerald-800">
+                        SUGGESTED (AI)
+                      </span>
+                      {isCooperative && (
+                        <span className="text-[8px] font-mono font-bold bg-emerald-600 text-white px-1">ACTIVE</span>
+                      )}
+                    </div>
+                    <div className="mt-1.5 space-y-1 text-[10px]">
+                      <div className="flex justify-between">
+                        <span className="text-slate-500">Time:</span>
+                        <span className="font-mono font-bold text-emerald-800">{adjustedDuration} min</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-500">Dist:</span>
+                        <span className="font-mono font-semibold text-slate-700">{smartRoute.distanceKm} km</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-500">Stress:</span>
+                        <span className="font-mono font-bold text-emerald-700">{smartRoute.avgStress}%</span>
+                      </div>
+                      <div className="text-[9px] text-emerald-700 font-semibold pt-0.5 border-t border-emerald-200 truncate">
+                        -{smartRoute.fatigueSavedPct}% Wear · -{smartRoute.co2SavedKg}kg CO₂
+                      </div>
+                    </div>
+                  </button>
+                </div>
+
+                {/* Comparison Summary */}
+                <p className="text-[11px] text-[#e0f4ff] leading-relaxed">
                   {smartRoute.description || 'AI balances traffic across reinforced bypass roads, cutting congestion and preventing pothole damage.'}
                 </p>
 
-                {/* Stat Comparison Strip */}
-                <div className="grid grid-cols-3 gap-2 mt-2.5 pt-2 border-t border-[#00e676]/25 text-center">
-                  <div>
-                    <div className="text-[9px] text-[#4a7a9b] uppercase font-bold">TRAVEL TIME</div>
-                    <div className="text-sm font-mono font-bold text-[#00e676]">
-                      {adjustedDuration} mins
-                    </div>
-                    <div className="text-[9px] text-emerald-400">
-                      -{Math.max(2, normalRoute.durationMin - adjustedDuration)}m vs GPS
-                    </div>
+                {smartRoute.avoidedJunctions && smartRoute.avoidedJunctions.length > 0 && (
+                  <div className="text-[10px] font-mono text-emerald-800 bg-emerald-100/80 border border-emerald-400 px-2 py-1">
+                    Detour avoids: {smartRoute.avoidedJunctions.join(', ')}
                   </div>
-                  <div>
-                    <div className="text-[9px] text-[#4a7a9b] uppercase font-bold">ROAD STRESS</div>
-                    <div className="text-sm font-mono font-bold text-[#00e676]">
-                      {smartRoute.avgStress}%
-                    </div>
-                    <div className="text-[9px] text-emerald-400">Smooth Flow</div>
-                  </div>
-                  <div>
-                    <div className="text-[9px] text-[#4a7a9b] uppercase font-bold">DRIVER RATING</div>
-                    <div className="text-sm font-mono font-bold text-[#00e676]">
-                      4.9 / 5.0
-                    </div>
-                    <div className="text-[9px] text-emerald-400">96% Endorsed</div>
-                  </div>
-                </div>
+                )}
 
                 {onStartNavigation && (
                   <button
                     onClick={() => onStartNavigation(activeRoute.id)}
-                    className="mt-3 w-full py-2.5 bg-[#00e676] hover:bg-[#bbf7d0] text-[#050d1a] font-display font-bold text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(0,230,118,0.4)] transition-all cursor-pointer"
+                    className="w-full py-2.5 bg-[#00e676] hover:bg-[#bbf7d0] text-[#050d1a] font-display font-bold text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(0,230,118,0.4)] transition-all cursor-pointer"
                   >
                     <Navigation className="w-4 h-4 fill-[#050d1a]" />
                     <span>START NAVIGATION</span>

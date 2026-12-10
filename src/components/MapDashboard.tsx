@@ -25,7 +25,7 @@ import {
   X,
   Sparkles
 } from 'lucide-react';
-import { generatePuneH3Grid, cellsToGeoJson, filterCellsByRouteCorridor } from '../data/puneHexGrid';
+import { generatePuneH3Grid, generateRouteH3Cells, cellsToGeoJson } from '../data/puneHexGrid';
 import { PUNE_ROUTES, getRoutesForCorridor, routesToGeoJson, generateDynamicCorridor } from '../data/puneRoutes';
 import { PUNE_HUBS, getHubById, PuneHub } from '../data/puneHubs';
 import { fetchLivePuneWeather, getPresetWeather, LiveWeatherData } from '../services/liveWeatherService';
@@ -360,10 +360,19 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
     }
   }, [activeRoutes, activeRouteId]);
 
-  // Compute live Pune H3 cells based on current rainfall, traffic, closures, and corridor scoping
+  // Compute live Pune H3 cells: strictly along route paths when corridor-scoped (zero off-route hexes)
   const cells: PuneHexCell[] = useMemo(() => {
-    const rawCells = generatePuneH3Grid(rainfallMm, trafficMultiplier);
-    const updatedCells = rawCells.map((cell) => {
+    const routePaths =
+      isNavigating && activeRoute?.pathCoords?.length
+        ? [activeRoute.pathCoords]
+        : activeRoutes.map((r) => r.pathCoords).filter((p) => p && p.length > 1);
+
+    const rawCells =
+      isGridCorridorScoped && routePaths.length > 0
+        ? generateRouteH3Cells(routePaths, rainfallMm, trafficMultiplier, 8)
+        : generatePuneH3Grid(rainfallMm, trafficMultiplier);
+
+    return rawCells.map((cell) => {
       if (closedCellIds.has(cell.h3Index)) {
         return {
           ...cell,
@@ -374,15 +383,7 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
       }
       return cell;
     });
-
-    // If corridor-scoping is enabled: ONLY render the grid in regions from where the route started and ended!
-    if (isGridCorridorScoped && activeRoute?.pathCoords && activeRoute.pathCoords.length > 0) {
-      const filtered = filterCellsByRouteCorridor(updatedCells, activeRoute.pathCoords, 3.2);
-      return filtered.length > 0 ? filtered : updatedCells;
-    }
-
-    return updatedCells;
-  }, [rainfallMm, trafficMultiplier, closedCellIds, isGridCorridorScoped, activeRoute]);
+  }, [rainfallMm, trafficMultiplier, closedCellIds, isGridCorridorScoped, activeRoutes, activeRoute, isNavigating]);
 
   const selectedCell = useMemo(() => {
     if (!selectedCellId) return null;
@@ -545,11 +546,11 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
               'interpolate',
               ['linear'],
               ['get', 'stress'],
-              0, 20,
-              100, 320
+              0, 8,
+              100, 68
             ],
             'fill-extrusion-base': 0,
-            'fill-extrusion-opacity': 0.75
+            'fill-extrusion-opacity': 0.45
           }
         });
 
@@ -622,7 +623,7 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
           }
         });
 
-        // Dark outer border casing for crisp road contrast
+        // Dark outer border casing for crisp road contrast (both Original & Suggested clearly visible)
         map.addLayer({
           id: 'routes-casing',
           type: 'line',
@@ -633,8 +634,8 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
           },
           paint: {
             'line-color': ['case', ['==', ['get', 'type'], 'cooperative'], '#022c22', '#450a0a'],
-            'line-width': ['case', ['==', ['get', 'isSelected'], 1], 10.5, 6],
-            'line-opacity': ['case', ['==', ['get', 'isSelected'], 1], 0.95, 0.35]
+            'line-width': ['case', ['==', ['get', 'isSelected'], 1], 10.5, 7.5],
+            'line-opacity': ['case', ['==', ['get', 'isSelected'], 1], 0.95, 0.75]
           }
         });
 
@@ -649,8 +650,8 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
           },
           paint: {
             'line-color': ['get', 'color'],
-            'line-width': ['case', ['==', ['get', 'isSelected'], 1], 6.5, 3.5],
-            'line-opacity': ['case', ['==', ['get', 'isSelected'], 1], 1.0, 0.38]
+            'line-width': ['case', ['==', ['get', 'isSelected'], 1], 6.5, 4.5],
+            'line-opacity': ['case', ['==', ['get', 'isSelected'], 1], 1.0, 0.85]
           }
         });
       }
@@ -906,8 +907,8 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
       livePins.push({
         coords: coopRoute.pathCoords[midIdx],
         status: 'mitigated',
-        label: '🟢 96% DRIVER ENDORSED',
-        sublabel: 'Smooth Highway Cruising'
+        label: `🟢 SUGGESTED: ${coopRoute.durationMin} MIN`,
+        sublabel: `${coopRoute.distanceKm} km · ${coopRoute.avgStress}% Stress (-${coopRoute.fatigueSavedPct}% Wear)`
       });
     }
 
@@ -916,8 +917,8 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
       livePins.push({
         coords: selfishRoute.pathCoords[midIdx],
         status: 'critical',
-        label: '⚠️ 1.8★ DRIVER ALERT',
-        sublabel: 'Pothole & Jam Chokepoint'
+        label: `🔴 ORIGINAL GPS: ${selfishRoute.durationMin} MIN`,
+        sublabel: `${selfishRoute.distanceKm} km · ${selfishRoute.avgStress}% Stress (Congested)`
       });
     }
 

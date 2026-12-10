@@ -289,6 +289,107 @@ function getDistanceKm(lat1: number, lon1: number, lat2: number, lon2: number): 
   return R * c;
 }
 
+function buildCellFromH3Index(
+  hexId: string,
+  rainIntensityMm: number,
+  trafficMultiplier: number
+): PuneHexCell {
+  const [cLat, cLng] = h3.cellToLatLng(hexId);
+  const rawBoundary = h3.cellToBoundary(hexId);
+
+  // Convert to GeoJSON [lng, lat] format and close polygon ring
+  const boundary: [number, number][] = rawBoundary.map(([bLat, bLng]) => [bLng, bLat]);
+  if (boundary.length > 0) {
+    boundary.push([...boundary[0]]);
+  }
+
+  // Find closest anchor to inherit realistic urban context
+  let closestAnchor = PUNE_ANCHORS[0];
+  let minDistance = Infinity;
+
+  PUNE_ANCHORS.forEach((anchor) => {
+    const dist = getDistanceKm(cLat, cLng, anchor.lat, anchor.lng);
+    if (dist < minDistance) {
+      minDistance = dist;
+      closestAnchor = anchor;
+    }
+  });
+
+  // Deterministic pseudo-random variation based on H3 string hash
+  const seed = hexId.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+  const jitter = ((seed % 100) - 50) / 100; // -0.5 to +0.5
+  const jitter2 = (((seed * 19) % 100) - 50) / 100;
+
+  // Decay base stress slightly with distance from core anchor
+  const distanceDecay = Math.max(0.7, 1 - minDistance * 0.08);
+  const baseStress = Math.min(95, Math.max(15, Math.round((closestAnchor.baseStress + jitter * 16) * distanceDecay)));
+
+  const trafficVolume = Math.round(
+    Math.max(400, (closestAnchor.trafficVolume + jitter * 800) * distanceDecay) * (trafficMultiplier / 100)
+  );
+
+  const heavyVehiclePct = Math.min(
+    85,
+    Math.max(5, Math.round(closestAnchor.heavyVehiclePct + jitter2 * 10))
+  );
+
+  const floodVulnerability = Math.min(
+    98,
+    Math.max(10, Math.round(closestAnchor.floodVulnerability + (cLat < 18.50 ? 10 : 0) + jitter * 12))
+  );
+
+  // Moisture increases with rainfall and flood vulnerability
+  const moisturePct = Math.min(
+    99,
+    Math.max(10, Math.round(floodVulnerability * 0.4 + (rainIntensityMm / 100) * 55 + 10))
+  );
+
+  // Stress formula: BaseStress * (1 + rain/200) * (traffic/100) * (1 + heavyAxle/100 * 0.4)
+  const weatherMult = 1 + (rainIntensityMm / 200) * (floodVulnerability / 50);
+  const trafficMult = trafficMultiplier / 100;
+  const heavyMult = 1 + (heavyVehiclePct / 100) * 0.35;
+
+  const calculatedStress = Math.min(
+    100,
+    Math.max(10, Math.round(baseStress * weatherMult * trafficMult * heavyMult * 0.85))
+  );
+
+  const esalDaily = Math.round(trafficVolume * (heavyVehiclePct / 100) * 3.8);
+
+  let potholeRisk: 'Low' | 'Moderate' | 'High' | 'Severe' | 'Critical' = 'Low';
+  if (calculatedStress >= 86 || moisturePct >= 85) potholeRisk = 'Critical';
+  else if (calculatedStress >= 72 || moisturePct >= 72) potholeRisk = 'Severe';
+  else if (calculatedStress >= 50 || moisturePct >= 50) potholeRisk = 'High';
+  else if (calculatedStress >= 30) potholeRisk = 'Moderate';
+
+  const hexShort = hexId.slice(-4).toUpperCase();
+  const cellName = minDistance < 0.6
+    ? closestAnchor.name
+    : `${closestAnchor.district} Grid #${hexShort}`;
+
+  return {
+    id: hexId,
+    h3Index: hexId,
+    centroid: [cLng, cLat],
+    boundary,
+    name: cellName,
+    district: closestAnchor.district,
+    baseStress,
+    calculatedStress,
+    trafficVolume,
+    heavyVehiclePct,
+    floodVulnerability,
+    moisturePct,
+    roadType: closestAnchor.roadType,
+    speedLimit: closestAnchor.speedLimit,
+    surfaceHealth: Math.max(5, 100 - calculatedStress),
+    potholeRisk,
+    asphaltAgeYears: closestAnchor.asphaltAgeYears,
+    esalDaily,
+    isClosed: false
+  };
+}
+
 /**
  * Generate a complete, connected H3 Resolution 8 digital twin grid for Pune Metro
  */
@@ -307,104 +408,44 @@ export function generatePuneH3Grid(
   });
 
   const cells: PuneHexCell[] = [];
-
   uniqueHexes.forEach((hexId) => {
-    const [cLat, cLng] = h3.cellToLatLng(hexId);
-    const rawBoundary = h3.cellToBoundary(hexId);
-
-    // Convert to GeoJSON [lng, lat] format and close polygon ring
-    const boundary: [number, number][] = rawBoundary.map(([bLat, bLng]) => [bLng, bLat]);
-    if (boundary.length > 0) {
-      boundary.push([...boundary[0]]);
-    }
-
-    // Find closest anchor to inherit realistic urban context
-    let closestAnchor = PUNE_ANCHORS[0];
-    let minDistance = Infinity;
-
-    PUNE_ANCHORS.forEach((anchor) => {
-      const dist = getDistanceKm(cLat, cLng, anchor.lat, anchor.lng);
-      if (dist < minDistance) {
-        minDistance = dist;
-        closestAnchor = anchor;
-      }
-    });
-
-    // Deterministic pseudo-random variation based on H3 string hash
-    const seed = hexId.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-    const jitter = ((seed % 100) - 50) / 100; // -0.5 to +0.5
-    const jitter2 = (((seed * 19) % 100) - 50) / 100;
-
-    // Decay base stress slightly with distance from core anchor
-    const distanceDecay = Math.max(0.7, 1 - minDistance * 0.08);
-    const baseStress = Math.min(95, Math.max(15, Math.round((closestAnchor.baseStress + jitter * 16) * distanceDecay)));
-
-    const trafficVolume = Math.round(
-      Math.max(400, (closestAnchor.trafficVolume + jitter * 800) * distanceDecay) * (trafficMultiplier / 100)
-    );
-
-    const heavyVehiclePct = Math.min(
-      85,
-      Math.max(5, Math.round(closestAnchor.heavyVehiclePct + jitter2 * 10))
-    );
-
-    const floodVulnerability = Math.min(
-      98,
-      Math.max(10, Math.round(closestAnchor.floodVulnerability + (cLat < 18.50 ? 10 : 0) + jitter * 12))
-    );
-
-    // Moisture increases with rainfall and flood vulnerability
-    const moisturePct = Math.min(
-      99,
-      Math.max(10, Math.round(floodVulnerability * 0.4 + (rainIntensityMm / 100) * 55 + 10))
-    );
-
-    // Stress formula: BaseStress * (1 + rain/200) * (traffic/100) * (1 + heavyAxle/100 * 0.4)
-    const weatherMult = 1 + (rainIntensityMm / 200) * (floodVulnerability / 50);
-    const trafficMult = trafficMultiplier / 100;
-    const heavyMult = 1 + (heavyVehiclePct / 100) * 0.35;
-
-    const calculatedStress = Math.min(
-      100,
-      Math.max(10, Math.round(baseStress * weatherMult * trafficMult * heavyMult * 0.85))
-    );
-
-    const esalDaily = Math.round(trafficVolume * (heavyVehiclePct / 100) * 3.8);
-
-    let potholeRisk: 'Low' | 'Moderate' | 'High' | 'Severe' | 'Critical' = 'Low';
-    if (calculatedStress >= 86 || moisturePct >= 85) potholeRisk = 'Critical';
-    else if (calculatedStress >= 72 || moisturePct >= 72) potholeRisk = 'Severe';
-    else if (calculatedStress >= 50 || moisturePct >= 50) potholeRisk = 'High';
-    else if (calculatedStress >= 30) potholeRisk = 'Moderate';
-
-    const hexShort = hexId.slice(-4).toUpperCase();
-    const cellName = minDistance < 0.6 
-      ? closestAnchor.name 
-      : `${closestAnchor.district} Grid #${hexShort}`;
-
-    cells.push({
-      id: hexId,
-      h3Index: hexId,
-      centroid: [cLng, cLat],
-      boundary,
-      name: cellName,
-      district: closestAnchor.district,
-      baseStress,
-      calculatedStress,
-      trafficVolume,
-      heavyVehiclePct,
-      floodVulnerability,
-      moisturePct,
-      roadType: closestAnchor.roadType,
-      speedLimit: closestAnchor.speedLimit,
-      surfaceHealth: Math.max(5, 100 - calculatedStress),
-      potholeRisk,
-      asphaltAgeYears: closestAnchor.asphaltAgeYears,
-      esalDaily,
-      isClosed: false
-    });
+    cells.push(buildCellFromH3Index(hexId, rainIntensityMm, trafficMultiplier));
   });
 
+  return cells;
+}
+
+/**
+ * Generate H3 cells strictly along the route polyline(s) themselves — zero off-route neighborhood hexes.
+ */
+export function generateRouteH3Cells(
+  routePaths: [number, number][][],
+  rainIntensityMm: number = 20,
+  trafficMultiplier: number = 100,
+  resolution: number = 8
+): PuneHexCell[] {
+  const uniqueHexes = new Set<string>();
+
+  routePaths.forEach((pathCoords) => {
+    if (!pathCoords || pathCoords.length === 0) return;
+    for (let i = 0; i < pathCoords.length - 1; i++) {
+      const [lng1, lat1] = pathCoords[i];
+      const [lng2, lat2] = pathCoords[i + 1];
+      const segKm = getDistanceKm(lat1, lng1, lat2, lng2);
+      const steps = Math.max(1, Math.ceil(segKm / 0.12));
+      for (let s = 0; s <= steps; s++) {
+        const t = s / steps;
+        const lng = lng1 + (lng2 - lng1) * t;
+        const lat = lat1 + (lat2 - lat1) * t;
+        uniqueHexes.add(h3.latLngToCell(lat, lng, resolution));
+      }
+    }
+  });
+
+  const cells: PuneHexCell[] = [];
+  uniqueHexes.forEach((hexId) => {
+    cells.push(buildCellFromH3Index(hexId, rainIntensityMm, trafficMultiplier));
+  });
   return cells;
 }
 
