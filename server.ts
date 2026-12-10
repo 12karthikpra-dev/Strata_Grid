@@ -1013,9 +1013,15 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, "0.0.0.0", () => {
+  const host = process.env.HOST || (isProduction ? "0.0.0.0" : undefined);
+  const onListening = () => {
     console.log(`StrataGrid AI Server running on port ${PORT}`);
-  });
+  };
+  if (host) {
+    app.listen(PORT, host, onListening);
+  } else {
+    app.listen(PORT, onListening);
+  }
 }
 
 startServer();
