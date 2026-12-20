@@ -463,7 +463,7 @@ Cooperative routing redistributed commuter traffic across resilient corridors.
 
 **Deployed Application:**
 
-https://strata-grid.onrender.com/
+https://strata-grid-lja5.onrender.com/
 
 > Note: The deployment may require the Render service to be active before the application becomes accessible.
 
