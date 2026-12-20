@@ -65,6 +65,9 @@ export interface RoutedGeoOption {
   tag: string;
   pathCoords: [number, number][];
   traversedH3: string[];
+  blocked: boolean;
+  zoneCount: number;
+  // Legacy API fields. No field measurements are available.
   fatigueSavedPct: number;
   co2SavedKg: number;
   description: string;
@@ -334,7 +337,7 @@ export function buildCongestionAvoidPolygons(
   const threshold = options?.threshold ?? 0.75;
   const delta = options?.delta ?? 0.0012;
 
-  const congested = junctions.filter((j) => j.congestionScore > threshold);
+  const congested = junctions.filter((j) => j.corridor === 'manual_override' || j.congestionScore > threshold);
   if (congested.length === 0) {
     return {
       avoidPolygons: null,
@@ -430,13 +433,30 @@ function pathDistanceKm(coords: [number, number][]): number {
   return Number(total.toFixed(2));
 }
 
-function pointInBox(lon: number, lat: number, box: AvoidBox, pad: number = 0): boolean {
-  return (
-    lon >= box.minLon - pad &&
-    lon <= box.maxLon + pad &&
-    lat >= box.minLat - pad &&
-    lat <= box.maxLat + pad
-  );
+// Clip the segment against both coordinate intervals. Sampling misses narrow
+// closures when routing providers simplify long straight roads.
+function crosses(a: [number, number], b: [number, number], box: AvoidBox) {
+  let enter = 0, exit = 1;
+  const bounds = [[box.minLon, box.maxLon], [box.minLat, box.maxLat]];
+  for (let axis = 0; axis < 2; axis++) {
+    const [lo, hi] = bounds[axis];
+    const delta = b[axis] - a[axis];
+    if (delta === 0) {
+      if (a[axis] < lo || a[axis] > hi) return false;
+      continue;
+    }
+    const x = (lo - a[axis]) / delta, y = (hi - a[axis]) / delta;
+    enter = Math.max(enter, Math.min(x, y));
+    exit = Math.min(exit, Math.max(x, y));
+    if (enter > exit) return false;
+  }
+  return true;
+}
+
+// Prefer any closure-free candidate over one with fewer ordinary junctions.
+function crossingPenalty(coords: [number, number][], boxes: AvoidBox[]) {
+  const hits = findIntersectedAvoidBoxes(coords, boxes);
+  return hits.length + (hits.some(h => h.junction.corridor === 'manual_override') ? boxes.length + 1 : 0);
 }
 
 function findIntersectedAvoidBoxes(coords: [number, number][], avoidBoxes: AvoidBox[]): AvoidBox[] {
@@ -447,19 +467,7 @@ function findIntersectedAvoidBoxes(coords: [number, number][], avoidBoxes: Avoid
   for (const box of avoidBoxes) {
     let hit = false;
     for (let i = 0; i < coords.length - 1 && !hit; i++) {
-      const [lon1, lat1] = coords[i];
-      const [lon2, lat2] = coords[i + 1];
-      // Sample points along each segment to catch intersections across long segments
-      const steps = 6;
-      for (let s = 0; s <= steps; s++) {
-        const t = s / steps;
-        const lon = lon1 + (lon2 - lon1) * t;
-        const lat = lat1 + (lat2 - lat1) * t;
-        if (pointInBox(lon, lat, box, 0.0012)) {
-          hit = true;
-          break;
-        }
-      }
+      hit = crosses(coords[i], coords[i + 1], box);
     }
     if (hit && !hitIds.has(box.junction.id)) {
       hitIds.add(box.junction.id);
@@ -631,7 +639,7 @@ async function queryOrsRoute(
   }
 
   const rawSteps = feature?.properties?.segments?.[0]?.steps;
-  const durationMin = Math.max(5, Math.round((summary?.duration || 1200) / 60));
+  const durationMin = Math.max(1, Math.round((summary?.duration || 1200) / 60));
   const distanceKm = Number(((summary?.distance || 10000) / 1000).toFixed(1));
 
   const steps: NavigationStep[] = Array.isArray(rawSteps)
@@ -691,7 +699,7 @@ async function queryGraphHopperRoute(
     return null;
   }
 
-  const durationMin = Math.max(5, Math.round((path.time || 1200000) / 60000));
+  const durationMin = Math.max(1, Math.round((path.time || 1200000) / 60000));
   const distanceKm = Number(((path.distance || 10000) / 1000).toFixed(1));
   const rawInst = path?.instructions;
   const steps: NavigationStep[] = Array.isArray(rawInst)
@@ -759,7 +767,7 @@ async function queryOsrmRoutes(
         });
       });
 
-      const durationMin = Math.max(5, Math.round((r.duration || 1200) / 60));
+      const durationMin = Math.max(1, Math.round((r.duration || 1200) / 60));
       const distanceKm = Number(((r.distance || 10000) / 1000).toFixed(1));
 
       return {
@@ -788,10 +796,10 @@ function buildLocalFallbackRoute(
   const directCoords: [number, number][] = [start, pt1, mid, pt3, end];
 
   let coords = directCoords;
-  if (isDetour) {
-    const hits = findIntersectedAvoidBoxes(directCoords, avoidBoxes);
-    const side1 = computeDetourWaypoints(start, end, hits.length > 0 ? hits : avoidBoxes.slice(0, 2), 1);
-    const side2 = computeDetourWaypoints(start, end, hits.length > 0 ? hits : avoidBoxes.slice(0, 2), -1);
+  const hits = findIntersectedAvoidBoxes(directCoords, avoidBoxes);
+  if (isDetour && hits.length) {
+    const side1 = computeDetourWaypoints(start, end, hits, 1);
+    const side2 = computeDetourWaypoints(start, end, hits, -1);
 
     const cand1: [number, number][] = [
       start,
@@ -808,21 +816,14 @@ function buildLocalFallbackRoute(
       end,
     ];
 
-    const hits1 = findIntersectedAvoidBoxes(cand1, avoidBoxes).length;
-    const hits2 = findIntersectedAvoidBoxes(cand2, avoidBoxes).length;
+    const hits1 = crossingPenalty(cand1, avoidBoxes);
+    const hits2 = crossingPenalty(cand2, avoidBoxes);
     coords = hits1 <= hits2 ? cand1 : cand2;
   }
 
   const distKm = Math.max(1.2, Number((pathDistanceKm(coords) * 1.18).toFixed(1)));
-  const speedKmh = isDetour
-    ? rainMm > 40
-      ? 35
-      : 44
-    : rainMm > 40
-    ? 18
-    : 25;
-  const trafficFactor = trafficMultiplier / 100;
-  const durationMin = Math.max(8, Math.round((distKm / speedKmh) * 60 * (isDetour ? trafficFactor * 0.85 : trafficFactor)));
+  const speedKmh = rainMm > 40 ? 18 : 25;
+  const durationMin = Math.max(1, Math.round(distKm / speedKmh * 60 * trafficMultiplier / 100));
 
   return {
     coords,
@@ -835,6 +836,17 @@ function buildLocalFallbackRoute(
 /**
  * Stage 3: Compute baseline ("selfish") vs congestion-avoiding ("cooperative") routes via ORS / GraphHopper / OSRM.
  */
+// Transparent comparison policy for the prototype. Both geometries use the
+// same exposure units. One point costs 0.2 minutes in the default ranking.
+function evaluate(route: RawRouteOutput, hits: AvoidBox[]) {
+  const delay = Math.round(hits.reduce((sum, h) => sum + h.junction.waitTimeSec, 0) / 60);
+  const minutes = Math.max(1, route.durationMin + delay);
+  const blocked = hits.some(h => h.junction.corridor === 'manual_override');
+  const exposure = hits.reduce((sum, h) => sum + h.junction.stressScore / 10, 0);
+  const score = blocked ? 100 : Math.min(100, Math.round(route.distanceKm * 2 + exposure));
+  return { minutes, delay, blocked, score, cost: minutes + score / 5 };
+}
+
 export async function computeSmartDetourRoutes(params: RoutingRequestParams): Promise<RoutingEngineResult> {
   const {
     start,
@@ -922,19 +934,19 @@ export async function computeSmartDetourRoutes(params: RoutingRequestParams): Pr
         if (alternatives.length > 0) {
           selfishRaw = alternatives[0];
           // Score alternatives by overlap with congested avoid boxes
-          let bestAlt = alternatives[0];
-          let minHits = findIntersectedAvoidBoxes(bestAlt.coords, avoidBoxes).length;
+          let bestAlt = alternatives[1] || alternatives[0];
+          let minHits = crossingPenalty(bestAlt.coords, avoidBoxes);
 
           for (const alt of alternatives.slice(1)) {
-            const hits = findIntersectedAvoidBoxes(alt.coords, avoidBoxes).length;
-            if (hits < minHits) {
+            const hits = crossingPenalty(alt.coords, avoidBoxes);
+            if (hits < minHits || (hits === minHits && alt.durationMin < bestAlt.durationMin)) {
               minHits = hits;
               bestAlt = alt;
             }
           }
 
           // If the best direct OSRM route still crosses congested junctions, route via a clean bypass waypoint
-          if (minHits > 0) {
+          if (minHits > 0 && findIntersectedAvoidBoxes(selfishRaw.coords, avoidBoxes).length > 0) {
             const hitBoxes = findIntersectedAvoidBoxes(selfishRaw.coords, avoidBoxes);
             const wpRight = computeDetourWaypoints(start, end, hitBoxes, 1);
             const wpLeft = computeDetourWaypoints(start, end, hitBoxes, -1);
@@ -946,7 +958,7 @@ export async function computeSmartDetourRoutes(params: RoutingRequestParams): Pr
 
             const detourCandidates = [...detourRight, ...detourLeft];
             for (const cand of detourCandidates) {
-              const hits = findIntersectedAvoidBoxes(cand.coords, avoidBoxes).length;
+              const hits = crossingPenalty(cand.coords, avoidBoxes);
               if (hits < minHits || (hits === minHits && cand.durationMin < bestAlt.durationMin)) {
                 minHits = hits;
                 bestAlt = cand;
@@ -985,37 +997,22 @@ export async function computeSmartDetourRoutes(params: RoutingRequestParams): Pr
     .filter((b) => !coopHits.some((c) => c.junction.id === b.junction.id))
     .map((b) => b.junction.name);
 
-  // Compute congestion-adjusted travel time and pavement stress
-  const rainPenalty = Math.min(28, Math.round(rainfallMm * 0.28));
-  const trafficPenalty = Math.round((trafficMultiplier - 100) * 0.22);
-  const selfishDelayMin = selfishHits.reduce((acc, b) => acc + Math.round(b.junction.waitTimeSec / 60), 0);
-  const coopDelayMin = coopHits.reduce((acc, b) => acc + Math.round(b.junction.waitTimeSec / 60), 0);
+  const direct = evaluate(selfishRaw, selfishHits);
+  const alternative = evaluate(coopRaw, coopHits);
+  const selfishDurationMin = direct.minutes, coopDurationMin = alternative.minutes;
+  const selfishStress = direct.score, coopStress = alternative.score;
+  const selfishDelayMin = direct.delay;
+  const preferAlternative = !alternative.blocked && (direct.blocked || alternative.cost < direct.cost);
+  const preferOriginal = !direct.blocked && !preferAlternative;
+  const avoidedSet = new Set(selfishHits
+    .filter(b => !coopHits.some(c => c.junction.id === b.junction.id))
+    .map(b => b.junction.id));
 
-  const selfishDurationMin = Math.max(8, selfishRaw.durationMin + selfishDelayMin);
-  const coopDurationMin = Math.max(
-    8,
-    coopRaw.durationMin + coopDelayMin
-  );
-
-  const selfishStress = Math.min(
-    99,
-    Math.max(58, Math.round(64 + selfishHits.length * 8 + rainPenalty + trafficPenalty))
-  );
-  const coopStress = Math.min(
-    68,
-    Math.max(20, Math.round(28 + coopHits.length * 9 + rainPenalty * 0.35 + Math.max(0, trafficPenalty * 0.3)))
-  );
-
-  const fatigueSavedPct = Math.min(84, Math.max(32, Math.round(100 - (coopStress / selfishStress) * 100)));
-  const co2SavedKg = Number(Math.max(0.8, selfishDelayMin * 0.38 + (selfishStress - coopStress) * 0.06).toFixed(1));
-
-  // Mark junctions that were actively diverted around
-  const avoidedSet = new Set(avoidedJunctions.map((j) => j.id));
   const enrichedJunctions: TrafficJunction[] = junctions.map((j) => {
     const isAvoided = avoidedSet.has(j.id) && !coopHits.some((h) => h.junction.id === j.id);
     return {
       ...j,
-      avoided: avoidedSet.has(j.id),
+      avoided: isAvoided,
       signalState: isAvoided ? 'DIVERTED' : j.signalState,
     };
   });
@@ -1029,9 +1026,11 @@ export async function computeSmartDetourRoutes(params: RoutingRequestParams): Pr
     durationMin: selfishDurationMin,
     distanceKm: selfishRaw.distanceKm,
     avgStress: selfishStress,
-    structuralImpact: selfishHits.length > 0 ? `Crosses ${selfishHits.length} Congested Junction(s)` : 'Elevated Arterial Load',
-    isRecommended: false,
-    tag: selfishHits.length > 0 ? `Hits ${selfishHits[0].junction.name}` : 'Unbalanced Direct GPS',
+    structuralImpact: selfishHits.length > 0 ? `Crosses ${selfishHits.length} Congested Junction(s)` : 'No flagged zones crossed',
+    isRecommended: preferOriginal,
+    blocked: direct.blocked,
+    zoneCount: selfishHits.length,
+    tag: selfishHits.length > 0 ? `Hits ${selfishHits[0].junction.name}` : 'No flagged zones',
     pathCoords: selfishRaw.coords,
     traversedH3: [],
     fatigueSavedPct: 0,
@@ -1051,20 +1050,20 @@ export async function computeSmartDetourRoutes(params: RoutingRequestParams): Pr
     durationMin: coopDurationMin,
     distanceKm: coopRaw.distanceKm,
     avgStress: coopStress,
-    structuralImpact: 'Avoid Zones Clear · Resilient Corridor',
-    isRecommended: true,
-    tag:
-      timeDelta > 0
-        ? `${engineUsed.split(' ')[0].toUpperCase()} Detour (${timeDelta}m faster)`
-        : `${engineUsed.split(' ')[0].toUpperCase()} Detour (-${fatigueSavedPct}% wear)`,
+    structuralImpact: alternative.blocked ? 'Closure on path' : `${coopHits.length} flagged zones`,
+    isRecommended: preferAlternative,
+    blocked: alternative.blocked,
+    zoneCount: coopHits.length,
+    tag: alternative.blocked ? 'Closure on path' : timeDelta === 0 ? 'Same ETA' :
+      `${Math.abs(timeDelta)} min ${timeDelta > 0 ? 'faster' : 'slower'}`,
     pathCoords: coopRaw.coords,
     traversedH3: [],
-    fatigueSavedPct,
-    co2SavedKg,
+    fatigueSavedPct: 0,
+    co2SavedKg: 0,
     description:
       avoidedNames.length > 0
         ? `Routed around ${avoidedNames.length} congested zone(s) (${avoidedNames.slice(0, 2).join(', ')}) via ${engineUsed}.`
-        : `Cooperative road-snapped bypass computed via ${engineUsed}, protecting high-stress corridors.`,
+        : `No additional flagged zones avoided via ${engineUsed}.`,
     engineUsed,
     avoidedJunctions: avoidedNames,
     steps: coopRaw.steps,
@@ -1084,7 +1083,7 @@ export async function computeSmartDetourRoutes(params: RoutingRequestParams): Pr
         distance: selfishRoute.distanceKm,
         stress: selfishRoute.avgStress,
         tag: selfishRoute.tag,
-        isRecommended: 0,
+        isRecommended: Number(preferOriginal),
         engineUsed,
       },
       geometry: {
@@ -1105,7 +1104,7 @@ export async function computeSmartDetourRoutes(params: RoutingRequestParams): Pr
         distance: coopRoute.distanceKm,
         stress: coopRoute.avgStress,
         tag: coopRoute.tag,
-        isRecommended: 1,
+        isRecommended: Number(preferAlternative),
         engineUsed,
       },
       geometry: {
@@ -1156,7 +1155,7 @@ export async function computeSmartDetourRoutes(params: RoutingRequestParams): Pr
     avoidPolygons,
     customModel,
     junctions: enrichedJunctions,
-    avoidedJunctions,
+    avoidedJunctions: avoidedJunctions.filter(j => avoidedSet.has(j.id)),
     engineUsed,
     attemptedEngines,
     thresholdUsed: congestionThreshold,

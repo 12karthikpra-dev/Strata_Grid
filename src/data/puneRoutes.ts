@@ -201,12 +201,10 @@ export function generateDynamicCorridor(
   // 2. Cooperative Route (AI Balanced)
   const coopCoords = generateWaypointsBetween(origin, destination, true);
   const coopDist = Number((straightDist * 1.38).toFixed(1));
-  const coopSpeedKmh = rainMm > 40 ? 34 : rainMm > 15 ? 42 : 48; // Free-flow bypass highway
-  const coopDuration = Math.max(12, Math.round((coopDist / coopSpeedKmh) * 60 * (trafficFactor * 0.82)));
-  const coopStress = Math.max(22, Math.round(30 + rainPenalty * 0.35));
-
-  const timeSaved = Math.max(2, selfishDuration - coopDuration);
-  const fatigueSaved = Math.min(85, Math.max(45, Math.round(100 - (coopStress / selfishStress) * 100)));
+  // Offline paths have no observed junction data. Use a common speed and
+  // exposure baseline instead of awarding a bonus for the alternative.
+  const coopDuration = Math.round((coopDist / selfishSpeedKmh) * 60 * trafficFactor);
+  const coopStress = selfishStress;
 
   return [
     {
@@ -238,12 +236,12 @@ export function generateDynamicCorridor(
       avgStress: coopStress,
       structuralImpact: 'Smooth Highway Bypass',
       isRecommended: true,
-      tag: `AI Flow (${timeSaved} mins faster)`,
+      tag: 'Demo alternative',
       pathCoords: coopCoords,
       traversedH3: [],
-      fatigueSavedPct: fatigueSaved,
-      co2SavedKg: Number((straightDist * 0.28).toFixed(1)),
-      description: `AI-guided route via reinforced bypass corridors. Saves ${timeSaved} minutes and reduces road damage by ${fatigueSaved}%!`
+      fatigueSavedPct: 0,
+      co2SavedKg: 0,
+      description: 'Demo geometry only. No measured savings.'
     }
   ];
 }

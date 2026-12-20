@@ -1,3 +1,4 @@
+import { chooseRoute, type Preference } from '../utils/routePolicy';
 ﻿import React, { useEffect, useRef, useState, useMemo, useCallback } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import type { Map as MapLibreMap, GeoJSONSource, Marker as MapLibreMarker } from 'maplibre-gl';
@@ -122,6 +123,7 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
   const [isRoutePlannerOpen, setIsRoutePlannerOpen] = useState<boolean>(false);
 
   // Backend Routing Engine State (ORS / GraphHopper / OSRM + Avoid Zones + Live Signals)
+  const [preference, setPreference] = useState<Preference>('comfort');
   const [backendRoutes, setBackendRoutes] = useState<GeoRouteOption[] | null>(null);
   const [avoidPolygonsGeoJson, setAvoidPolygonsGeoJson] = useState<GeoJSON.FeatureCollection>({
     type: 'FeatureCollection',
@@ -245,12 +247,19 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
     if (!isPlayingScenario && backendRoutes && backendRoutes.length > 0) {
       return backendRoutes;
     }
-    return fallbackRoutes;
-  }, [isPlayingScenario, backendRoutes, fallbackRoutes]);
+    if (isPlayingScenario) return fallbackRoutes;
+    return fallbackRoutes.map(route => ({
+      ...route, blocked: closedCellIds.size > 0, isRecommended: false,
+      tag: 'Demo geometry', description: 'Illustrative preview only'
+    }));
+  }, [isPlayingScenario, backendRoutes, fallbackRoutes, closedCellIds]);
 
   // Fetch road-snapped detour routes, avoid_polygons, and live junction signal statuses from backend
   useEffect(() => {
     if (isPlayingScenario) return;
+    setBackendRoutes(null);
+    setAvoidPolygonsGeoJson({ type: 'FeatureCollection', features: [] });
+    setJunctionSignalsGeoJson({ type: 'FeatureCollection', features: [] });
     const originHub = getHubById(originHubId);
     const destHub = getHubById(destinationHubId);
     if (!originHub || !destHub) return;
@@ -286,11 +295,6 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
 
         if (Array.isArray(data.routes) && data.routes.length > 0) {
           setBackendRoutes(data.routes);
-          setActiveRouteId((prev) => {
-            if (data.routes.some((r: GeoRouteOption) => r.id === prev)) return prev;
-            const coop = data.routes.find((r: GeoRouteOption) => r.type === 'cooperative');
-            return coop ? coop.id : data.routes[0].id;
-          });
         }
 
         if (data.avoidPolygons) {
@@ -332,7 +336,7 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
         if (data.engineUsed) {
           const avoidedCount = Array.isArray(data.avoidedJunctions) ? data.avoidedJunctions.length : 0;
           addLog(
-            `Routing Engine [${data.engineUsed}]: ${avoidedCount} congested junction(s) converted to avoid_polygons.`,
+            `Routing Engine [${data.engineUsed}]: ${avoidedCount} flagged zone(s) bypassed.`,
             'success'
           );
         }
@@ -348,6 +352,13 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
       controller.abort();
     };
   }, [originHubId, destinationHubId, rainfallMm, trafficMultiplier, closedCellIds, isPlayingScenario, addLog]);
+
+  useEffect(() => {
+    if (!isPlayingScenario && backendRoutes?.length) {
+      const preferred = chooseRoute(backendRoutes, preference);
+      setActiveRouteId((preferred || backendRoutes[0]).id);
+    }
+  }, [backendRoutes, preference, isPlayingScenario]);
 
   const activeRoute = useMemo(() => {
     return activeRoutes.find((r) => r.id === activeRouteId) || activeRoutes[0] || null;
@@ -907,8 +918,8 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
       livePins.push({
         coords: coopRoute.pathCoords[midIdx],
         status: 'mitigated',
-        label: `🟢 SUGGESTED: ${coopRoute.durationMin} MIN`,
-        sublabel: `${coopRoute.distanceKm} km · ${coopRoute.avgStress}% Stress (-${coopRoute.fatigueSavedPct}% Wear)`
+        label: `🟢 ALTERNATIVE: ${coopRoute.durationMin} MIN`,
+        sublabel: `${coopRoute.distanceKm} km · ${coopRoute.avgStress}/100 simulated`
       });
     }
 
@@ -918,7 +929,7 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
         coords: selfishRoute.pathCoords[midIdx],
         status: 'critical',
         label: `🔴 ORIGINAL GPS: ${selfishRoute.durationMin} MIN`,
-        sublabel: `${selfishRoute.distanceKm} km · ${selfishRoute.avgStress}% Stress (Congested)`
+        sublabel: `${selfishRoute.distanceKm} km · ${selfishRoute.avgStress}/100 simulated`
       });
     }
 
@@ -1200,6 +1211,10 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
       const targetId = routeId || activeRouteId;
       const targetRoute = activeRoutes.find((r) => r.id === targetId) || activeRoute;
       if (!targetRoute || targetRoute.pathCoords.length < 2) return;
+      if (targetRoute.blocked || (!targetRoute.engineUsed && closedCellIds.size > 0)) {
+        addLog('Route unavailable. Check closures and choose a different route.', 'warn');
+        return;
+      }
 
       if (isPlayingScenario) stopScenario();
       setActiveRouteId(targetRoute.id);
@@ -1227,7 +1242,7 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
 
       addLog(`Turn-by-Turn Navigation started on ${targetRoute.name}.`, 'success');
     },
-    [activeRouteId, activeRoutes, activeRoute, isPlayingScenario, stopScenario, addLog]
+    [activeRouteId, activeRoutes, activeRoute, isPlayingScenario, stopScenario, addLog, closedCellIds]
   );
 
   const handleExitNavigation = useCallback(() => {
@@ -1749,6 +1764,8 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
           />
         ) : (
           <RouteRecommendationCard
+            commuterPreference={preference}
+            setCommuterPreference={setPreference}
             originHub={getHubById(originHubId)}
             destinationHub={getHubById(destinationHubId)}
             activeRoute={activeRoute || activeRoutes[0]}
@@ -1800,7 +1817,10 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
         onClose={() => setIsRoutePlannerOpen(false)}
         originHubId={originHubId}
         destinationHubId={destinationHubId}
-        onApplyRoute={handleApplyPlannerRoute}
+        onApplyRoute={(from, to, weather, mode) => {
+          setPreference(mode);
+          handleApplyPlannerRoute(from, to, weather);
+        }}
         isGridCorridorScoped={isGridCorridorScoped}
         onToggleGridCorridorScoped={() => {
           setIsGridCorridorScoped((prev) => {

@@ -1,3 +1,4 @@
+import { chooseRoute } from '../../utils/routePolicy';
 import React, { useState, useEffect } from 'react';
 import {
   Navigation,
@@ -41,6 +42,8 @@ interface RouteRecommendationCardProps {
   destinationHub: PuneHub;
   activeRoute: GeoRouteOption;
   routes: GeoRouteOption[];
+  commuterPreference: CommuterPreference;
+  setCommuterPreference: (mode: CommuterPreference) => void;
   onSelectRoute: (routeId: string) => void;
   onStartNavigation?: (routeId?: string) => void;
   onOpenPlanner: () => void;
@@ -170,6 +173,8 @@ export const RouteRecommendationCard: React.FC<RouteRecommendationCardProps> = (
   destinationHub,
   activeRoute,
   routes,
+  commuterPreference,
+  setCommuterPreference,
   onSelectRoute,
   onStartNavigation,
   onOpenPlanner,
@@ -182,11 +187,10 @@ export const RouteRecommendationCard: React.FC<RouteRecommendationCardProps> = (
   const [isMinimized, setIsMinimized] = useState(false);
   const [selectedPhoto, setSelectedPhoto] = useState<RoadSegmentPhoto | null>(null);
 
-  // Human Element: Driver Preference Profile
-  const [commuterPreference, setCommuterPreference] = useState<CommuterPreference>('comfort');
-
   // Real-Time Crowdsource Reporting State
-  const [feedbackCount, setFeedbackCount] = useState(1428);
+  const [observations, setObservations] = useState<Array<{
+    route: string; condition: string; time: string; score: number; rainMm: number;
+  }>>([]);
   const [userReportFeedback, setUserReportFeedback] = useState<string | null>(null);
 
   // Live Driver Pulse Ticker Index
@@ -205,18 +209,10 @@ export const RouteRecommendationCard: React.FC<RouteRecommendationCardProps> = (
 
   const segments = getRoadSegmentsForRoute(activeRoute, originHub, destinationHub);
 
-  // Preference-adjusted calculation for the Suggested (AI) route
-  const getPreferenceAdjustedDuration = () => {
-    let dur = smartRoute.durationMin;
-    if (commuterPreference === 'speed') {
-      dur = Math.max(10, dur - 3);
-    } else if (commuterPreference === 'cargo') {
-      dur = Math.round(dur * 1.2);
-    }
-    return dur;
-  };
-
-  const adjustedDuration = getPreferenceAdjustedDuration();
+  const timeDelta = smartRoute.durationMin - normalRoute.durationMin;
+  const stressDelta = smartRoute.avgStress - normalRoute.avgStress;
+  const preferred = chooseRoute<GeoRouteOption>(routes, commuterPreference);
+  const preview = !activeRoute.engineUsed || activeRoute.engineUsed === 'local-detour-kernel';
 
   // Compute best departure time in plain words based on current traffic and rainfall
   const getBestDepartureTime = () => {
@@ -254,23 +250,11 @@ export const RouteRecommendationCard: React.FC<RouteRecommendationCardProps> = (
   const roadCond = getRoadConditionSummary();
 
   const handleReportCondition = (type: 'smooth' | 'bumps' | 'pothole' | 'water') => {
-    setFeedbackCount((prev) => prev + 1);
-    let message = '';
-    switch (type) {
-      case 'smooth':
-        message = '👍 Smooth Road reported! Sector H3 rating boosted to 98%.';
-        break;
-      case 'bumps':
-        message = '⚠️ Road Bumps logged. Recalibrating roughness index for Pune drivers.';
-        break;
-      case 'pothole':
-        message = '🕳️ Pothole alert broadcasted! AI rerouting traffic to bypass sector.';
-        break;
-      case 'water':
-        message = '🌊 Waterlogging hazard reported! Drainage advisory dispatched.';
-        break;
-    }
-    setUserReportFeedback(message);
+    setObservations(previous => [...previous, {
+      route: activeRoute.id, condition: type, time: new Date().toISOString(),
+      score: activeRoute.avgStress, rainMm: rainfallMm
+    }]);
+    setUserReportFeedback('Saved in this panel. Export before leaving. No alert was sent.');
     setTimeout(() => setUserReportFeedback(null), 4000);
   };
 
@@ -344,7 +328,7 @@ export const RouteRecommendationCard: React.FC<RouteRecommendationCardProps> = (
                         ? 'bg-[#00e676] text-[#050d1a] border-[#00e676] shadow-[0_0_10px_rgba(0,230,118,0.4)]'
                         : 'bg-[#0a1628] text-[#4a7a9b] border-[#00e676]/20 hover:text-[#e0f4ff]'
                     }`}
-                    title="Suspension Protection: 100% pothole avoidance"
+                    title="Balance time and exposure"
                   >
                     🟢 COMFORT
                   </button>
@@ -356,7 +340,6 @@ export const RouteRecommendationCard: React.FC<RouteRecommendationCardProps> = (
                         ? 'bg-[#00e676] text-[#050d1a] border-[#00e676] shadow-[0_0_10px_rgba(0,230,118,0.4)]'
                         : 'bg-[#0a1628] text-[#4a7a9b] border-[#00e676]/20 hover:text-[#e0f4ff]'
                     }`}
-                    title="Express Rush: Time-optimized via open highway flyovers"
                   >
                     ⚡ SPEED
                   </button>
@@ -368,7 +351,6 @@ export const RouteRecommendationCard: React.FC<RouteRecommendationCardProps> = (
                         ? 'bg-[#00e676] text-[#050d1a] border-[#00e676] shadow-[0_0_10px_rgba(0,230,118,0.4)]'
                         : 'bg-[#0a1628] text-[#4a7a9b] border-[#00e676]/20 hover:text-[#e0f4ff]'
                     }`}
-                    title="Eco Cruising: Avoids stop-and-go idling & fuel burn"
                   >
                     🌿 ECO
                   </button>
@@ -380,17 +362,17 @@ export const RouteRecommendationCard: React.FC<RouteRecommendationCardProps> = (
                         ? 'bg-[#00e676] text-[#050d1a] border-[#00e676] shadow-[0_0_10px_rgba(0,230,118,0.4)]'
                         : 'bg-[#0a1628] text-[#4a7a9b] border-[#00e676]/20 hover:text-[#e0f4ff]'
                     }`}
-                    title="Heavy Cargo: Reinforced pavement and wide turning radii"
+                    title="Minimize simulated exposure"
                   >
                     🚛 CARGO
                   </button>
                 </div>
 
                 <div className="text-[10px] text-[#4a7a9b] leading-tight pt-0.5">
-                  {commuterPreference === 'comfort' && '✨ Suspension Guard: Strictly routes via smooth asphalt, avoiding potholes and harsh road bumps.'}
-                  {commuterPreference === 'speed' && '⚡ Express Commute: Bypasses 4 red lights and chokepoints using grade-separated highway flyovers.'}
-                  {commuterPreference === 'eco' && '🌿 Zero Idling: Saves up to 18% fuel by avoiding stop-and-go clutch strain at bridge chokepoints.'}
-                  {commuterPreference === 'cargo' && '🚛 Axle Safe: Restricts heavy multi-axle loads to reinforced industrial grade-separators.'}
+                  {commuterPreference === 'comfort' && 'Balance ETA and exposure. Every 5 score points count as one minute.'}
+                  {commuterPreference === 'speed' && 'Prefer the shortest estimated time.'}
+                  {commuterPreference === 'eco' && 'Prefer the shortest distance. Emissions are not measured.'}
+                  {commuterPreference === 'cargo' && 'Prefer lower exposure. Truck access and load limits are unverified.'}
                 </div>
               </div>
 
@@ -399,12 +381,10 @@ export const RouteRecommendationCard: React.FC<RouteRecommendationCardProps> = (
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-display font-bold uppercase tracking-widest text-[#00e676] flex items-center gap-1.5">
                     <ShieldCheck className="w-3.5 h-3.5" />
-                    ORIGINAL VS. SUGGESTED ROUTE
+                    ROUTE COMPARISON
                   </span>
                   <span className="text-[9px] font-mono bg-[#00e676] text-[#050d1a] font-bold px-1.5 py-0.5">
-                    {smartRoute.durationMin <= normalRoute.durationMin
-                      ? `${Math.max(1, normalRoute.durationMin - adjustedDuration)}m FASTER`
-                      : `-${smartRoute.fatigueSavedPct}% WEAR`}
+                    {timeDelta === 0 ? 'SAME ETA' : `${Math.abs(timeDelta)}m ${timeDelta < 0 ? 'FASTER' : 'SLOWER'}`}
                   </span>
                 </div>
 
@@ -439,10 +419,10 @@ export const RouteRecommendationCard: React.FC<RouteRecommendationCardProps> = (
                       </div>
                       <div className="flex justify-between">
                         <span className="text-slate-500">Stress:</span>
-                        <span className="font-mono font-bold text-rose-700">{normalRoute.avgStress}%</span>
+                        <span className="font-mono font-bold text-rose-700">{normalRoute.avgStress}/100</span>
                       </div>
                       <div className="text-[9px] text-rose-700 font-semibold pt-0.5 border-t border-rose-200 truncate">
-                        {normalRoute.tag || 'Congested Corridor'}
+                        {normalRoute.blocked ? 'Closure warning' : normalRoute.tag}
                       </div>
                     </div>
                   </button>
@@ -459,7 +439,7 @@ export const RouteRecommendationCard: React.FC<RouteRecommendationCardProps> = (
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-[9px] font-display font-bold uppercase tracking-wider text-emerald-800">
-                        SUGGESTED (AI)
+                        ALTERNATIVE
                       </span>
                       {isCooperative && (
                         <span className="text-[8px] font-mono font-bold bg-emerald-600 text-white px-1">ACTIVE</span>
@@ -468,7 +448,7 @@ export const RouteRecommendationCard: React.FC<RouteRecommendationCardProps> = (
                     <div className="mt-1.5 space-y-1 text-[10px]">
                       <div className="flex justify-between">
                         <span className="text-slate-500">Time:</span>
-                        <span className="font-mono font-bold text-emerald-800">{adjustedDuration} min</span>
+                        <span className="font-mono font-bold text-emerald-800">{smartRoute.durationMin} min</span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-slate-500">Dist:</span>
@@ -476,19 +456,30 @@ export const RouteRecommendationCard: React.FC<RouteRecommendationCardProps> = (
                       </div>
                       <div className="flex justify-between">
                         <span className="text-slate-500">Stress:</span>
-                        <span className="font-mono font-bold text-emerald-700">{smartRoute.avgStress}%</span>
+                        <span className="font-mono font-bold text-emerald-700">{smartRoute.avgStress}/100</span>
                       </div>
                       <div className="text-[9px] text-emerald-700 font-semibold pt-0.5 border-t border-emerald-200 truncate">
-                        -{smartRoute.fatigueSavedPct}% Wear · -{smartRoute.co2SavedKg}kg CO₂
+                        {smartRoute.blocked ? 'Closure warning' : stressDelta === 0 ? 'Same score' :
+                        `${Math.abs(stressDelta)} points ${stressDelta < 0 ? 'lower' : 'higher'}`}
                       </div>
                     </div>
                   </button>
                 </div>
 
-                {/* Comparison Summary */}
-                <p className="text-[11px] text-[#e0f4ff] leading-relaxed">
-                  {smartRoute.description || 'AI balances traffic across reinforced bypass roads, cutting congestion and preventing pothole damage.'}
-                </p>
+                <div className="space-y-1 text-[11px] text-slate-800 bg-slate-50 p-2" aria-live="polite">
+                  <strong>{preview ? 'Demo geometry · schematic paths' : activeRoute.engineUsed}</strong>
+                  <p>Simulated exposure score · lower is better</p>
+                  {activeRoute.engineUsed && (
+                    <details>
+                      <summary className="cursor-pointer font-bold">Why this score?</summary>
+                      <p>2 points per km plus one tenth of each crossed zone’s stress. Capped at 100. A closure blocks the route.</p>
+                      <p>Original crosses {normalRoute.zoneCount} flagged zones. Alternative crosses {smartRoute.zoneCount}.</p>
+                      <p>This is a prototype estimate, not a road inspection.</p>
+                    </details>
+                  )}
+                  {activeRoute.blocked ? <b role="alert">Closure warning. Navigation unavailable.</b> :
+                    preferred && activeRoute.engineUsed && <b>Model preference · {preferred.type === 'selfish' ? 'Original' : 'Alternative'}</b>}
+                </div>
 
                 {smartRoute.avoidedJunctions && smartRoute.avoidedJunctions.length > 0 && (
                   <div className="text-[10px] font-mono text-emerald-800 bg-emerald-100/80 border border-emerald-400 px-2 py-1">
@@ -496,13 +487,13 @@ export const RouteRecommendationCard: React.FC<RouteRecommendationCardProps> = (
                   </div>
                 )}
 
-                {onStartNavigation && (
+                {onStartNavigation && !activeRoute.blocked && (
                   <button
                     onClick={() => onStartNavigation(activeRoute.id)}
                     className="w-full py-2.5 bg-[#00e676] hover:bg-[#bbf7d0] text-[#050d1a] font-display font-bold text-xs uppercase tracking-[0.2em] flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(0,230,118,0.4)] transition-all cursor-pointer"
                   >
                     <Navigation className="w-4 h-4 fill-[#050d1a]" />
-                    <span>START NAVIGATION</span>
+                    <span>{preview ? 'PREVIEW SIMULATION' : 'START NAVIGATION'}</span>
                   </button>
                 )}
               </div>
@@ -512,10 +503,10 @@ export const RouteRecommendationCard: React.FC<RouteRecommendationCardProps> = (
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-display font-bold uppercase tracking-wider text-[#00e676] flex items-center gap-1.5">
                     <Radio className="w-3.5 h-3.5 text-[#00e676] animate-pulse" />
-                    LIVE DRIVER PULSE • PUNE COMMUTERS
+                    SAMPLE DRIVER COMMENTS
                   </span>
                   <span className="text-[8px] font-mono text-[#00e676] bg-[#00e676]/10 px-1 py-0.5 border border-[#00e676]/30">
-                    {feedbackCount.toLocaleString()} REPORTS
+                    {observations.length} LOCAL NOTES
                   </span>
                 </div>
 
@@ -536,8 +527,8 @@ export const RouteRecommendationCard: React.FC<RouteRecommendationCardProps> = (
                 {/* Instant 1-Click Citizen Road Reporting */}
                 <div className="pt-1">
                   <div className="text-[9px] text-[#4a7a9b] uppercase font-bold tracking-wider mb-1.5 flex items-center justify-between">
-                    <span>REPORT LIVE ROAD CONDITION:</span>
-                    <span className="text-[8px] text-[#00e676]">INSTANT AI UPDATE</span>
+                    <span>LOG ROAD CONDITION:</span>
+                    <span className="text-[8px] text-[#00e676]">SESSION ONLY</span>
                   </div>
                   <div className="grid grid-cols-4 gap-1">
                     <button
@@ -570,6 +561,13 @@ export const RouteRecommendationCard: React.FC<RouteRecommendationCardProps> = (
                     </button>
                   </div>
 
+                  {observations.length > 0 && (
+                    <a className="block mt-2 underline text-xs text-emerald-300"
+                      download="stratagrid-observations.json"
+                      href={'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(observations, null, 2))}>
+                      Export {observations.length} observations
+                    </a>
+                  )}
                   {userReportFeedback && (
                     <div className="mt-2 p-1.5 bg-[#052e1c] border border-[#00e676] text-[10px] text-[#00e676] flex items-center gap-1.5 animate-in fade-in duration-200">
                       <CheckCircle2 className="w-3.5 h-3.5 text-[#00e676] shrink-0" />
@@ -642,7 +640,7 @@ export const RouteRecommendationCard: React.FC<RouteRecommendationCardProps> = (
                     ROAD CONDITIONS & PHOTO PREVIEW
                   </span>
                   <span className="text-[9px] font-mono text-[#4a7a9b]">
-                    {isCooperative ? 'SMOOTH BYPASS' : 'CHOKEPOINT & POTHOLES'}
+                    {isCooperative ? 'ALTERNATIVE' : 'ORIGINAL'}
                   </span>
                 </div>
 
@@ -652,18 +650,16 @@ export const RouteRecommendationCard: React.FC<RouteRecommendationCardProps> = (
                 }`}>
                   <div className="flex items-center justify-between mb-1">
                     <span className="font-display font-bold text-[#e0f4ff]">
-                      {isCooperative ? '🟢 Optimal Surface Quality' : '🔴 Severe Pavement Stress & Hazards'}
+                      {'Illustrative road conditions'}
                     </span>
                     <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 border ${
                       isCooperative ? 'text-[#00e676] border-[#00e676] bg-[#050d1a]' : 'text-rose-300 border-rose-500 bg-black/60'
                     }`}>
-                      {isCooperative ? 'HEALTH: 93%' : 'HEALTH: 31%'}
+                      {'SIMULATION'}
                     </span>
                   </div>
                   <p className="text-[10px] text-[#e0f4ff]/80 leading-relaxed">
-                    {isCooperative
-                      ? 'The AI bypass takes you along multi-lane reinforced asphalt and elevated flyovers with zero flooding.'
-                      : 'Standard GPS guides you into narrow chokepoints with deep potholes (5-8cm) and heavy axle jams.'}
+                    Sample imagery only. Actual conditions may differ.
                   </p>
                 </div>
 
@@ -671,7 +667,7 @@ export const RouteRecommendationCard: React.FC<RouteRecommendationCardProps> = (
                 <div>
                   <div className="text-[9px] text-[#4a7a9b] uppercase font-bold tracking-wider mb-1.5 flex items-center justify-between">
                     <span>ROUTE PHOTOS (CLICK TO ENLARGE):</span>
-                    <span className="text-[8px] text-[#00e676]">LIVE CORRIDOR FEEDS</span>
+                    <span className="text-[8px] text-[#00e676]">ILLUSTRATIVE IMAGES</span>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     {segments.map((seg) => (
