@@ -1,9 +1,9 @@
-﻿import React, { useRef, useEffect, useState, useMemo } from 'react';
-import { PuneHexCell } from '../types';
-import { PUNE_ROUTES } from '../data/puneRoutes';
+﻿import React, { useRef, useEffect, useMemo } from 'react';
+import type { PuneHexCell, GeoRouteOption } from '../types';
 
 interface DigitalTwinFallbackProps {
   cells: PuneHexCell[];
+  routes: GeoRouteOption[];
   activeRouteId: string;
   onSelectCell?: (cell: PuneHexCell) => void;
   selectedCellId?: string | null;
@@ -11,12 +11,13 @@ interface DigitalTwinFallbackProps {
 
 export const DigitalTwinFallback: React.FC<DigitalTwinFallbackProps> = ({
   cells,
+  routes,
   activeRouteId,
   onSelectCell,
   selectedCellId
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [hoveredCell, setHoveredCell] = useState<PuneHexCell | null>(null);
+  const positions = useRef<Array<{ x: number; y: number; cell: PuneHexCell }>>([]);
 
   // Bounds for Pune Metro
   const bounds = useMemo(() => {
@@ -52,6 +53,12 @@ export const DigitalTwinFallback: React.FC<DigitalTwinFallbackProps> = ({
       return { x, y };
     };
 
+    const locate = () => {
+      positions.current = cells.map(cell => ({ ...project(cell.centroid[0], cell.centroid[1]), cell }));
+    };
+    locate();
+    window.addEventListener('resize', locate);
+
     const render = () => {
       tick++;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -71,8 +78,8 @@ export const DigitalTwinFallback: React.FC<DigitalTwinFallbackProps> = ({
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       // Draw H3 Hexagons as isometric pads
-      for (const cell of cells) {
-        const center = project(cell.center[0], cell.center[1]);
+      for (const center of positions.current) {
+        const { cell } = center;
         const radius = 18;
         const isSelected = selectedCellId === cell.h3Index;
 
@@ -125,7 +132,7 @@ export const DigitalTwinFallback: React.FC<DigitalTwinFallbackProps> = ({
       }
 
       // Draw Routes
-      for (const route of PUNE_ROUTES) {
+      for (const route of routes) {
         if (route.pathCoords.length < 2) continue;
         const isActive = route.id === activeRouteId;
 
@@ -153,7 +160,7 @@ export const DigitalTwinFallback: React.FC<DigitalTwinFallbackProps> = ({
       }
 
       // Animated traffic particles along the active route
-      const activeRoute = PUNE_ROUTES.find((r) => r.id === activeRouteId);
+      const activeRoute = routes.find((r) => r.id === activeRouteId);
       if (activeRoute && activeRoute.pathCoords.length > 1) {
         const count = 15;
         for (let i = 0; i < count; i++) {
@@ -188,12 +195,30 @@ export const DigitalTwinFallback: React.FC<DigitalTwinFallbackProps> = ({
     return () => {
       cancelAnimationFrame(animId);
       window.removeEventListener('resize', resize);
+      window.removeEventListener('resize', locate);
     };
-  }, [cells, activeRouteId, selectedCellId, bounds]);
+  }, [cells, routes, activeRouteId, selectedCellId, bounds]);
 
   return (
     <div className="relative w-full h-full bg-[#050d1a] overflow-hidden select-none">
-      <canvas ref={canvasRef} className="w-full h-full cursor-crosshair" />
+      <canvas
+        ref={canvasRef}
+        className="w-full h-full cursor-crosshair"
+        aria-label="Pune route preview and simulated stress cells"
+        onClick={event => {
+          const { offsetX, offsetY } = event.nativeEvent;
+          let nearest: PuneHexCell | undefined;
+          let distance = 18;
+          for (const { x, y, cell } of positions.current) {
+            const d = Math.hypot(x - offsetX, (y - offsetY) / 0.75);
+            if (d <= distance) {
+              distance = d;
+              nearest = cell;
+            }
+          }
+          if (nearest) onSelectCell?.(nearest);
+        }}
+      />
 
       {/* Mode Badge */}
       <div className="absolute bottom-4 right-4 bg-[#0a1628]/90 border border-[#00e676] px-3 py-1.5 text-[9px] font-display text-[#00e676] uppercase tracking-[0.2em] shadow-lg flex items-center gap-2">

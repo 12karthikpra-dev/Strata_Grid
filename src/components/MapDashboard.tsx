@@ -407,20 +407,7 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
     return Math.round(total / cells.length);
   }, [cells]);
 
-  // Check WebGL Support
-  useEffect(() => {
-    try {
-      const canvas = document.createElement('canvas');
-      const supported = !!(
-        window.WebGLRenderingContext &&
-        (canvas.getContext('webgl') || canvas.getContext('experimental-webgl'))
-      );
-      setWebGlSupported(supported);
-    } catch {
-      setWebGlSupported(false);
-    }
-  }, []);
-
+  // MapLibre initialization below handles unavailable WebGL2 without a second canvas.
   // Apply atmosphere whenever timeOfDay changes
   useEffect(() => {
     if (mapInstance) {
@@ -1436,6 +1423,7 @@ export const MapDashboard: React.FC<MapDashboardProps> = ({ onAskAiAboutCell }) 
         <div ref={mapContainerRef} className="absolute inset-0 w-full h-full" />
       ) : (
         <DigitalTwinFallback
+          routes={activeRoutes}
           cells={cells}
           activeRouteId={activeRouteId}
           onSelectCell={(c) => setSelectedCellId(c.h3Index)}
