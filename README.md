@@ -454,10 +454,8 @@ Cooperative routing redistributed commuter traffic across resilient corridors.
 **StrataOPS**
 
 * **Karthik Prakash** — Lead Architect & Systems Engineer
-* **Nirvan Joneja** — Edge Computing & IoT Systems Lead
 * **Arijit Ujjwal** — Geotechnical ML & Optimization Lead
-* **Iha Pradhan** — Spatial Intelligence & Algorithms Lead
-* **Kalindi Joshi** — Civil Infrastructure & Pavement Dynamics Lead
+* **Sumedh Kulkarni** — Geospatial Systems & Traffic Routing Lead
 
 ---
 

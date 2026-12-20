@@ -1,9 +1,7 @@
 import { HexCell, RouteOption, TeamMember, GalleryItem, CaseStudy, TerminalLog } from '../types';
 import karthikAvatar from '../assets/images/karthik_avatar_new_1787890698224.jpg';
-import nirvanAvatar from '../assets/images/nirvan_joneja_1787857082180.jpg';
 import arijitAvatar from '../assets/images/arijit_photo_1787858092995.jpg';
-import ihaAvatar from '../assets/images/iha_pradhan_1787857118893.jpg';
-import kalindiAvatar from '../assets/images/kalindi_joshi_1787857141392.jpg';
+import sumedhAvatar from '../assets/images/sumedh_kulkarni.jpg';
 
 export const INITIAL_HEX_CELLS: HexCell[] = [
   // Row 0
@@ -173,16 +171,6 @@ export const MOCK_TEAM: TeamMember[] = [
   },
   {
     id: 'tm-2',
-    name: 'Nirvan Joneja',
-    role: 'Road Sensors & Smart Hardware Lead',
-    specialty: 'Road Weight Sensors & Smart Signals',
-    bio: 'Pioneers smart road scale sensors and traffic controllers. Specializes in connecting smart scales directly to our live AI map.',
-    avatarUrl: nirvanAvatar,
-    github: 'https://github.com',
-    linkedin: 'https://linkedin.com'
-  },
-  {
-    id: 'tm-3',
     name: 'Arijit Ujjwal',
     role: 'Road Wear AI & Smart Routing Lead',
     specialty: 'Road Wear Prediction & Safe Bypass Routing',
@@ -192,22 +180,12 @@ export const MOCK_TEAM: TeamMember[] = [
     linkedin: 'https://linkedin.com'
   },
   {
-    id: 'tm-4',
-    name: 'Iha Pradhan',
-    role: 'City Map AI & Smart Navigation Lead',
-    specialty: 'City Hexagonal Mapping & Navigation AI',
-    bio: 'Expert in smart city spatial mapping. Designs hexagonal grid overlays and AI traffic routing systems that prevent bottlenecks.',
-    avatarUrl: ihaAvatar,
-    github: 'https://github.com',
-    linkedin: 'https://linkedin.com'
-  },
-  {
-    id: 'tm-5',
-    name: 'Kalindi Joshi',
-    role: 'Road Strength & Water Drainage Lead',
-    specialty: 'Rainwater & Road Drainage Specialist',
-    bio: 'Civil engineering specialist studying water damage under roads to keep pavements strong, durable, and free of potholes.',
-    avatarUrl: kalindiAvatar,
+    id: 'tm-3',
+    name: 'Sumedh Kulkarni',
+    role: 'Geospatial Systems & Traffic Routing Lead',
+    specialty: 'H3 Spatial Mapping & Detour Optimization',
+    bio: 'Geospatial engineer building real-time hexagonal road stress analytics and congestion-avoiding cooperative navigation pipelines.',
+    avatarUrl: sumedhAvatar,
     github: 'https://github.com',
     linkedin: 'https://linkedin.com'
   }

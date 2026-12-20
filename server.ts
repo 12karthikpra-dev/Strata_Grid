@@ -145,10 +145,8 @@ StrataGrid AI's primary pilot deployment is mapped across the Pune Metropolitan 
 
 ## TEAM
 - Karthik Prakash: Lead Architect & Systems Engineer
-- Nirvan Joneja: Edge Computing & IoT Systems Lead
 - Arijit Ujjwal: Geotechnical ML & Optimization Lead
-- Iha Pradhan: Spatial Intelligence & Algorithms Lead
-- Kalindi Joshi: Civil Infrastructure & Pavement Dynamics Lead
+- Sumedh Kulkarni: Geospatial Systems & Traffic Routing Lead
 
 ## CONTACT & LINKS
 - GitHub: Available in project repository navigation
@@ -266,10 +264,8 @@ The system delivers proactive insights at Level 1 and scales seamlessly as citie
     return `### 👥 StrataGrid AI Core Team
 
 * **Karthik Prakash** — *Lead Architect & Systems Engineer*
-* **Nirvan Joneja** — *Edge Computing & IoT Systems Lead*
 * **Arijit Ujjwal** — *Geotechnical ML & Optimization Lead*
-* **Iha Pradhan** — *Spatial Intelligence & Algorithms Lead*
-* **Kalindi Joshi** — *Civil Infrastructure & Pavement Dynamics Lead*`;
+* **Sumedh Kulkarni** — *Geospatial Systems & Traffic Routing Lead*`;
   }
 
   if (p.includes('mvp') || p.includes('scope') || p.includes('hackathon') || p.includes('future')) {
