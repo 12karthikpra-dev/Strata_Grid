@@ -1,3 +1,4 @@
+import type { Preference } from '../../utils/routePolicy';
 import React, { useState } from 'react';
 import {
   MapPin,
@@ -21,7 +22,7 @@ interface RoutePlannerModalProps {
   onClose: () => void;
   originHubId: string;
   destinationHubId: string;
-  onApplyRoute: (originId: string, destId: string, weatherPreset: 'live' | 'rush_hour' | 'monsoon' | 'clear') => void;
+  onApplyRoute: (originId: string, destId: string, weatherPreset: 'live' | 'rush_hour' | 'monsoon' | 'clear', preference: Preference) => void;
   isGridCorridorScoped: boolean;
   onToggleGridCorridorScoped: () => void;
   liveWeather?: LiveWeatherData | null;
@@ -53,7 +54,7 @@ export const RoutePlannerModal: React.FC<RoutePlannerModalProps> = ({
 
   const handleApply = () => {
     if (selectedOrigin === selectedDest) return;
-    onApplyRoute(selectedOrigin, selectedDest, selectedWeatherPreset);
+    onApplyRoute(selectedOrigin, selectedDest, selectedWeatherPreset, selectedCommuterPreference);
     onClose();
   };
 
@@ -172,7 +173,7 @@ export const RoutePlannerModal: React.FC<RoutePlannerModalProps> = ({
               }`}
             >
               <div className="text-[11px] font-display">🟢 COMFORT</div>
-              <div className="text-[9px]">Zero Potholes</div>
+              <div className="text-[9px]">Balanced</div>
             </button>
             <button
               onClick={() => setSelectedCommuterPreference('speed')}
@@ -183,7 +184,7 @@ export const RoutePlannerModal: React.FC<RoutePlannerModalProps> = ({
               }`}
             >
               <div className="text-[11px] font-display">⚡ SPEED</div>
-              <div className="text-[9px]">Express Highway</div>
+              <div className="text-[9px]">Lower ETA</div>
             </button>
             <button
               onClick={() => setSelectedCommuterPreference('eco')}
@@ -194,7 +195,7 @@ export const RoutePlannerModal: React.FC<RoutePlannerModalProps> = ({
               }`}
             >
               <div className="text-[11px] font-display">🌿 ECO</div>
-              <div className="text-[9px]">Zero Idling</div>
+              <div className="text-[9px]">Shorter path</div>
             </button>
             <button
               onClick={() => setSelectedCommuterPreference('cargo')}
@@ -205,7 +206,7 @@ export const RoutePlannerModal: React.FC<RoutePlannerModalProps> = ({
               }`}
             >
               <div className="text-[11px] font-display">🚛 CARGO</div>
-              <div className="text-[9px]">Axle Protection</div>
+              <div className="text-[9px]">Lower exposure</div>
             </button>
           </div>
         </div>

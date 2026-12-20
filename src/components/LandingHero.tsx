@@ -60,9 +60,9 @@ export const LandingHero: React.FC<LandingHeroProps> = ({ onNavigate }) => {
 
           {/* Killer Pitch Statement */}
           <p className="max-w-3xl mx-auto text-base sm:text-xl text-[#e0f4ff]/90 font-body font-light leading-relaxed tracking-wide">
-            Normal GPS apps guide every car down the same narrow streets, creating huge traffic jams and tearing up the asphalt.{' '}
+            What happens when a shortcut sends more traffic through a busy neighbourhood?{' '}
             <strong className="text-[#00e676] font-bold tracking-wider uppercase">StrataGrid AI</strong>{' '}
-            smartly balances traffic across strong, open roads—getting you there faster while protecting our city's roads from potholes.
+            compares journey time and estimated road stress across Pune. Explore how rain, traffic and closures change the route.
           </p>
         </div>
 
@@ -95,10 +95,10 @@ export const LandingHero: React.FC<LandingHeroProps> = ({ onNavigate }) => {
               EXHIBIT I
             </span>
             <span className="block text-3xl sm:text-4xl font-display font-bold text-[#e0f4ff] group-hover:text-[#00e676] transition-colors">
-              320+
+              H3
             </span>
             <span className="text-[9px] font-body uppercase tracking-[0.2em] text-[#4a7a9b] mt-1.5 block">
-              Monitored Road Sectors
+              Spatial grid
             </span>
           </div>
 
@@ -109,10 +109,10 @@ export const LandingHero: React.FC<LandingHeroProps> = ({ onNavigate }) => {
               EXHIBIT II
             </span>
             <span className="block text-3xl sm:text-4xl font-display font-bold text-[#00e676]">
-              -62%
+              0–100
             </span>
             <span className="text-[9px] font-body uppercase tracking-[0.2em] text-[#4a7a9b] mt-1.5 block">
-              Road Wear & Damage
+              Simulated exposure
             </span>
           </div>
 
@@ -123,10 +123,10 @@ export const LandingHero: React.FC<LandingHeroProps> = ({ onNavigate }) => {
               EXHIBIT III
             </span>
             <span className="block text-3xl sm:text-4xl font-display font-bold text-[#e0f4ff] group-hover:text-[#00e676] transition-colors">
-              4.2m
+              2
             </span>
             <span className="text-[9px] font-body uppercase tracking-[0.2em] text-[#4a7a9b] mt-1.5 block">
-              Travel Time Saved
+              Routes compared
             </span>
           </div>
 
@@ -137,10 +137,10 @@ export const LandingHero: React.FC<LandingHeroProps> = ({ onNavigate }) => {
               EXHIBIT IV
             </span>
             <span className="block text-3xl sm:text-4xl font-display font-bold text-[#00e676]">
-              $2.4M
+              3D
             </span>
             <span className="text-[9px] font-body uppercase tracking-[0.2em] text-[#4a7a9b] mt-1.5 block">
-              City Taxpayer Money Saved
+              Route preview
             </span>
           </div>
         </div>
@@ -161,11 +161,11 @@ export const LandingHero: React.FC<LandingHeroProps> = ({ onNavigate }) => {
               </span>
             </div>
             <h3 className="text-sm sm:text-base font-display font-bold text-[#e0f4ff] mb-2 tracking-[0.15em] uppercase">
-              SMART ROAD PREDICTION
+              ROAD STRESS MODEL
             </h3>
             <div className="h-[1px] w-12 bg-[#00e676]/50 mb-3" />
             <p className="text-xs font-body text-[#4a7a9b] leading-relaxed tracking-wide">
-              Splits Pune into a smart hexagonal grid. Calculates a 0–100 Road Health Score using live rain, heavy truck traffic, and underground moisture.
+              Explore a hexagonal map of Pune and test how rain and traffic affect simulated road conditions.
             </p>
           </div>
 
@@ -187,7 +187,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({ onNavigate }) => {
             </h3>
             <div className="h-[1px] w-12 bg-[#00e676]/50 mb-3" />
             <p className="text-xs font-body text-[#4a7a9b] leading-relaxed tracking-wide">
-              Replaces standard GPS with intelligent AI routing, spreading out cars across parallel roads before potholes and traffic bottlenecks form.
+              Compare a direct route with an alternative and see which congested junctions each path crosses.
             </p>
           </div>
 
@@ -205,11 +205,11 @@ export const LandingHero: React.FC<LandingHeroProps> = ({ onNavigate }) => {
               </span>
             </div>
             <h3 className="text-sm sm:text-base font-display font-bold text-[#e0f4ff] mb-2 tracking-[0.15em] uppercase">
-              HEAVY TRUCK REROUTING
+              FREIGHT SCENARIOS
             </h3>
             <div className="h-[1px] w-12 bg-[#00e676]/50 mb-3" />
             <p className="text-xs font-body text-[#4a7a9b] leading-relaxed tracking-wide">
-              Heavy multi-axle trucks cause over 85% of road damage. StrataGrid AI keeps 50-ton trucks away from flooded neighborhood streets, guiding them to reinforced highways.
+              Explore freight routes near residential and campus streets. The model does not verify truck access or load limits.
             </p>
           </div>
         </div>

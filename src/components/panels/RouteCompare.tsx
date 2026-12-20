@@ -143,7 +143,7 @@ export const RouteCompare: React.FC<RouteCompareProps> = ({
                           route.avgStress >= 70 ? 'text-[#991b1b]' : 'text-[#00e676]'
                         }`}
                       >
-                        {route.avgStress}% AVG
+                        {route.avgStress}/100
                       </span>
                     </div>
 
@@ -154,7 +154,7 @@ export const RouteCompare: React.FC<RouteCompareProps> = ({
                           isCooperative ? 'text-[#00e676]' : 'text-[#991b1b]'
                         }`}
                       >
-                        {isCooperative ? '-62% FATIGUE' : 'HIGH VOID RISK'}
+                        {route.blocked ? 'CLOSURE' : route.isRecommended ? 'PREFERRED' : 'SIMULATED'}
                       </span>
                     </div>
                   </div>

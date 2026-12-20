@@ -79,6 +79,8 @@ export interface GeoRouteOption {
   co2SavedKg: number;
   description: string;
   engineUsed?: string;
+  blocked?: boolean;
+  zoneCount?: number;
   avoidedJunctions?: string[];
   steps?: NavigationStep[];
 }

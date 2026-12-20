@@ -1,146 +1,95 @@
-# StrataGrid AI
+# StrataGrid AI · Pune route comparison
 
-### Predicting Road Stress. Protecting Cities. Powering Smarter Traffic.
+[Open the map](https://strata-grid-lja5.onrender.com/#dashboard) · [Watch the two-minute demo](https://youtu.be/Ng2mgfZJ2jU) · [Read the source](https://github.com/12karthikpra-dev/Strata_Grid)
 
-**Live Deployed Web App:** https://strata-grid-lja5.onrender.com/  
-**GitHub Repository:** https://github.com/12karthikpra-dev/Strata_Grid
+## 1. Theme and problem
 
----
+**Protecting two-wheeler riders and pedestrians.** A shortcut through a busy neighbourhood can concentrate vehicles near crossings and campus entrances. Would a longer route cross fewer congested junctions? How many minutes would it add?
 
-## 1. Theme and Problem
+## 2. Solution overview
 
-**Challenge Theme:** `Protecting Two-Wheeler Riders and Pedestrians`
+StrataGrid lets a driver compare two routes through Pune. It shows estimated time, distance and a simulated exposure score. A planner can explore rain, traffic and closures. A reviewer can repeat the comparison offline.
 
-Modern navigation apps optimize purely for individual travel time, funneling thousands of vehicles and heavy freight trucks onto the same narrow shortcut roads simultaneously. Under the AASHTO 4th-Power Law, heavy axle loads inflict exponentially greater pavement fatigue than passenger cars, while monsoon rainfall saturates road subgrades and reduces load-bearing capacity by up to 60%. This creates sudden potholes, waterlogged traps, and heavy-truck cut-throughs on residential and campus streets—putting two-wheeler riders and pedestrians at severe crash risk.
+**Try it.** Open the journey planner, select Hinjewadi IT Park to Shivajinagar Central and calculate. Compare the paths, expand **Why this score?**, then switch between Speed and Cargo. The selected path can change while each path's ETA stays fixed. Use the navigation preview to inspect the geometry.
 
----
+This is a planning prototype. It does not verify rider safety, truck restrictions, pavement strength or flood depth. Use official guidance for actual travel.
 
-## 2. Solution Overview
+## 3. How it works
 
-**StrataGrid AI** is an infrastructure-aware traffic orchestration and digital twin platform that balances **travel time** against **predicted road health**:
+1. React and MapLibre display the Pune street map and H3 cells. The cell overlay estimates local conditions separately from route ranking.
+2. Express receives the endpoints, rainfall, traffic multiplier and manual closures. The routing engine adjusts junction baselines for rain and traffic. Junctions above the default 0.75 threshold and manual closures become rectangular avoidance zones.
+3. The server requests candidate paths from OpenRouteService, GraphHopper or OSRM. Without a routing provider the local engine draws schematic paths. The browser can also show a sample preview while waiting.
+4. The engine intersects every line segment with each zone, counts each junction once and adds estimated signal delay. Manual closures disqualify a path. If both paths cross a closure neither is recommended.
+5. The two paths use the same rule. **Exposure = round(2 × distance in km + sum of crossed junction stress scores / 10)**, capped at 100. A blocked path displays 100. Scores are points, not probabilities or measured wear. The weights are prototype assumptions.
 
-* **What it does:** Maps urban corridors onto a route-exact **Uber H3 Resolution-8** hexagonal grid, calculates a dynamic **0–100 Road Stress Score** (traffic load, axle weight, and live weather), converts overloaded junctions (`congestionScore > 0.75`) into GeoJSON `avoid_polygons`, and computes road-snapped detours via **OSRM / OpenRouteService / GraphHopper** with a Google-Maps-style turn-by-turn **Start Navigation** HUD.
-* **Who uses it:**
-  * **Drivers & Two-Wheeler Riders:** Compare **Original (GPS)** vs. **Suggested (AI)** routes, avoid pothole/waterlogging hotspots, and follow turn-by-turn directions.
-  * **Freight & Fleet Operators:** Route Class 7–8 heavy trucks away from fragile residential/campus roads (e.g., PCCOE/Akurdi) onto reinforced ring highways.
-  * **Municipal & City Traffic Authorities:** Inspect live junction signal states, H3 stress heatmaps, and Gemini 3.7 Flash geotechnical assessments for preventive maintenance.
+| Preference | Chooses the lowest value among unblocked candidates |
+| --- | --- |
+| Comfort (default) | ETA in minutes + exposure / 5 |
+| Speed | ETA in minutes |
+| Eco | Distance in km, a proxy only |
+| Cargo | Exposure points, without checking vehicle restrictions |
 
----
+Ties retain the original path. The alternative can be identical or worse. A score change is not evidence of CO₂ savings. The routing API keeps legacy fatigue and carbon fields at zero for compatibility. The route ranking uses explicit rules, independent of the optional Gemini assistant.
 
-## 3. How It Works
+## 4. Setup and run
 
-### System Architecture & 8-Stage Pipeline
+Use Node.js 22 or 24 and npm. From a terminal run
 
-```text
-Telemetry & Open-Meteo Weather
-        ↓
-Route-Exact Uber H3 Discretization (Res-8)
-        ↓
-Stress Tensor & Hydrology Engine (AASHTO ESAL + Darcy Moisture)
-        ↓
-Junction Congestion Prediction & GeoJSON avoid_polygons Builder
-        ↓
-AI Fatigue Forecasting & Gemini 3.7 Flash Multimodal Forensics
-        ↓
-Multi-Engine Detour Routing (OSRM / OpenRouteService / GraphHopper)
-        ↓
-Live Junction Signal Gating (GREEN / AMBER / RED_CONGESTED / DIVERTED)
-        ↓
-3D MapLibre Light-Mode Digital Twin & Turn-by-Turn Navigation HUD
-```
-
-### Core Modules
-* **Backend Routing Engine (`server/routingEngine.ts` & `server/apiApp.ts`):** Express API exposing `/api/traffic/junctions`, `/api/routing/avoid-polygons`, `/api/routing/route`, `/api/hex-stress`, `/api/verify-case-study`, `/api/weather`, and `/api/chat/stream`.
-* **Spatial & Stress Math (`src/data/puneHexGrid.ts`, `src/utils/stressCalculator.ts`):** `generateRouteH3Cells` generates H3 cells strictly along active routes and computes stress, moisture saturation, shear strain ($\mu\varepsilon$), and Pavement Condition Index (PCI).
-* **Frontend 3D Map & Navigation (`src/components/MapDashboard.tsx`, `src/components/panels/NavigationHud.tsx`):** Always-on light mode (`OpenFreeMap Liberty`), side-by-side **Original vs. Suggested** comparison, live traffic particles, and 3D chase-camera turn-by-turn navigation.
-
----
-
-## 4. Setup and Run
-
-### Prerequisites
-* **Node.js** `20+` and **npm**
-
-### Local Development
 ```bash
-# 1. Clone the repository
 git clone https://github.com/12karthikpra-dev/Strata_Grid.git
 cd Strata_Grid
-
-# 2. Install dependencies
 npm install
-
-# 3. Configure environment variables (optional — works out of the box with free defaults)
-cp .env.example .env
-# Optional keys in .env:
-#   PORT=3005
-#   GEMINI_API_KEY=...        (falls back to built-in geotechnical engine if omitted)
-#   ORS_API_KEY=...           (free OpenRouteService key for avoid_polygons)
-#   GRAPHHOPPER_API_KEY=...   (free GraphHopper key for custom_model)
-#   OSRM_BASE_URL=https://router.project-osrm.org
-
-# 4. Run full-stack dev server (Express API + Vite HMR)
 npm run dev
 ```
-Open **http://localhost:3005** (or `http://localhost:3000` if `PORT` is not set).
 
-### Production Build & Type Check
+Visit http://localhost:3000 unless PORT is configured. Put optional GEMINI_API_KEY, ORS_API_KEY, GRAPHHOPPER_API_KEY or OSRM_BASE_URL in a local .env file. Keep credentials outside Git.
+
 ```bash
-npm run lint    # TypeScript check (tsc --noEmit)
-npm run build   # Builds Vite client (dist/) + Express server (dist/server.cjs)
-npm run start   # Runs production server
+npm run lint
+npm test
+npm run benchmark
+npm run build
+NODE_ENV=production npm start
 ```
 
----
+## 5. Data or components
 
-## 5. Data or Components
+| Input | Source and limits |
+| --- | --- |
+| Pune hubs, junctions, road geometry | Bundled coordinates and scenario baselines in src/data and server/routingEngine.ts. No live traffic sensor feed. |
+| Weather | Open-Meteo when available, with presets and offline estimates. |
+| Streets and routing | OpenFreeMap tiles and external routing services require connectivity. Provider limits apply. Local geometry can cross buildings. |
+| Driver observations | Session notes include route ID, timestamp, condition, score and rain. Export JSON before leaving the panel. Notes stay local and do not change routing. Example comments are scripted. |
+| AI assistant | Optional Gemini integration. AI explanations do not validate field conditions. |
 
-### Datasets & Live Feeds (Software-Only Level 1 — \$0 Hardware Cost)
-| Component / Data Source | Purpose | Cost |
-| --- | --- | --- |
-| **Pune Corridor & Hub Dataset** (`src/data/puneHubs.ts`, `puneHexGrid.ts`, `puneRoutes.ts`) | 15 Pune Metro hubs, 14 monitored junctions, and corridor anchors | Free (Included) |
-| **Open-Meteo API** (`src/services/liveWeatherService.ts`) | Live temperature, humidity, wind, and precipitation (mm/h) for Pune | Free (No key) |
-| **OpenFreeMap Vector Tiles** (`tiles.openfreemap.org`) | Light-mode street cartography (`liberty` / `positron`) | Free (No key) |
-| **OSRM / OpenRouteService / GraphHopper** (`server/routingEngine.ts`) | Road-snapped detour routing (`avoid_polygons` / `custom_model`) | Free tier / Demo |
-| **Google Gemini 3.7 Flash** (`server/apiApp.ts`) | AI copilot & multimodal road distress verification (with offline fallback) | Free tier / Optional |
-| **Cloud Hosting** (`render.yaml`, `vercel.json`) | Node Web Service on Render / Serverless API on Vercel | \$0–\$25/month |
+No dedicated hardware is required. Provider usage may incur charges.
 
----
+## 6. Results and limits
 
-## 6. Results
+Run `npm run benchmark` for all nine combinations of rain (0, 20, 60 mm/h) and traffic (60%, 100%, 160%) between Hinjewadi IT Park and Shivajinagar Central. The benchmark forces the local engine for reproducibility. These are simulated results, not measured journey times.
 
-### Test Conditions & Observed Numbers
-* **Build & Type Verification:** `npm run lint` (`tsc --noEmit`) and `npm run build` pass with exit code `0`.
-* **Pune Corridor Test (`Hinjewadi IT Park ↔ Shivajinagar Central`, `20 mm/h` rain, OSRM engine):**
-  * **Original (GPS):** `14.2 km`, `18 min`, `78%` Road Stress (crosses congested `Pune University Circle`).
-  * **Suggested (AI Detour):** `19.8 km`, `22 min`, `30%` Road Stress (**`-62%` pavement wear**, `-4.0 kg CO₂`, avoids `Pune University Circle`).
-* **Freight Corridor (`PCCOE Akurdi ↔ Hadapsar`):** Redirects heavy multi-axle freight onto the Spine Road & Ring Highway bypass, reducing residential corridor wear by **78%**.
-* **Pilot Simulation Targets:** `42%` asphalt fatigue reduction, `84%` pothole incursion drop, `3.8×` lifespan extension, `440%` maintenance ROI.
+| Rain | Traffic | Original min / points | Alternative min / points | Zones bypassed |
+| ---: | ---: | ---: | ---: | ---: |
+| 0 | 60% | 22 / 31 | 22 / 31 | 0 |
+| 20 | 100% | 40 / 39 | 43 / 36 | 1 |
+| 60 | 160% | 85 / 41 | 97 / 36 | 1 |
 
-### Known Limitations (Where It Fails)
-* **Public OSRM Demo Rate Limits & Static Weights:** Without an `ORS_API_KEY` or `GRAPHHOPPER_API_KEY`, the public OSRM demo server uses static OSM edge speeds and may rate-limit under heavy concurrent load (automatically falling back to the local detour kernel).
-* **Simulated Junction Telemetry:** Level 1 PoC uses modeled Pune junction baselines + live Open-Meteo weather rather than live municipal WIM/CCTV hardware feeds.
-* **Render Free-Tier Cold Starts:** On Render's free tier, the service sleeps after ~15 minutes of inactivity (~30–50s wake-up delay).
+In eight of nine runs the alternative lowered exposure but added time. One run tied. Comfort kept the original in all nine. In the middle example three fewer points offset only 0.6 minutes of the three-minute detour. Cargo prefers the lower score.
 
----
+The test suite covers equal paths, a worse provider alternative, narrow closures, blocked endpoints, unrelated closures, weather sensitivity and driver priorities. The OSRM test uses a fixture. Road distance, signal delay and junction weights need field validation. The model has no trained pothole predictor, crash labels or measured pavement savings. A field trial should compare predictions with time-stamped inspections on held-out corridors.
 
-## 7. Demo and Pitch Links
+## 7. Demo and pitch links
 
-* **Live Deployed Application:** https://strata-grid-lja5.onrender.com/
-* **GitHub Repository:** https://github.com/12karthikpra-dev/Strata_Grid
-* **Pitch Deck:** `StrataGrid_AI_Pitch_10Slides.pptx` (included in submission)
-* **Idea Submission:** `StrataGrid_AI_Idea_Submission.pptx` (included in submission)
+- [Website](https://strata-grid-lja5.onrender.com/#home)
+- [YouTube walkthrough](https://youtu.be/Ng2mgfZJ2jU) · [Backup video](https://drive.google.com/file/d/1uuSIai17yP0fiLBl-CQYZZclZdDnf0X4/view)
+- Pitch deck supplied separately with the submission as `StrataGrid_AI_Pitch_10Slides.pptx`.
 
----
+The video shows an earlier scoring model. Use the benchmark above for current results. Website changes appear after deployment.
 
 ## 8. Team
 
 **Team StrataOPS**
 
-* **Karthik Prakash** — *Lead Architect & Systems Engineer* (Full-stack architecture, OSRM/ORS/GraphHopper routing middleware, MapLibre 3D & Navigation HUD)
-* **Arijit Ujjwal** — *Road Wear AI & Smart Routing Lead* (AASHTO 4th-power fatigue modeling, ML stress prediction, heavy-freight bypass logic)
-* **Sumedh Kulkarni** — *Geospatial Systems & Traffic Routing Lead* (Route-exact Uber H3 spatial discretization, congestion avoid-polygon generation, cooperative routing)
-
----
-
-© 2026 StrataGrid AI — Team StrataOPS
+- **Karthik Prakash** — Full-stack architecture, routing middleware, 3D map and navigation.
+- **Arijit Ujjwal** — Pavement fatigue modelling, stress estimation and freight routing.
+- **Sumedh Kulkarni** — H3 spatial indexing, avoidance polygons and route planning.

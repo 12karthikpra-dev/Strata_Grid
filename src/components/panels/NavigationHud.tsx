@@ -210,7 +210,7 @@ export const NavigationHud: React.FC<NavigationHudProps> = ({
                 {isCoop ? (
                   <>
                     <ShieldCheck className="w-3.5 h-3.5 text-[#00e676]" />
-                    <span className="text-[#00e676]">ROAD-SAFE DETOUR</span>
+                    <span className="text-[#00e676]">ROUTE SIMULATION</span>
                   </>
                 ) : (
                   <>
