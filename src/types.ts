@@ -154,7 +154,7 @@ export interface TeamMember {
   name: string;
   role: string;
   specialty: string;
-  avatarUrl: string;
+  avatarUrl?: string;
   bio?: string;
   github?: string;
   linkedin?: string;

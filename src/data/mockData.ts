@@ -1,7 +1,4 @@
 import { HexCell, RouteOption, TeamMember, GalleryItem, CaseStudy, TerminalLog } from '../types';
-import karthikAvatar from '../assets/images/karthik_avatar_new_1787890698224.jpg';
-import arijitAvatar from '../assets/images/arijit_photo_1787858092995.jpg';
-import sumedhAvatar from '../assets/images/sumedh_kulkarni.jpg';
 
 export const INITIAL_HEX_CELLS: HexCell[] = [
   // Row 0
@@ -165,7 +162,6 @@ export const MOCK_TEAM: TeamMember[] = [
     role: 'Lead Architect & Systems Engineer',
     specialty: 'Smart Traffic Balancing & System Architecture',
     bio: 'Lead architect of StrataGrid AI. Specializes in building real-time road sensors and AI routing that saves travel time and protects roads.',
-    avatarUrl: karthikAvatar,
     github: 'https://github.com/12karthikpra',
     linkedin: 'https://linkedin.com'
   },
@@ -175,7 +171,6 @@ export const MOCK_TEAM: TeamMember[] = [
     role: 'Road Wear AI & Smart Routing Lead',
     specialty: 'Road Wear Prediction & Safe Bypass Routing',
     bio: 'Machine learning specialist focused on calculating pavement wear in real time to guide heavy trucks onto stronger highways.',
-    avatarUrl: arijitAvatar,
     github: 'https://github.com',
     linkedin: 'https://linkedin.com'
   },
@@ -185,7 +180,6 @@ export const MOCK_TEAM: TeamMember[] = [
     role: 'Geospatial Systems & Traffic Routing Lead',
     specialty: 'H3 Spatial Mapping & Detour Optimization',
     bio: 'Geospatial engineer building real-time hexagonal road stress analytics and congestion-avoiding cooperative navigation pipelines.',
-    avatarUrl: sumedhAvatar,
     github: 'https://github.com',
     linkedin: 'https://linkedin.com'
   }

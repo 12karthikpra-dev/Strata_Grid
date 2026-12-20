@@ -3,6 +3,15 @@ import { INITIAL_TEAM_MEMBERS } from '../data/mockData';
 import { Github, Linkedin, ShieldCheck } from 'lucide-react';
 import { DecoCorners } from './common/DecoCorners';
 
+function getInitials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join('');
+}
+
 export const TeamSection: React.FC = () => {
   const members = INITIAL_TEAM_MEMBERS;
 
@@ -42,18 +51,13 @@ export const TeamSection: React.FC = () => {
             <DecoCorners />
 
             <div className="space-y-4">
-              {/* Avatar Frame */}
-              <div className="flex items-start justify-between gap-3">
+              {/* Monogram Initials Badge (No Photos) */}
+              <div className="flex items-center justify-between gap-3">
                 <div
-                  id={`team-avatar-${member.id}`}
-                  className="w-20 h-20 sm:w-24 sm:h-24 overflow-hidden border-2 border-[#00e676] bg-white shrink-0 relative transition-all duration-300"
+                  id={`team-badge-${member.id}`}
+                  className="w-12 h-12 border-2 border-[#00e676] bg-emerald-50 flex items-center justify-center font-display font-bold text-base tracking-widest text-[#00e676] shrink-0"
                 >
-                  <img
-                    src={member.avatarUrl}
-                    alt={member.name}
-                    className="w-full h-full object-cover object-center aspect-square transition-transform duration-300 group-hover:scale-105"
-                    referrerPolicy="no-referrer"
-                  />
+                  {getInitials(member.name)}
                 </div>
               </div>
 
